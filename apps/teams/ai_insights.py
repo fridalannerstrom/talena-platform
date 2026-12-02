@@ -221,6 +221,16 @@ def build_team_insight_input(
                 ],
             }
         )
+    source_metadata["transparency"] = {
+        "version": 1,
+        "goals": prompt_context["team_goals"],
+        "has_description": bool(prompt_context["team_description"].strip()),
+        "has_context": bool(prompt_context["team_context"].strip()),
+        "style_count": len(available_styles),
+        "member_count": len(member_ids),
+        "result_count": stats["members_with_scores"],
+        "individual_communication": include_individual_communication,
+    }
     return (
         prompt_context,
         signature,
