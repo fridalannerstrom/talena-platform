@@ -270,13 +270,75 @@
               count.textContent = String(group.count);
               item.append(count);
             }
+            const description = document.createElement("div");
+            description.style.cssText = "font-weight:400;font-size:.76rem;color:#756e69;line-height:1.55;margin-top:.25rem;";
+            const descriptions = sv ? {
+              personality_summary: "Resultatsammanfattningar per drag, inte råa STEN-värden.",
+              personality_indicators: "Tolkningar av indikatorresultat från testet.",
+              general_notes: "Det allmänna intervjuunderlaget ingick. Texten visas inte här.",
+              question_notes: "Sparade svar med tillhörande intervjufrågor ingick.",
+              context: "Rollkontexten som var sparad vid genereringen ingick.",
+              purpose: "Syftet som var valt vid genereringen.",
+              motivation: "Faktorernas värden på den femgradiga STIVE-skalan.",
+              cognitive: "De percentilvärden som ingick i anropet.",
+            } : {
+              personality_summary: "Result summaries per trait, not raw STEN scores.",
+              personality_indicators: "Interpretations of assessment indicator results.",
+              general_notes: "General interview notes were included. Their text is not displayed here.",
+              question_notes: "Saved answers and their corresponding questions were included.",
+              context: "The role context saved at generation was included.",
+              purpose: "The purpose selected at generation.",
+              motivation: "Factor values on the five-point STIVE scale.",
+              cognitive: "Percentile values included in the request.",
+            };
+            description.textContent = descriptions[group.key] || "";
+            if (description.textContent) body.append(description);
+            if (group.detail) {
+              const detail = document.createElement("div");
+              detail.style.cssText = "font-size:.8rem;margin-top:.4rem;";
+              detail.textContent = group.detail;
+              body.append(detail);
+            }
+            if (Array.isArray(group.labels) && group.labels.length) {
+              const details = document.createElement("details");
+              details.style.cssText = "margin-top:.55rem;font-weight:400;font-size:.76rem;";
+              const summary = document.createElement("summary");
+              summary.style.cssText = "cursor:pointer;color:#a84940;font-weight:600;";
+              summary.textContent = sv ? "Visa personlighetsdrag" : "View personality traits";
+              const chips = document.createElement("div");
+              chips.style.cssText = "display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.5rem;";
+              for (const entry of group.labels) {
+                const chip = document.createElement("span");
+                chip.style.cssText = "background:white;border:1px solid #e6dfda;border-radius:6px;padding:.2rem .4rem;";
+                chip.textContent = entry[sv ? "sv" : "en"];
+                chips.append(chip);
+              }
+              details.append(summary, chips);
+              body.append(details);
+            }
             if (Array.isArray(group.rows)) {
+              let target = body;
+              if (group.key === "motivation" && group.rows.length) {
+                const details = document.createElement("details");
+                details.style.cssText = "margin-top:.55rem;font-weight:400;font-size:.76rem;";
+                const summary = document.createElement("summary");
+                summary.style.cssText = "cursor:pointer;color:#a84940;font-weight:600;";
+                summary.textContent = sv ? "Visa faktorer och värden" : "View factors and scores";
+                details.append(summary);
+                body.append(details);
+                target = details;
+              }
               for (const row of group.rows) {
-                if (!labels[row.key] || !Number.isInteger(row.value)) continue;
+                const name = labels[row.key] || row[sv ? "sv" : "en"];
+                if (!name || !Number.isFinite(row.value)) continue;
                 const line = document.createElement("div");
-                line.textContent = labels[row.key] + ": " + row.value;
-                line.style.cssText = "font-weight:400;color:#615b56;margin-top:.35rem;";
-                body.append(line);
+                line.style.cssText = "display:flex;justify-content:space-between;gap:.5rem;font-weight:400;color:#615b56;margin-top:.35rem;border-bottom:1px solid #ebe5e0;padding:.2rem 0;";
+                const label = document.createElement("span");
+                label.textContent = name;
+                const value = document.createElement("strong");
+                value.textContent = row.value.toLocaleString(sv ? "sv-SE" : "en-GB") + (group.key === "motivation" ? " / 5" : "");
+                line.append(label,value);
+                target.append(line);
               }
             }
             list.append(item);
