@@ -100,7 +100,7 @@
   function attachPersonalityHelp(badge, assisted) {
     if (!badge) return;
     const row = badge.parentElement;
-    row?.classList.add("talena-ai-title-row--personality-help");
+    if (row && !row.classList.contains("talena-ai-title-row--personality-help")) row.classList.add("talena-ai-title-row--personality-help");
     const copy = isSwedish() ? personalityHelpCopy.sv : personalityHelpCopy.en;
     let tip = row?.querySelector(":scope > .talena-ai-personality-help");
     if (!tip) {
@@ -591,7 +591,7 @@
     const source = sourceRoot?.querySelector(selectors[key]);
     let button = card.querySelector("[data-overview-refresh]");
     if (!source || !sourceRoot.dataset.regenerateUrl) {
-      if (button) button.hidden = true;
+      if (button && !button.hidden) button.hidden = true;
       return;
     }
     const sv = isSwedish();
@@ -661,8 +661,8 @@
           !["outdated", "generating"].includes(sourceRoot?.dataset.status);
         const value = current ? sourceText : "";
         if (content && content.textContent !== value) content.textContent = value;
-        if (content) content.classList.toggle("d-none", !value);
-        if (empty) empty.classList.toggle("d-none", Boolean(value));
+        if (content && content.classList.contains("d-none") !== !value) content.classList.toggle("d-none", !value);
+        if (empty && empty.classList.contains("d-none") !== Boolean(value)) empty.classList.toggle("d-none", Boolean(value));
         if (message) {
           const sv = isSwedish();
           const newMessage = outdated
@@ -819,7 +819,7 @@
       if (action.disabled !== native.disabled) action.disabled = native.disabled;
       if (!native.classList.contains("talena-personality-native-action")) native.classList.add("talena-personality-native-action");
     }
-    if (headerActions && headerActions.lastElementChild !== menu) headerActions.append(menu);
+    // CSS order keeps the menu last without moving DOM nodes on every observer pass.
     const ordered = ["refresh", "sources", "pdf"].map(key => items.querySelector('[data-personality-action="' + key + '"]')).filter(Boolean);
     if (ordered.some((action, index) => items.children[index] !== action)) {
       ordered.forEach(action => items.append(action));
@@ -906,6 +906,7 @@
       tabs.forEach(tab => {
         const pressed = String(tab.dataset.interviewAreaTab === key);
         if (tab.getAttribute("aria-pressed") !== pressed) tab.setAttribute("aria-pressed", pressed);
+        if (tab.classList.contains("is-active") !== (pressed === "true")) tab.classList.toggle("is-active", pressed === "true");
       });
       sections.forEach(section => {
         const inactive = section.dataset.interviewQuestionSource !== key;
@@ -916,7 +917,7 @@
     tabs.forEach(tab => {
       if (tab.dataset.interviewTabBound) return;
       tab.dataset.interviewTabBound = "true";
-      tab.addEventListener("click", () => select(tab.dataset.interviewAreaTab));
+      tab.addEventListener("click", () => { select(tab.dataset.interviewAreaTab); schedule(); });
     });
     select(active);
   }
@@ -928,11 +929,11 @@
     RULES.forEach((rule) => markRule(...rule));
     document.querySelectorAll("[data-candidate-insights-workspace] [data-overview-interpretation-card]").forEach(syncOverviewMenu);
     document.querySelectorAll("[data-candidate-insights-workspace] :is([data-personality-ai-root], [data-motivation-ai-root], [data-cognitive-interpretation-root], [data-combined-questions-root])").forEach(syncPersonalityActions);
-    document.querySelectorAll("[data-combined-questions-root] [data-interview-source-area]").forEach(card => {
+    document.querySelectorAll("[data-combined-questions-root]").forEach(syncInterviewAreaTabs);
+    document.querySelectorAll("[data-combined-questions-root] [data-interview-question-source]:not(.interview-area-inactive) [data-interview-source-area]").forEach(card => {
       const output = card.querySelector(".personality-question-card__text");
       if (output) { attachOverviewSources(card, true, output); syncQuestionActions(card); }
     });
-    document.querySelectorAll("[data-combined-questions-root]").forEach(syncInterviewAreaTabs);
     markRichTextHeadings();
     markManagerReportBlocks();
   }
@@ -949,6 +950,8 @@
   function start() {
     const styles = document.createElement("style");
     styles.textContent = `
+      [data-combined-questions-root] .pre-interview-question-actions > [data-personality-actions] { order:99; }
+
       [data-interview-source-area] .talena-question-native-action { display:none!important; }
       [data-interview-source-area] .personality-question-card__heading { position:relative; padding-right:40px; }
       [data-interview-source-area] .talena-question-actions { top:0; right:0; }
