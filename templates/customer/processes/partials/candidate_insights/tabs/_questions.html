@@ -348,8 +348,8 @@
   .process-page [data-combined-questions-root] .combined-question-section__header {
     display:flex!important; justify-content:space-between; align-items:center;
     flex-wrap:wrap; gap:.75rem; margin:0 0 .9rem!important;
-    padding: .9rem 1rem!important; border:1px solid var(--talena-border)!important;
-    border-radius:12px; background:#f7f6f3;
+    padding: .9rem 0!important; border:0!important;
+    border-radius:0; background:transparent;
   }
   .process-page [data-combined-questions-root] .combined-question-section__heading {
     flex:1 1 260px; min-width:0;
@@ -424,6 +424,13 @@
   .process-page [data-combined-questions-root] .interview-area-icon svg,
   .process-page [data-combined-questions-root] .interview-area-icon i {
     width:16px; height:16px;
+  }
+
+  .process-page [data-combined-questions-root] .combined-question-section__heading p {
+    padding-left:calc(30px + .55rem); margin-top:.3rem!important;
+  }
+  .process-page [data-combined-questions-root] .combined-question-section__header {
+    padding-top:.35rem!important; margin-bottom:.8rem!important;
   }
 </style>
 
