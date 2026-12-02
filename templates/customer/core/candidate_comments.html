@@ -1,11 +1,11 @@
 {% extends "customer/core/layouts/customer_base.html" %}
 {% load i18n static %}
-{% get_current_language as lang %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/talena/pages/dashboard.css' %}">
 <link rel="stylesheet" href="{% static 'css/talena/pages/candidate-comments.css' %}">
 {% endblock %}
 {% block content %}
+{% get_current_language as lang %}
 {% with sv=lang|slice:":2" %}
 <div class="dashboard dashboard-page comment-inbox">
   <header class="dashboard-hero">
