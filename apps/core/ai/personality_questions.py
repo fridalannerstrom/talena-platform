@@ -1477,6 +1477,8 @@ def save_personality_questions(
     result["context_fingerprint"] = personality_question_context_fingerprint(
         owner.process
     )
+    from .overview_sources import attach_question_sources
+    attach_question_sources(owner, "personality_questions", result)
     owner.ai_personality_questions = result
 
     owner.ai_personality_questions_status = (
