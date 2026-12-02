@@ -3,9 +3,9 @@
 
 <!-- COGNITIVE ASSESSMENT RESULTS -->
 {% if candidate_insights.cognitive_results %}
-  <section class="purpose-fit-card">
+  <section class="cognitive-results-surface">
 
-    <div class="cognitive-results-grid mt-4">
+    <div class="cognitive-results-grid">
 
       {% for result in candidate_insights.cognitive_results %}
 
@@ -145,154 +145,82 @@
     </div>
 
     <!-- COLLAPSIBLE PERCENTILE GUIDE -->
-    <details class="purpose-fit-section mt-4 cognitive-percentile-guide">
+    <details class="mt-4 cognitive-percentile-guide">
       <style>
-        .cognitive-percentile-guide {
-          overflow: hidden;
+        [data-insights-panel="cognitive"] .cognitive-results-surface {
+          border: 0; background: transparent; padding: 0; box-shadow: none; min-width: 0;
         }
-
-        .cognitive-percentile-guide > summary {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 1rem;
-          cursor: pointer;
-          list-style: none;
-          user-select: none;
-        }
-
-        .cognitive-percentile-guide > summary::-webkit-details-marker {
-          display: none;
-        }
-
-        .cognitive-percentile-guide__summary-copy {
-          min-width: 0;
-        }
-
-        .cognitive-percentile-guide__summary-hint {
-          margin-top: 0.25rem;
-          color: var(--talena-text-muted);
-          font-size: 0.72rem;
-          line-height: 1.4;
-        }
-
-        .cognitive-percentile-guide__summary-hint--open {
-          display: none;
-        }
-
-        .cognitive-percentile-guide[open]
-        .cognitive-percentile-guide__summary-hint--closed {
-          display: none;
-        }
-
-        .cognitive-percentile-guide[open]
-        .cognitive-percentile-guide__summary-hint--open {
-          display: block;
-        }
-
-        .cognitive-percentile-guide__chevron {
-          position: relative;
-          flex: 0 0 auto;
-          width: 34px;
-          height: 34px;
-          border: 1px solid var(--talena-border);
-          border-radius: 10px;
-          background: #fff;
-          transition: transform 180ms ease;
-        }
-
-        .cognitive-percentile-guide__chevron::before {
-          content: "";
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          width: 7px;
-          height: 7px;
-          border-right: 1.5px solid currentColor;
-          border-bottom: 1.5px solid currentColor;
-          transform: translate(-50%, -65%) rotate(45deg);
-        }
-
-        .cognitive-percentile-guide[open]
-        .cognitive-percentile-guide__chevron {
-          transform: rotate(180deg);
-        }
-
-        .cognitive-percentile-guide__content {
-          margin-top: 1rem;
-          padding-top: 1rem;
-          border-top: 1px solid var(--talena-border);
-        }
-
-        .cognitive-percentile-guide__intro {
-          max-width: 860px;
-          margin: 0 !important;
-        }
-
-        .cognitive-percentile-guide__levels {
-          margin-top: 0.9rem;
-          border-top: 1px solid var(--talena-border);
-        }
-
-        .cognitive-percentile-guide__level {
-          display: grid;
-          grid-template-columns: minmax(190px, 0.32fr) minmax(0, 0.68fr);
-          gap: 1.35rem;
-          align-items: start;
-          padding: 0.9rem 0;
-          border-bottom: 1px solid var(--talena-border);
-        }
-
-        .cognitive-percentile-guide__level:last-child {
-          padding-bottom: 0;
-          border-bottom: 0;
-        }
-
-        .cognitive-percentile-guide__level-title {
-          margin: 0 !important;
-          line-height: 1.4 !important;
-        }
-
-        .cognitive-percentile-guide__level-body {
-          min-width: 0;
-        }
-
-        .cognitive-percentile-guide__level-body > :first-child {
+        .cognitive-results-surface .cognitive-results-grid {
           margin-top: 0 !important;
         }
-
-        .cognitive-percentile-guide__level-body > :last-child {
-          margin-bottom: 0 !important;
+        .cognitive-results-surface .cognitive-percentile-guide {
+          border: 1px solid var(--talena-border, #e6e1dd);
+          border-radius: 12px; background: #fff; padding: 1.15rem 1.25rem;
+          box-shadow: none; min-width: 0;
         }
-
+        .cognitive-percentile-guide > summary {
+          display: flex; align-items: center; justify-content: space-between;
+          gap: 1rem; cursor: pointer; list-style: none;
+        }
+        .cognitive-percentile-guide > summary::-webkit-details-marker { display:none; }
+        .cognitive-percentile-guide > summary:focus-visible { outline: 2px solid #a84940; outline-offset: 5px; border-radius: 6px; }
+        .cognitive-percentile-guide__summary-copy { min-width: 0; }
+        .cognitive-percentile-guide__summary-hint { margin-top:.3rem; color:var(--talena-text-muted); font-size:.75rem; line-height:1.5; }
+        .cognitive-percentile-guide__summary-hint--open,
+        .cognitive-percentile-guide[open] .cognitive-percentile-guide__summary-hint--closed { display:none; }
+        .cognitive-percentile-guide[open] .cognitive-percentile-guide__summary-hint--open { display:block; }
+        .cognitive-percentile-guide__chevron {
+          position:relative; flex:0 0 34px; height:34px;
+          border:1px solid var(--talena-border); border-radius:9px; background:#fff;
+          transition:transform 180ms ease;
+        }
+        .cognitive-percentile-guide__chevron::before {
+          content:""; position:absolute; top:50%; left:50%; width:7px; height:7px;
+          border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor;
+          transform:translate(-50%,-65%) rotate(45deg);
+        }
+        .cognitive-percentile-guide[open] .cognitive-percentile-guide__chevron { transform:rotate(180deg); }
+        .cognitive-percentile-guide .cognitive-percentile-guide__content {
+          margin:1rem 0 0 !important; padding:1rem 0 0 !important;
+          border-top:1px solid var(--talena-border);
+        }
+        .cognitive-percentile-guide .cognitive-percentile-guide__intro {
+          margin:0 !important; padding:0 !important; max-width:none;
+          font-size:.85rem; line-height:1.65; color:var(--talena-text-muted);
+        }
+        .cognitive-percentile-guide__levels {
+          display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; margin-top:1rem;
+        }
+        .cognitive-percentile-guide .cognitive-percentile-guide__level {
+          display:flex; flex-direction:column; align-items:stretch; gap:.65rem;
+          margin:0; padding:1rem; min-width:0;
+          background:#faf9f7; border:1px solid var(--talena-border); border-radius:10px;
+        }
+        .cognitive-percentile-guide .cognitive-percentile-guide__level-title {
+          align-self:flex-start; margin:0 !important; padding:.3rem .6rem !important;
+          background:#f3eae6; color:#934d42; border-radius:6px; font-size:.8rem !important;
+          font-weight:650; line-height:1.4 !important;
+        }
+        .cognitive-percentile-guide__level-body { min-width:0; }
+        .cognitive-percentile-guide .cognitive-percentile-guide__level-body p {
+          margin:0 !important; padding:0 !important; font-size:.8rem; line-height:1.65;
+        }
         .cognitive-percentile-guide .cognitive-percentile-guide__list {
-          display: grid;
-          gap: 0.18rem;
-          margin: 0.42rem 0 0 !important;
-          padding-left: 1.05rem !important;
+          display:grid; gap:.3rem; margin:.65rem 0 0 !important;
+          padding:0 0 0 1.1rem !important; list-style:disc;
+          font-size:.8rem; line-height:1.5;
         }
-
         .cognitive-percentile-guide .cognitive-percentile-guide__list li {
-          margin: 0 !important;
-          padding: 0 !important;
-          line-height: 1.45 !important;
+          margin:0 !important; padding:0 !important; line-height:1.5 !important;
         }
-
-        .cognitive-percentile-guide__repeat-line {
-          margin-top: 0.55rem !important;
-          font-weight: 650;
+        .cognitive-percentile-guide .cognitive-percentile-guide__repeat-line {
+          margin-top:.65rem !important; font-weight:650;
         }
-
-        @media (max-width: 720px) {
-          .cognitive-percentile-guide > summary {
-            align-items: flex-start;
-          }
-
-          .cognitive-percentile-guide__level {
-            grid-template-columns: 1fr;
-            gap: 0.35rem;
-            padding: 0.8rem 0;
-          }
+        @media (max-width:760px) {
+          .cognitive-percentile-guide__levels { grid-template-columns:minmax(0,1fr); }
+        }
+        @media (prefers-reduced-motion:reduce) {
+          .cognitive-percentile-guide__chevron { transition:none; }
         }
       </style>
 
@@ -331,7 +259,7 @@
       </summary>
 
       <div class="cognitive-percentile-guide__content">
-        <p class="purpose-fit-summary cognitive-percentile-guide__intro">
+        <p class="cognitive-percentile-guide__intro">
           {% if LANGUAGE_CODE|slice:":2" == "sv" %}
             Percentilen visar hur kandidatens resultat förhåller sig till en referensgrupp. Använd nivåerna nedan som stöd för att förstå vilken grad av uppgiftskomplexitet resultatet ofta är tillräckligt för.
           {% else %}
@@ -342,12 +270,12 @@
         <div class="cognitive-percentile-guide__levels">
 
           <article class="cognitive-percentile-guide__level">
-            <div class="purpose-fit-section-title cognitive-percentile-guide__level-title">
+            <div class="cognitive-percentile-guide__level-title">
               {% if LANGUAGE_CODE|slice:":2" == "sv" %}≈ 1–19:e percentilen{% else %}≈ 1st–19th percentile{% endif %}
             </div>
 
             <div class="cognitive-percentile-guide__level-body">
-              <p class="purpose-fit-summary mb-0">
+              <p class="mb-0">
                 {% if LANGUAGE_CODE|slice:":2" == "sv" %}
                   innebär troligen att det tar längre tid för kandidaten att lösa denna uppgift och ifall uppgiften är mer komplex kan det innebära en utmaning
                 {% else %}
@@ -358,19 +286,19 @@
           </article>
 
           <article class="cognitive-percentile-guide__level">
-            <div class="purpose-fit-section-title cognitive-percentile-guide__level-title">
+            <div class="cognitive-percentile-guide__level-title">
               {% if LANGUAGE_CODE|slice:":2" == "sv" %}≈ 20–40:e percentilen{% else %}≈ 20th–40th percentile{% endif %}
             </div>
 
             <div class="cognitive-percentile-guide__level-body">
-              <p class="purpose-fit-summary mb-0">
+              <p class="mb-0">
                 {% if LANGUAGE_CODE|slice:":2" == "sv" %}
                   är ofta tillräcklig för <strong>mindre komplexa arbetsuppgifter,</strong> vilket kan innebära:
                 {% else %}
                   is often sufficient for <strong>less complex work tasks,</strong> which may include:
                 {% endif %}
               </p>
-              <ul class="purpose-fit-summary cognitive-percentile-guide__list">
+              <ul class="cognitive-percentile-guide__list">
                 {% if LANGUAGE_CODE|slice:":2" == "sv" %}
                   <li>Följa etablerade rutiner eller instruktioner</li>
                   <li>Utföra återkommande och förutsägbara aktiviteter</li>
@@ -384,25 +312,25 @@
                 {% endif %}
               </ul>
               {% if LANGUAGE_CODE|slice:":2" == "sv" %}
-                <p class="purpose-fit-summary cognitive-percentile-guide__repeat-line">≈ 20–40:e percentilen är ofta tillräcklig</p>
+                <p class="cognitive-percentile-guide__repeat-line">≈ 20–40:e percentilen är ofta tillräcklig</p>
               {% endif %}
             </div>
           </article>
 
           <article class="cognitive-percentile-guide__level">
-            <div class="purpose-fit-section-title cognitive-percentile-guide__level-title">
+            <div class="cognitive-percentile-guide__level-title">
               {% if LANGUAGE_CODE|slice:":2" == "sv" %}≈ 40–60:e percentilen{% else %}≈ 40th–60th percentile{% endif %}
             </div>
 
             <div class="cognitive-percentile-guide__level-body">
-              <p class="purpose-fit-summary mb-0">
+              <p class="mb-0">
                 {% if LANGUAGE_CODE|slice:":2" == "sv" %}
                   är ofta tillräcklig för <strong>relativt komplexa arbetsuppgifter,</strong> vilket kan innebära:
                 {% else %}
                   is often sufficient for <strong>relatively complex work tasks,</strong> which may include:
                 {% endif %}
               </p>
-              <ul class="purpose-fit-summary cognitive-percentile-guide__list">
+              <ul class="cognitive-percentile-guide__list">
                 {% if LANGUAGE_CODE|slice:":2" == "sv" %}
                   <li>Viss grad av problemlösning eller felsökning</li>
                   <li>Anpassa sig till förändrade situationer eller ny information</li>
@@ -419,19 +347,19 @@
           </article>
 
           <article class="cognitive-percentile-guide__level">
-            <div class="purpose-fit-section-title cognitive-percentile-guide__level-title">
+            <div class="cognitive-percentile-guide__level-title">
               {% if LANGUAGE_CODE|slice:":2" == "sv" %}≈ 60:e percentilen (och uppåt){% else %}≈ 60th percentile (and above){% endif %}
             </div>
 
             <div class="cognitive-percentile-guide__level-body">
-              <p class="purpose-fit-summary mb-0">
+              <p class="mb-0">
                 {% if LANGUAGE_CODE|slice:":2" == "sv" %}
                   är ofta tillräcklig för <strong>mer komplexa arbetsuppgifter,</strong> vilket kan innebära:
                 {% else %}
                   is often sufficient for <strong>more complex work tasks,</strong> which may include:
                 {% endif %}
               </p>
-              <ul class="purpose-fit-summary cognitive-percentile-guide__list">
+              <ul class="cognitive-percentile-guide__list">
                 {% if LANGUAGE_CODE|slice:":2" == "sv" %}
                   <li>Analysera abstrakt eller tvetydig information</li>
                   <li>Strategiskt tänkande och planering</li>
@@ -454,7 +382,7 @@
     </details>
     <!-- /COLLAPSIBLE PERCENTILE GUIDE -->
 
-    <div class="small text-muted border-top pt-3 mt-4">
+    <div class="small text-muted mt-3 px-1">
       {% blocktrans trimmed %}
         Percentiles describe relative performance compared with a reference
         group. They are not percentages of questions answered correctly.
