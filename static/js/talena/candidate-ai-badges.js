@@ -153,13 +153,116 @@
     });
   }
 
+  function attachOverviewSources(card, badge, output) {
+    if (!card.matches("[data-overview-interpretation-card]") || !badge) return;
+    let control = card.querySelector("[data-overview-sources-control]");
+    if (!control) {
+      control = document.createElement("details");
+      control.dataset.overviewSourcesControl = "";
+      control.style.cssText = "margin:.75rem 0;color:var(--talena-ink);font-size:.8rem;";
+      const summary = document.createElement("summary");
+      summary.style.cssText = "cursor:pointer;color:var(--talena-coral-strong,#a84940);font-weight:600;";
+      summary.textContent = isSwedish() ? "Visa underlag" : "View sources";
+      const panel = document.createElement("div");
+      panel.style.cssText = "padding:.85rem;margin-top:.5rem;border:1px solid var(--talena-border,#e6e1dd);border-radius:9px;background:#faf9f7;";
+      panel.setAttribute("role", "status");
+      control.append(summary, panel);
+      output.after(control);
+      control.addEventListener("toggle", async () => {
+        if (!control.open) return;
+        const sv = isSwedish();
+        const unavailable = sv
+          ? "Underlag för denna generering är inte fullständigt registrerat. Uppdatera tolkningen för att registrera nytt underlag."
+          : "Sources for this generation were not fully recorded. Regenerate the interpretation to record new sources.";
+        const workspace = card.closest("[data-candidate-insights-workspace]");
+        const root = workspace?.querySelector("[data-combined-questions-root]");
+        const url = root?.dataset.refreshUrl;
+        if (!url) { panel.textContent = unavailable; return; }
+        panel.textContent = sv ? "Hämtar underlag…" : "Loading sources…";
+        try {
+          const endpoint = new URL(url, window.location.origin);
+          endpoint.searchParams.set("overview_sources", card.dataset.overviewInterpretationCard);
+          const response = await fetch(endpoint, {credentials: "same-origin", headers: {"X-Requested-With": "XMLHttpRequest"}});
+          if (!response.ok) throw new Error("Sources unavailable");
+          const data = await response.json();
+          if (!data.available || !data.sources?.groups?.length ||
+              data.interpretation?.trim() !== output.textContent.trim()) {
+            panel.textContent = unavailable;
+            return;
+          }
+          const labels = sv ? {
+            personality_summary: "Personlighet: kandidatspecifik resultatsammanfattning",
+            personality_scores: "Personlighet: testresultat",
+            personality_indicators: "Personlighetsindikatorer",
+            general_notes: "Allmänna intervjuanteckningar",
+            question_notes: "Sparade intervjusvar och anteckningar",
+            motivation: "Motivationsfaktorer (STIVE, 1–5)",
+            cognitive: "Färdighetsresultat (percentiler)",
+            context: "Projektets rollkontext",
+            purpose: "Projektets syfte",
+            verbal: "Verbalt", logical: "Logiskt", numerical: "Numeriskt",
+          } : {
+            personality_summary: "Personality: candidate-specific result summary",
+            personality_scores: "Personality: assessment results",
+            personality_indicators: "Personality indicators",
+            general_notes: "General interview notes",
+            question_notes: "Saved interview answers and notes",
+            motivation: "Motivation factors (STIVE, 1–5)",
+            cognitive: "Skills results (percentiles)",
+            context: "Project role context",
+            purpose: "Project purpose",
+            verbal: "Verbal", logical: "Logical", numerical: "Numerical",
+          };
+          const heading = document.createElement("strong");
+          heading.textContent = sv ? "Registrerat underlag vid genereringen" : "Recorded sources at generation";
+          const list = document.createElement("ul");
+          list.style.cssText = "padding-left:1.15rem;margin:.5rem 0;";
+          for (const group of data.sources.groups) {
+            if (!labels[group.key]) continue;
+            const item = document.createElement("li");
+            item.textContent = labels[group.key] + (Number.isInteger(group.count) ? " · " + group.count : "");
+            if (Array.isArray(group.rows)) {
+              for (const row of group.rows) {
+                if (!labels[row.key] || !Number.isInteger(row.value)) continue;
+                const line = document.createElement("div");
+                line.textContent = labels[row.key] + ": " + row.value;
+                item.append(line);
+              }
+            }
+            list.append(item);
+          }
+          const note = document.createElement("div");
+          note.className = "text-muted small";
+          note.textContent = sv
+            ? "Visar registrerade källor som ingick i AI-anropet, inte vilka slutsatser modellen drog från varje källa. Fritext och interna instruktioner visas inte."
+            : "Shows recorded sources included in the AI request, not which conclusions the model drew from each source. Free text and internal instructions are not shown.";
+          const date = document.createElement("div");
+          date.className = "text-muted small";
+          const captured = new Date(data.sources.captured_at);
+          if (!Number.isNaN(captured.getTime())) date.textContent = captured.toLocaleString(sv ? "sv-SE" : "en-GB");
+          panel.replaceChildren(heading, list, date, note);
+        } catch (_error) {
+          panel.textContent = sv ? "Underlaget kunde inte hämtas." : "Sources could not be loaded.";
+        }
+      });
+    }
+    const visible = hasGeneratedText(output);
+    if (control.hidden === visible) control.hidden = !visible;
+    const version = output.textContent.trim();
+    if (control.dataset.outputVersion !== version) {
+      control.dataset.outputVersion = version;
+      control.open = false;
+    }
+  }
+
   function markRule(rootSelector, headingSelector, outputSelector) {
     document.querySelectorAll(
       '[data-candidate-insights-workspace] ' + rootSelector
     ).forEach((root) => {
       const heading = root.querySelector(headingSelector);
       const output = findRuleOutput(root, outputSelector);
-      setBadge(heading, hasGeneratedText(output), false);
+      const badge = setBadge(heading, hasGeneratedText(output), false);
+      if (output) attachOverviewSources(root, badge, output);
     });
   }
 
