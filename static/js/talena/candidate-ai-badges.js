@@ -157,19 +157,53 @@
     if (!card.matches("[data-overview-interpretation-card]") || !badge) return;
     let control = card.querySelector("[data-overview-sources-control]");
     if (!control) {
-      control = document.createElement("details");
+      control = document.createElement("button");
+      control.type = "button";
       control.dataset.overviewSourcesControl = "";
-      control.style.cssText = "margin:.75rem 0;color:var(--talena-ink);font-size:.8rem;";
-      const summary = document.createElement("summary");
-      summary.style.cssText = "cursor:pointer;color:var(--talena-coral-strong,#a84940);font-weight:600;";
-      summary.textContent = isSwedish() ? "Visa underlag" : "View sources";
-      const panel = document.createElement("div");
-      panel.style.cssText = "padding:.85rem;margin-top:.5rem;border:1px solid var(--talena-border,#e6e1dd);border-radius:9px;background:#faf9f7;";
-      panel.setAttribute("role", "status");
-      control.append(summary, panel);
+      control.style.cssText = "display:inline-flex;align-items:center;gap:.45rem;align-self:flex-start;margin:.75rem 0;padding:.45rem .7rem;border:1px solid #e6dfda;border-radius:8px;background:#fff;color:var(--talena-coral-strong,#a84940);font:inherit;font-size:.78rem;font-weight:600;cursor:pointer;";
+      control.textContent = isSwedish() ? "ⓘ  Visa underlag" : "ⓘ  View sources";
+      control.setAttribute("aria-haspopup", "dialog");
       output.after(control);
-      control.addEventListener("toggle", async () => {
-        if (!control.open) return;
+
+      const dialog = document.createElement("dialog");
+      dialog.className = "talena-question-refresh-dialog talena-overview-source-dialog";
+      dialog.style.cssText = "width:min(540px,calc(100vw - 32px));max-height:85dvh;overflow:auto;padding:0;border:1px solid #e6dfda;border-radius:18px;background:#fff;color:#25211f;box-shadow:0 24px 80px #29201c33;";
+      const header = document.createElement("div");
+      header.style.cssText = "display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:1.5rem 1.5rem 1.1rem;border-bottom:1px solid #eee9e5;";
+      const titles = document.createElement("div");
+      const kicker = document.createElement("div");
+      kicker.style.cssText = "color:#a84940;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.35rem;";
+      kicker.textContent = isSwedish() ? "AI-transparens" : "AI transparency";
+      const title = document.createElement("h2");
+      title.style.cssText = "font-size:1.25rem;font-weight:700;margin:0;";
+      title.textContent = isSwedish() ? "Underlag för AI-insikten" : "Sources for the AI insight";
+      title.id = "talena-overview-sources-" + (++personalityHelpSequence);
+      dialog.setAttribute("aria-labelledby", title.id);
+      const subtitle = document.createElement("div");
+      subtitle.style.cssText = "font-size:.8rem;color:#756e69;margin-top:.35rem;";
+      subtitle.textContent = card.querySelector("[data-overview-interpretation-title]")?.textContent.trim() || "";
+      titles.append(kicker, title, subtitle);
+      const close = document.createElement("button");
+      close.type = "button";
+      close.style.cssText = "border:1px solid #e6dfda;border-radius:9px;background:#fff;width:34px;height:34px;font-size:1.25rem;line-height:1;flex-shrink:0;cursor:pointer;";
+      close.textContent = "×";
+      close.setAttribute("aria-label", isSwedish() ? "Stäng" : "Close");
+      close.addEventListener("click", () => dialog.close());
+      header.append(titles, close);
+      const panel = document.createElement("div");
+      panel.style.cssText = "padding:1.25rem 1.5rem 1.5rem;font-size:.85rem;";
+      panel.setAttribute("role", "status");
+      dialog.append(header, panel);
+      card.append(dialog);
+      dialog.addEventListener("close", () => { if (control.isConnected) control.focus({preventScroll:true}); });
+      dialog.addEventListener("click", event => {
+        if (event.target !== dialog) return;
+        const bounds = dialog.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+      });
+      control.addEventListener("click", async () => {
+        if (dialog.open) return;
+        dialog.showModal();
         const sv = isSwedish();
         const unavailable = sv
           ? "Underlag för denna generering är inte fullständigt registrerat. Uppdatera tolkningen för att registrera nytt underlag."
@@ -214,32 +248,49 @@
             verbal: "Verbal", logical: "Logical", numerical: "Numerical",
           };
           const heading = document.createElement("strong");
-          heading.textContent = sv ? "Registrerat underlag vid genereringen" : "Recorded sources at generation";
+          heading.textContent = sv ? "Källor vid genereringen" : "Sources at generation";
+          heading.style.cssText = "display:block;font-size:.8rem;margin-bottom:.7rem;";
           const list = document.createElement("ul");
-          list.style.cssText = "padding-left:1.15rem;margin:.5rem 0;";
+          list.style.cssText = "list-style:none;padding:0;margin:0 0 1rem;display:grid;gap:.5rem;";
           for (const group of data.sources.groups) {
             if (!labels[group.key]) continue;
             const item = document.createElement("li");
-            item.textContent = labels[group.key] + (Number.isInteger(group.count) ? " · " + group.count : "");
+            item.style.cssText = "display:flex;align-items:flex-start;gap:.7rem;padding:.75rem;border:1px solid #ebe5e0;border-radius:10px;background:#faf9f7;";
+            const icon = document.createElement("span");
+            icon.setAttribute("aria-hidden", "true");
+            icon.style.cssText = "display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:8px;background:#f8eae6;color:#a84940;font-size:1rem;";
+            icon.textContent = ({context:"▤",purpose:"◎",general_notes:"☷",question_notes:"☷",cognitive:"▥",motivation:"✦",personality_summary:"◈",personality_scores:"◈",personality_indicators:"◈"})[group.key] || "•";
+            const body = document.createElement("div");
+            body.style.cssText = "flex:1;min-width:0;font-weight:600;padding-top:.25rem;";
+            body.textContent = labels[group.key];
+            item.append(icon, body);
+            if (Number.isInteger(group.count)) {
+              const count = document.createElement("span");
+              count.style.cssText = "border-radius:999px;background:#f3e5e0;color:#934d42;padding:.2rem .55rem;font-size:.72rem;font-weight:600;";
+              count.textContent = String(group.count);
+              item.append(count);
+            }
             if (Array.isArray(group.rows)) {
               for (const row of group.rows) {
                 if (!labels[row.key] || !Number.isInteger(row.value)) continue;
                 const line = document.createElement("div");
                 line.textContent = labels[row.key] + ": " + row.value;
-                item.append(line);
+                line.style.cssText = "font-weight:400;color:#615b56;margin-top:.35rem;";
+                body.append(line);
               }
             }
             list.append(item);
           }
           const note = document.createElement("div");
           note.className = "text-muted small";
+          note.style.cssText = "line-height:1.6;margin-top:.65rem;";
           note.textContent = sv
             ? "Visar registrerade källor som ingick i AI-anropet, inte vilka slutsatser modellen drog från varje källa. Fritext och interna instruktioner visas inte."
             : "Shows recorded sources included in the AI request, not which conclusions the model drew from each source. Free text and internal instructions are not shown.";
           const date = document.createElement("div");
           date.className = "text-muted small";
           const captured = new Date(data.sources.captured_at);
-          if (!Number.isNaN(captured.getTime())) date.textContent = captured.toLocaleString(sv ? "sv-SE" : "en-GB");
+          if (!Number.isNaN(captured.getTime())) date.textContent = (sv ? "Registrerat: " : "Recorded: ") + captured.toLocaleString(sv ? "sv-SE" : "en-GB");
           panel.replaceChildren(heading, list, date, note);
         } catch (_error) {
           panel.textContent = sv ? "Underlaget kunde inte hämtas." : "Sources could not be loaded.";
@@ -251,7 +302,8 @@
     const version = output.textContent.trim();
     if (control.dataset.outputVersion !== version) {
       control.dataset.outputVersion = version;
-      control.open = false;
+      const dialog = card.querySelector(".talena-overview-source-dialog");
+      if (dialog?.open) dialog.close();
     }
   }
 
