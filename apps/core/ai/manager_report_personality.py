@@ -447,6 +447,7 @@ def stream_manager_report_personality(
     )
     client = get_openai_client(feature="manager_personality", owner=owner)
 
+    owner._manager_personality_sources = {}
     for part in PARTS:
         if part == "candidate_describes":
             _suggested, general_notes, question_items = (
@@ -459,6 +460,19 @@ def stream_manager_report_personality(
             ),
             owner.candidate,
         )
+        groups = []
+        prefix = prompt.split("\nEVIDENCE RULES:", 1)[0]
+        if part == "testbild":
+            groups.append("personality_indicators")
+        else:
+            if general_notes:
+                groups.append("notes")
+            if question_items:
+                groups.append("answers")
+        if "PROCESS CONTEXT (not candidate evidence): " in prefix and "PROCESS CONTEXT (not candidate evidence): No further context." not in prefix:
+            groups.append("context")
+        groups.append("purpose")
+        owner._manager_personality_sources[part] = groups
         source_boundary = (
             "This request contains assessment evidence ONLY. No interview "
             "notes or answers may be used or inferred."
@@ -556,6 +570,8 @@ def save_manager_report_personality(
         for part in PARTS:
             parts[part] = str(source.get(part) or "").strip()
 
+    if hasattr(owner, "_manager_personality_sources"):
+        normalized["_sources"] = {"version": 1, "parts": owner._manager_personality_sources}
     owner.ai_manager_report_personality = normalized
     owner.ai_manager_report_personality_status = "completed"
     owner.ai_manager_report_personality_generated_at = timezone.now()
