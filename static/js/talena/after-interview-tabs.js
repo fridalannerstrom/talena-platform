@@ -3109,11 +3109,19 @@
     }
     addManagerAction(t("Visa underlag","View sources"), '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>', async () => {
       const dialog = document.createElement("dialog");
+      dialog.className = "talena-overview-source-dialog";
       dialog.style.cssText = "width:min(540px,calc(100vw - 32px));max-height:85dvh;overflow:auto;padding:24px;border:1px solid #e6dfda;border-radius:18px;background:#fff;color:#25211f;";
       const make = (tag, text, cls) => {const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node;};
       const close = make("button","×","btn btn-light");
-      close.type="button";close.style.float="right";close.setAttribute("aria-label",t("Stäng","Close"));close.onclick=()=>dialog.close();
-      dialog.append(close,make("div","AI-TRANSPARENS","small text-muted"),make("h3",t("Underlag för AI-insikten","Sources for the AI insight")),make("p",t("Chefsrapport","Manager report"),"small text-muted"));
+      close.type="button";close.style.cssText="float:right;width:34px;height:34px;padding:0;display:grid;place-items:center;border:1px solid #e6dfda;border-radius:10px;background:#fff;color:#25211f;font-size:20px;line-height:1;";close.setAttribute("aria-label",t("Stäng","Close"));close.onclick=()=>dialog.close();
+      const kicker = make("div","AI-TRANSPARENS");
+      kicker.style.cssText="color:#a84940;font-weight:700;letter-spacing:.08em;font-size:.68rem;margin-bottom:.35rem;";
+      const heading = make("h3",t("Underlag för AI-insikten","Sources for the AI insight"));
+      heading.style.cssText="font-size:1.25rem;font-weight:700;line-height:1.3;margin:0 40px .35rem 0;";
+      const subtitle = make("p",t("Chefsrapport","Manager report"),"small text-muted");
+      subtitle.style.cssText="margin:0 0 18px;padding-bottom:18px;border-bottom:1px solid #e6dfda;";
+      dialog.append(close,kicker,heading,subtitle);
+      dialog.setAttribute("aria-label",heading.textContent);
       const body = make("div",t("Hämtar underlag…","Loading sources…"));
       dialog.append(body);document.body.append(dialog);dialog.addEventListener("close",()=>dialog.remove(),{once:true});dialog.showModal();
       try {
@@ -3141,7 +3149,7 @@
           let destination=null;
           if(key==="context"){const link=document.querySelector('.process-page a[href*="/role-context/"]');if(link)destination=new URL(link.href,location.origin);}
           else if(tabs[key] && candidateMatch && document.querySelector(".js-open-candidate[data-candidate-id]")){destination=new URL(location.href);destination.searchParams.delete("focus_candidate");destination.searchParams.set("open_candidate",candidateMatch[1]);destination.searchParams.set("source_tab",tabs[key]);destination.hash=key==="personality_indicators"?"#personality-view-descriptions":"";}
-          if(destination && destination.origin===location.origin){const link=make("a",t("Öppna källa","Open source"),"talena-overview-source-link");link.href=destination.href;link.target="_blank";link.rel="noopener noreferrer";const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.7");svg.setAttribute("aria-hidden","true");svg.innerHTML='<path d="M13 5h6v6M19 5l-9 9M19 13v5H5V5h6"/>';link.append(svg);box.append(link);}
+          if(destination && destination.origin===location.origin){const link=make("a",t("Öppna källa","Open source"),"talena-overview-source-link");link.href=destination.href;link.target="_blank";link.rel="noopener noreferrer";const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("width","13");svg.setAttribute("height","13");svg.style.cssText="width:13px;height:13px;flex:0 0 13px;";svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.7");svg.setAttribute("aria-hidden","true");svg.innerHTML='<path d="M13 5h6v6M19 5l-9 9M19 13v5H5V5h6"/>';link.append(svg);box.append(link);}
           body.append(box);
         }
         if(missing.length || !groups.size)body.append(make("p",t("Registrerat underlag saknas för äldre AI-texter. Uppdatera chefsrapporten för att registrera underlaget. ","Sources are missing for older AI text. Regenerate the manager report to record sources. ")+missing.join(", "),"small text-muted"));
