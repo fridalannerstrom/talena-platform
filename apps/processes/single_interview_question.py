@@ -100,7 +100,7 @@ def regenerate_single_question(request, owner):
         # produces only close paraphrases or invalid focus labels.
         for attempt in range(2):
             result = getattr(module, f"create_empty_{area}_questions")(owner, language_code=language)
-            with question_refresh_context(old, reference):
+            with question_refresh_context(old, reference, attempt=attempt):
                 for event in stream(owner=owner, language_code=language, **{f"{area}_results": results}):
                     if event.get("type") == "error":
                         raise ValueError("Question generation failed")
@@ -113,12 +113,11 @@ def regenerate_single_question(request, owner):
                 if not q["why"] or not q["listen_for"]:
                     continue
                 # A replacement is a complete new card, not a text-only edit.
-                # Never accept unchanged or near-verbatim guidance, even on
+                # Never accept unchanged guidance, even on
                 # the fallback path. Keep the original card if none qualify.
                 if any(
                     old[key] and (
                         tokens(q[key]) == tokens(old[key])
-                        or similarity(q[key], old[key]) >= 0.90
                     )
                     for key in ("why", "listen_for")
                 ):
@@ -134,9 +133,11 @@ def regenerate_single_question(request, owner):
                     continue
                 if score >= 0.90:
                     continue
-                fallback.append((score, raw))
-                if score < 0.72:
-                    alternatives.append((score, raw))
+                guidance_score = max(similarity(q[key], old[key]) for key in ("why", "listen_for"))
+                rank = score * 0.7 + guidance_score * 0.3
+                fallback.append((rank, raw))
+                if score < 0.72 and guidance_score < 0.90:
+                    alternatives.append((rank, raw))
             if alternatives:
                 break
 
