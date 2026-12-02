@@ -1351,3 +1351,21 @@
     transition: none;
   }
 }
+
+
+/* Composite team report: distinguish the section heading from chart headings. */
+.talena-team-page [data-team-report-composite] > .card-header .team-section-title {
+  font-size: clamp(1.35rem, 2vw, 1.65rem);
+  font-weight: 750;
+  line-height: 1.25;
+  margin: 0 0 .35rem;
+}
+.talena-team-page [data-team-report-composite] .team-composite-chart-title {
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  font-weight: 650;
+  line-height: 1.35;
+}
+.talena-team-page [data-team-report-composite] .team-composite-chart-copy {
+  max-width: none;
+  line-height: 1.65;
+}
