@@ -518,15 +518,15 @@
 
   /* Hybrid interview workspace: retain area tabs, restore split question cards. */
   .process-page [data-combined-questions-root] .combined-question-sections {
-    padding:0;background:#fff;
+    padding:0!important;border:0!important;border-radius:0;background:transparent;
   }
   .process-page [data-combined-questions-root] .combined-question-section__header {
-    padding:1.15rem 1.4rem!important;margin:0!important;
+    padding:1.15rem 1.4rem!important;margin:0 0 1rem!important;
     background:var(--talena-surface-soft,#f8f7f5);
-    border-bottom:1px solid var(--talena-border)!important;
-    border-radius:14px 14px 0 0;
+    border:1px solid var(--talena-border)!important;
+    border-radius:14px;
   }
-  .process-page [data-combined-questions-root] .interview-area-content {padding:1.15rem 1.4rem 1.4rem;}
+  .process-page [data-combined-questions-root] .interview-area-content {padding:0!important;border:0!important;}
   .process-page [data-combined-questions-root] .interview-guidance-disclosure {
     border:1px solid var(--talena-border);border-radius:10px;background:#fff;margin:0 0 1rem;
   }
@@ -599,8 +599,7 @@
     }
   }
   @media(max-width:620px) {
-    .process-page [data-combined-questions-root] .combined-question-section__header,
-    .process-page [data-combined-questions-root] .interview-area-content {padding:.9rem!important;}
+    .process-page [data-combined-questions-root] .combined-question-section__header {padding:.9rem!important;}
   }
 </style>
 
