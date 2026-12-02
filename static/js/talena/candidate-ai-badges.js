@@ -154,8 +154,11 @@
   }
 
   function attachOverviewSources(card, badge, output) {
-    if (!card.matches("[data-overview-interpretation-card]") || !badge) return;
-    let control = card.querySelector("[data-overview-sources-control]");
+    const isOverview = card.matches("[data-overview-interpretation-card]");
+    const personalityRoot = card.matches(".personality-interpretation__overall") ? card.closest("[data-personality-ai-root]") : null;
+    if ((!isOverview && !personalityRoot) || !badge) return;
+    const host = personalityRoot || card;
+    let control = host.querySelector("[data-overview-sources-control]");
     if (!control) {
       control = document.createElement("button");
       control.type = "button";
@@ -163,7 +166,14 @@
       control.style.cssText = "display:inline-flex;align-items:center;gap:.45rem;align-self:flex-start;margin:.75rem 0;padding:.45rem .7rem;border:1px solid #e6dfda;border-radius:8px;background:#fff;color:var(--talena-coral-strong,#a84940);font:inherit;font-size:.78rem;font-weight:600;cursor:pointer;";
       control.textContent = isSwedish() ? "ⓘ  Visa underlag" : "ⓘ  View sources";
       control.setAttribute("aria-haspopup", "dialog");
-      output.after(control);
+      if (personalityRoot) {
+        const refresh = personalityRoot.querySelector("[data-personality-ai-regenerate]");
+        control.classList.add("talena-personality-source-control");
+        if (refresh) refresh.before(control);
+        else output.after(control);
+      } else {
+        output.after(control);
+      }
 
       const dialog = document.createElement("dialog");
       dialog.className = "talena-question-refresh-dialog talena-overview-source-dialog";
@@ -181,7 +191,9 @@
       dialog.setAttribute("aria-labelledby", title.id);
       const subtitle = document.createElement("div");
       subtitle.style.cssText = "font-size:.8rem;color:#756e69;margin-top:.35rem;";
-      subtitle.textContent = card.querySelector("[data-overview-interpretation-title]")?.textContent.trim() || "";
+      subtitle.textContent = personalityRoot
+        ? (isSwedish() ? "Personlighet · Samtliga AI-insikter" : "Personality · All AI insights")
+        : (card.querySelector("[data-overview-interpretation-title]")?.textContent.trim() || "");
       titles.append(kicker, title, subtitle);
       const close = document.createElement("button");
       close.type = "button";
@@ -194,7 +206,7 @@
       panel.style.cssText = "padding:1.25rem 1.5rem 1.5rem;font-size:.85rem;";
       panel.setAttribute("role", "status");
       dialog.append(header, panel);
-      card.append(dialog);
+      host.append(dialog);
       dialog.addEventListener("close", () => { if (control.isConnected) (card.querySelector("[data-overview-actions] > summary") || control).focus({preventScroll:true}); });
       dialog.addEventListener("click", event => {
         if (event.target !== dialog) return;
@@ -215,7 +227,7 @@
         panel.textContent = sv ? "Hämtar underlag…" : "Loading sources…";
         try {
           const endpoint = new URL(url, window.location.origin);
-          endpoint.searchParams.set("overview_sources", card.dataset.overviewInterpretationCard);
+          endpoint.searchParams.set("overview_sources", personalityRoot ? "personality" : card.dataset.overviewInterpretationCard);
           const response = await fetch(endpoint, {credentials: "same-origin", headers: {"X-Requested-With": "XMLHttpRequest"}});
           if (!response.ok) throw new Error("Sources unavailable");
           const data = await response.json();
@@ -359,18 +371,27 @@
           date.className = "text-muted small";
           const captured = new Date(data.sources.captured_at);
           if (!Number.isNaN(captured.getTime())) date.textContent = (sv ? "Registrerat: " : "Recorded: ") + captured.toLocaleString(sv ? "sv-SE" : "en-GB");
-          panel.replaceChildren(heading, list, date, note);
+          if (personalityRoot) {
+            const scope = document.createElement("p");
+            scope.className = "text-muted small";
+            scope.textContent = sv
+              ? "Detta underlag gäller den gemensamma genereringen av övergripande tolkning, kombinerade drag, samspel med motivation samt potentiella styrkor och utvecklingsområden. Källorna är inte kopplade till enskilda slutsatser."
+              : "These sources apply to the shared generation of the overall interpretation, combined traits, interaction with motivation, and potential strengths and development areas. Sources are not attributed to individual conclusions.";
+            panel.replaceChildren(scope, heading, list, date, note);
+          } else {
+            panel.replaceChildren(heading, list, date, note);
+          }
         } catch (_error) {
           panel.textContent = sv ? "Underlaget kunde inte hämtas." : "Sources could not be loaded.";
         }
       });
     }
-    const visible = hasGeneratedText(output);
+    const visible = hasGeneratedText(output) && (!personalityRoot || personalityRoot.dataset.status === "completed");
     if (control.hidden === visible) control.hidden = !visible;
     const version = output.textContent.trim();
     if (control.dataset.outputVersion !== version) {
       control.dataset.outputVersion = version;
-      const dialog = card.querySelector(".talena-overview-source-dialog");
+      const dialog = host.querySelector(".talena-overview-source-dialog");
       if (dialog?.open) dialog.close();
     }
   }
@@ -690,6 +711,10 @@
   function start() {
     const styles = document.createElement("style");
     styles.textContent = `
+      [data-personality-ai-root] .talena-personality-source-control { margin:0!important; align-self:center!important; min-height:36px; white-space:nowrap; }
+      [data-personality-ai-root] .talena-personality-source-control[hidden] { display:none!important; }
+      [data-personality-ai-root] .talena-personality-source-control:hover { background:#fff2ef!important; border-color:#e7bab3!important; }
+
       .talena-overview-confirm { width:min(440px,calc(100vw - 32px)); max-height:85dvh; overflow:auto; border:1px solid #e6dfda; border-radius:18px; padding:26px; background:#fff; color:#25211f; font-family:inherit; box-shadow:0 24px 80px #29201c33; }
       .talena-overview-confirm::backdrop { background:rgba(35,29,26,.42); }
       .talena-overview-confirm__icon { display:grid; place-items:center; width:44px; height:44px; border-radius:12px; background:#faeae5; color:#a84940; margin-bottom:16px; }
