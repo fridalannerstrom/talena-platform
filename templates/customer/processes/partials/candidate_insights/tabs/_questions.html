@@ -59,7 +59,7 @@
 
   .process-page #candidate-insights-panel-prepare-interview [data-combined-questions-root]
   .combined-question-section__title {
-    font-size: clamp(1.4rem, 2vw, 1.65rem) !important;
+    font-size: clamp(1.25rem, 1.65vw, 1.4rem) !important;
     line-height: 1.25 !important;
     font-weight: 725 !important;
   }
@@ -411,6 +411,20 @@
     [data-combined-questions-root] .interview-guidance-disclosure > summary {display:none!important;}
     [data-combined-questions-root] .interview-guidance-disclosure:not([open]) > .interview-section-guidance {display:block!important;content-visibility:visible!important;}
   }
+
+  .process-page [data-combined-questions-root] .combined-question-section__title {
+    display:flex; align-items:center; gap:.55rem;
+  }
+  .process-page [data-combined-questions-root] .interview-area-icon {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:30px; height:30px; flex:0 0 30px; border-radius:8px;
+    background:var(--talena-coral-soft, #faeae5);
+    color:var(--talena-coral-strong, #a84940);
+  }
+  .process-page [data-combined-questions-root] .interview-area-icon svg,
+  .process-page [data-combined-questions-root] .interview-area-icon i {
+    width:16px; height:16px;
+  }
 </style>
 
 <section
@@ -556,6 +570,11 @@
               <div>
 
                 <h3 class="personality-questions-section-title combined-question-section__title mb-1">
+                  <span class="interview-area-icon" aria-hidden="true">
+                    {% if section.key == "personality" %}<i data-feather="user"></i>
+                    {% elif section.key == "motivation" %}<i data-feather="zap"></i>
+                    {% else %}<i data-feather="bar-chart-2"></i>{% endif %}
+                  </span>
                   {{ section.title }}
                 </h3>
 
