@@ -482,7 +482,7 @@ def stream_motivation_questions(
         f"{system_language_instruction}"
     )
 
-    from .question_refresh_context import add_question_refresh_guidance
+    from .question_refresh_context import add_question_refresh_guidance, question_refresh_temperature
     prompt = add_question_refresh_guidance(prompt)
     prompt = redact_candidate_name(prompt, owner.candidate)
 
@@ -500,7 +500,7 @@ def stream_motivation_questions(
             },
         ],
 
-        temperature=0.2,
+        temperature=question_refresh_temperature(0.2),
         stream=True,
     )
 
