@@ -112,6 +112,17 @@ def regenerate_single_question(request, owner):
                     continue
                 if not q["why"] or not q["listen_for"]:
                     continue
+                # A replacement is a complete new card, not a text-only edit.
+                # Never accept unchanged or near-verbatim guidance, even on
+                # the fallback path. Keep the original card if none qualify.
+                if any(
+                    old[key] and (
+                        tokens(q[key]) == tokens(old[key])
+                        or similarity(q[key], old[key]) >= 0.90
+                    )
+                    for key in ("why", "listen_for")
+                ):
+                    continue
                 if area == "personality" and set(q["traits"]) != set(old["traits"]):
                     continue
                 score = max(
@@ -132,7 +143,7 @@ def regenerate_single_question(request, owner):
         if not alternatives:
             alternatives = fallback
         if not alternatives:
-            return error("Ingen tillräckligt varierad fråga hittades. Originalfrågan har behållits.", "No sufficiently different question was found. The original question was kept.", 422)
+            return error("Ingen tillräckligt varierad fråga med ny vägledning hittades. Originalfrågan har behållits.", "No sufficiently different question with new guidance was found. The original question was kept.", 422)
         replacement = min(alternatives, key=lambda item: item[0])[1]
 
         # A concurrent update must not overwrite a newer set. Only the JSON
