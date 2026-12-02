@@ -65,12 +65,14 @@
     <!-- Shared content area, matching the inset of the other insight pages. -->
     <div class="pre-interview-content-card" data-pre-interview-content-card>
 
+      {% if has_personality_results %}
       <!-- Exact same static response styles and profile nuances as in Personality. -->
       <div class="personality-profile candidate-pre-interview-response-styles" data-pre-interview-response-styles>
         {% include "customer/processes/partials/candidate_insights/personality/_response_styles_content.html" with response_styles_contrasts_heading_id="preInterviewProfileContrastsHeading" response_styles_interview_mode=True %}
       </div>
 
       <hr class="pre-interview-content-card__divider" aria-hidden="true">
+      {% endif %}
 
       <!-- SAVED ASSESSMENT QUESTION SETS -->
       {% include "customer/processes/partials/candidate_insights/tabs/_questions.html" %}
