@@ -184,14 +184,16 @@
       try {
         profile.open = true;
         await nextFrame();
-        const chart = window.TalenaTeamProfileCharts?.render(profile);
-        if (!chart) throw new Error("Team style chart is unavailable");
-        chart.resize();
-        await nextFrame();
-        await nextFrame();
-
         const report = profile.querySelector("[data-team-report]");
         if (!report) throw new Error("Team profile is unavailable");
+        const svg = report.querySelector("svg.team-style-flower__wheel");
+        if (!svg) {
+          const chart = window.TalenaTeamProfileCharts?.render(profile);
+          if (!chart) throw new Error("Team style chart is unavailable");
+          chart.resize();
+          await nextFrame();
+          await nextFrame();
+        }
 
         const copyReport = report.cloneNode(true);
         const originalCanvases = report.querySelectorAll("canvas");
