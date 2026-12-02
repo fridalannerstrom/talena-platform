@@ -15,7 +15,7 @@ from .models import CandidateResultFeedback, CandidateTestExperienceFeedback, Ca
 
 def comment_queries(user):
     processes, _ = get_accessible_processes_for_user(user, include_archived=True)
-    base = dict(snapshot__process__in=processes)
+    base = dict(snapshot__process__in=processes, snapshot__invitation__removed_from_process_at__isnull=True)
     reflections = CandidateResultFeedback.objects.filter(**base).exclude(comment="").annotate(area=F("result_area"))
     experience = CandidateTestExperienceFeedback.objects.filter(**base).exclude(comment="").annotate(area=Value("experience", output_field=CharField()))
     return tuple(q.annotate(is_read=Exists(CandidateCommentRead.objects.filter(
@@ -34,12 +34,16 @@ def unread_comment_count(user):
 def candidate_comments(request):
     queries = comment_queries(request.user)
     if request.method == "POST":
+        if request.POST.get("action") not in {"read", "open"}:
+            raise Http404
         area = request.POST.get("area")
         if area not in {"personality", "skills", "motivation", "experience"}:
             raise Http404
         try:
             snapshot_id = int(request.POST.get("snapshot", ""))
         except (ValueError, TypeError):
+            raise Http404
+        if not 0 < snapshot_id < 2**63:
             raise Http404
         row = queries[area == "experience"].filter(snapshot_id=snapshot_id, area=area).select_related("snapshot").first()
         if row is None:
@@ -64,7 +68,7 @@ def candidate_comments(request):
     status = "unread" if request.GET.get("status") == "unread" else "all"
     search = request.GET.get("q", "").strip()[:150]
     project = request.GET.get("project", "")
-    if not project.isdecimal():
+    if not project.isascii() or not project.isdecimal() or len(project) > 18:
         project = ""
     projects, _ = get_accessible_processes_for_user(request.user, include_archived=True)
     project_ids = queries[0].order_by().values_list("snapshot__process_id", flat=True).union(
