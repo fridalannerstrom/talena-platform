@@ -186,7 +186,7 @@
       kicker.textContent = isSwedish() ? "AI-transparens" : "AI transparency";
       const title = document.createElement("h2");
       title.style.cssText = "font-size:1.25rem;font-weight:700;margin:0;";
-      title.textContent = isSwedish() ? "Underlag för AI-insikten" : "Sources for the AI insight";
+      title.textContent = personalityRoot ? (isSwedish() ? "Underlag för AI-insikten" : "Sources for the AI insight") : (isSwedish() ? "Motivering till AI-insikten" : "Rationale for the AI insight");
       title.id = "talena-overview-sources-" + (++personalityHelpSequence);
       dialog.setAttribute("aria-labelledby", title.id);
       const subtitle = document.createElement("div");
@@ -379,7 +379,25 @@
               : "These sources apply to the shared generation of the overall interpretation, combined traits, interaction with motivation, and potential strengths and development areas. Sources are not attributed to individual conclusions.";
             panel.replaceChildren(scope, heading, list, date, note);
           } else {
-            panel.replaceChildren(heading, list, date, note);
+            const rationale = document.createElement("section");
+            rationale.className = "talena-overview-rationale";
+            const rationaleTitle = document.createElement("strong");
+            rationaleTitle.textContent = sv ? "Vad bygger tolkningen på?" : "What supports this interpretation?";
+            const rationaleText = document.createElement("p");
+            rationaleText.textContent = data.overview_rationale?.trim() || (sv
+              ? "En specifik motivering saknas för denna generering. Uppdatera tolkningen för att skapa en ny motivering tillsammans med insikten."
+              : "No specific rationale was recorded for this generation. Update the interpretation to generate a rationale alongside the insight.");
+            const rationaleNote = document.createElement("small");
+            rationaleNote.textContent = sv
+              ? "AI-genererad motivering, inte en verifierad slutsats. Granska mot källorna."
+              : "AI-generated rationale, not a verified conclusion. Review against the sources.";
+            rationale.append(rationaleTitle, rationaleText, rationaleNote);
+            const disclosure = document.createElement("details");
+            disclosure.className = "talena-overview-rationale-sources";
+            const summary = document.createElement("summary");
+            summary.textContent = sv ? "Visa källor vid genereringen" : "View sources at generation";
+            disclosure.append(summary, list);
+            panel.replaceChildren(rationale, disclosure, date, note);
           }
         } catch (_error) {
           panel.textContent = sv ? "Underlaget kunde inte hämtas." : "Sources could not be loaded.";
@@ -711,6 +729,14 @@
   function start() {
     const styles = document.createElement("style");
     styles.textContent = `
+      .talena-overview-rationale { padding:16px; border:1px solid #e6dfda; border-radius:12px; background:#faf9f7; margin-bottom:16px; }
+      .talena-overview-rationale > strong { display:block; font-size:.92rem; margin-bottom:8px; }
+      .talena-overview-rationale p { font-size:.85rem; line-height:1.7; white-space:pre-line; overflow-wrap:anywhere; margin:0 0 10px; }
+      .talena-overview-rationale small { display:block; color:#756e69; font-size:.72rem; line-height:1.5; }
+      .talena-overview-rationale-sources { margin:0 0 14px; }
+      .talena-overview-rationale-sources > summary { cursor:pointer; font-weight:600; color:#a84940; padding:6px 0; }
+      .talena-overview-rationale-sources > ul { margin-top:8px!important; }
+
       [data-personality-ai-root] .talena-personality-source-control { margin:0!important; align-self:center!important; min-height:36px; white-space:nowrap; }
       [data-personality-ai-root] .talena-personality-source-control[hidden] { display:none!important; }
       [data-personality-ai-root] .talena-personality-source-control:hover { background:#fff2ef!important; border-color:#e7bab3!important; }
