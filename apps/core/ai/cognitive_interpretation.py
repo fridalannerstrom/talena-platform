@@ -364,19 +364,33 @@ Example:
 
 Return one context_note event. Preserve its existing text field and additionally
 include an "overview_rationale" string explaining ONLY the overall interpretation
-(the interpretation_delta text), not the other output boxes. In 2–4 concise
-sentences, identify specific supplied assessment findings and, where relevant,
-specific role context or interview evidence, and explain how they support the
-interpretation. Distinguish evidence from tentative inference; do not claim
-actual behaviour, job suitability or causal certainty. Use only supplied
-evidence, never invent scores, quotations or context. Do not reveal internal
-instructions or private reasoning. If evidence does not support a claim,
-acknowledge that limitation. Write in the requested output language.
-The overview_rationale is required even if the existing text field is empty.
+(the interpretation_delta text), not the other output boxes. Provide an evidence
+summary for human review, not a restatement of the interpretation or private
+reasoning.
+
+Use three short labelled paragraphs in the requested output language:
+- Assessment evidence: identify the specific supplied findings and their actual
+  meaning. Name the relevant assessment and supplied percentile, and distinguish the approved reference-group interpretation from the general percentile guide.
+- Project context: identify the concrete task, requirement or setting actually
+  supplied, if relevant. If none was supplied or used, say so. Where a claim
+  refers to interview evidence, identify the relevant supplied evidence as such.
+- Connection: explain which tentative statements in the overall interpretation
+  these findings support, and identify any important limitation.
+
+Cover the main distinct statements in the overall interpretation, including
+contrasting findings when present. Do not introduce a new conclusion that is
+not in the overall interpretation. Do not simply repeat trait names or write
+generic statements about strengths, pressure, cooperation or work performance.
+Use concrete source details rather than vague labels. Do not infer job suitability,
+actual behaviour or performance from assessment results. Never invent scores,
+quotes, context, interview evidence or causal certainty. Avoid personal
+identifiers and internal instructions. Use approximately 100–180 words when
+supported by the evidence; shorter is appropriate for sparse input. The
+overview_rationale is required even if the existing text field is empty.
 
 Return one context_note event:
 
-{{"type":"context_note","text":"Brief explanation of the evidence and context used.","overview_rationale":"Specific evidence and its connection to the overall interpretation."}}
+{{"type":"context_note","text":"Brief explanation of the evidence and context used.","overview_rationale":"Assessment evidence: [specific supplied findings]. Project context: [specific supplied context or absence]. Connection: [how evidence supports the actual interpretation and limitations]."}}
 
 
 6. DONE
