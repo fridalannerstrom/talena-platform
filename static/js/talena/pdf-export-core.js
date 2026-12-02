@@ -463,6 +463,45 @@
     return protectedRanges;
   }
 
+  function getOverallPicturePageGuides(node, source, maxHeight) {
+    const rect = node.getBoundingClientRect();
+    if (!rect.width) return [];
+    const scale = source.width / rect.width;
+    const ranges = [];
+    function protect(first, last = first) {
+      if (!first || !last) return false;
+      const a = first.getBoundingClientRect(), b = last.getBoundingClientRect();
+      if (!a.height || !b.height) return false;
+      const start = Math.max(0, Math.floor((a.top - rect.top) * scale));
+      const end = Math.min(source.height, Math.ceil((b.bottom - rect.top) * scale));
+      if (end <= start || end - start > maxHeight) return false;
+      ranges.push({start, end});
+      return true;
+    }
+    node.querySelectorAll(".after-interview-overall__group").forEach(group => {
+      const heading = group.querySelector(".after-interview-overall__group-header");
+      const items = [...group.querySelectorAll(".after-interview-overall__item")];
+      const first = items[0] || group.querySelector(".after-interview-overall__synthesis");
+      if (!first) { protect(heading); return; }
+      if (!protect(heading, first)) protect(heading, first.querySelector("p") || first.querySelector("h5") || heading);
+      for (const item of items) {
+        if (protect(item)) continue;
+        const title = item.querySelector("h5");
+        protect(title, item.querySelector("p") || title);
+        item.querySelectorAll("h6").forEach(h => {
+          if (h.nextElementSibling?.matches("p")) protect(h, h.nextElementSibling);
+        });
+        item.querySelectorAll("p").forEach(p => protect(p));
+      }
+      if (!items.length && !protect(first)) first.querySelectorAll("p").forEach(p => protect(p));
+    });
+    const header = node.querySelector(".after-interview-tab-card__header");
+    const firstGroup = node.querySelector(".after-interview-overall__group");
+    if (header && firstGroup) protect(header, firstGroup.querySelector(".after-interview-overall__item") || firstGroup.querySelector(".after-interview-overall__group-header"));
+    node.querySelectorAll(".after-interview-overall__legacy p").forEach(p => protect(p));
+    return ranges;
+  }
+
   function addCanvasPages(pdf, source, opts) {
     if (!source.width || !source.height) throw new Error("PDF page is empty.");
     const pageW = pdf.internal.pageSize.getWidth();
@@ -496,7 +535,11 @@
       opts.node?.querySelector?.(".personality-trait-descriptions-view");
     const managerReportPdf = opts.continuous &&
       opts.node?.matches?.('[data-manager-report-pdf-layout="a4-portrait"]');
-    const protectedRanges = managerReportPdf
+    const overallPicturePdf = opts.continuous &&
+      opts.node?.closest?.('[data-candidate-pdf-report="after-overview"]');
+    const protectedRanges = overallPicturePdf
+      ? getOverallPicturePageGuides(opts.node, source, maxHeight)
+      : managerReportPdf
       ? getManagerReportPageGuides(opts.node, source, maxHeight)
       : motivationPdf
       ? getMotivationPageGuides(opts.node, source)
@@ -512,6 +555,14 @@
                 ? getPersonalityQuickPageGuides(opts.node, source, maxHeight)
                 : getPersonalityResultsPageGuides(opts.node, source, maxHeight)
             : [];
+    if (overallPicturePdf) {
+      const rect = opts.node.getBoundingClientRect();
+      const scale = source.width / rect.width;
+      opts.node.querySelectorAll(".after-interview-overall__group, .after-interview-overall__item, .after-interview-overall__paragraph").forEach(el => {
+        const bounds = el.getBoundingClientRect();
+        if (bounds.height) breakpoints.push(Math.floor((bounds.top - rect.top) * scale), Math.ceil((bounds.bottom - rect.top) * scale));
+      });
+    }
     const slices = calculatePageSlices(
       source.height, maxHeight, breakpoints, protectedRanges
     );
