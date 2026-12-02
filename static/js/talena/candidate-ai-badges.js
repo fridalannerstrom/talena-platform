@@ -275,7 +275,7 @@
             const descriptions = sv ? {
               personality_summary: "Resultatsammanfattningar per drag, inte råa STEN-värden.",
               personality_indicators: "Tolkningar av indikatorresultat från testet.",
-              general_notes: "Det allmänna intervjuunderlaget ingick. Texten visas inte här.",
+              general_notes: "Det allmänna intervjuunderlaget ingick.",
               question_notes: "Sparade svar med tillhörande intervjufrågor ingick.",
               context: "Rollkontexten som var sparad vid genereringen ingick.",
               purpose: "Syftet som var valt vid genereringen.",
@@ -284,7 +284,7 @@
             } : {
               personality_summary: "Result summaries per trait, not raw STEN scores.",
               personality_indicators: "Interpretations of assessment indicator results.",
-              general_notes: "General interview notes were included. Their text is not displayed here.",
+              general_notes: "General interview notes were included.",
               question_notes: "Saved answers and their corresponding questions were included.",
               context: "The role context saved at generation was included.",
               purpose: "The purpose selected at generation.",
@@ -293,10 +293,34 @@
             };
             description.textContent = descriptions[group.key] || "";
             if (description.textContent) body.append(description);
+            const appendExcerpt = (parent, excerpt, label) => {
+              if (typeof excerpt !== "string" || !excerpt.trim()) return;
+              const quote = document.createElement("div");
+              quote.style.cssText = "font-weight:400;font-size:.78rem;line-height:1.55;color:#615b56;background:#fff;border-left:2px solid #d6a49b;border-radius:0 6px 6px 0;padding:.5rem .65rem;margin-top:.5rem;overflow-wrap:anywhere;";
+              if (label) {
+                const heading = document.createElement("strong");
+                heading.style.cssText = "display:block;font-size:.74rem;margin-bottom:.2rem;color:#352d29;";
+                heading.textContent = label;
+                quote.append(heading);
+              }
+              const value = document.createElement("span");
+              value.textContent = excerpt;
+              quote.append(value);
+              parent.append(quote);
+            };
+            if (group.excerpt) appendExcerpt(body, group.excerpt, sv ? "Utdrag ur AI-underlaget" : "Excerpt from AI input");
+            if (Array.isArray(group.samples)) {
+              for (const sample of group.samples.slice(0,3)) {
+                appendExcerpt(body, sample.excerpt, sample[sv ? "sv" : "en"]);
+              }
+            }
+            if (Array.isArray(group.excerpts)) {
+              for (const excerpt of group.excerpts.slice(0,2)) appendExcerpt(body, excerpt);
+            }
             if (group.detail) {
               const detail = document.createElement("div");
               detail.style.cssText = "font-size:.8rem;margin-top:.4rem;";
-              detail.textContent = group.detail;
+              detail.textContent = sv ? (group.detail_sv || group.detail) : group.detail;
               body.append(detail);
             }
             if (Array.isArray(group.labels) && group.labels.length) {
@@ -327,6 +351,10 @@
                 details.append(summary);
                 body.append(details);
                 target = details;
+                const preview = document.createElement("div");
+                preview.style.cssText = "font-size:.76rem;font-weight:400;color:#615b56;margin-top:.4rem;line-height:1.55;";
+                preview.textContent = group.rows.slice(0,3).map(row => row[sv ? "sv" : "en"] + ": " + row.value.toLocaleString(sv ? "sv-SE" : "en-GB") + "/5").join(" · ");
+                body.insertBefore(preview, details);
               }
               for (const row of group.rows) {
                 const name = labels[row.key] || row[sv ? "sv" : "en"];
@@ -347,8 +375,8 @@
           note.className = "text-muted small";
           note.style.cssText = "line-height:1.6;margin-top:.65rem;";
           note.textContent = sv
-            ? "Visar registrerade källor som ingick i AI-anropet, inte vilka slutsatser modellen drog från varje källa. Fritext och interna instruktioner visas inte."
-            : "Shows recorded sources included in the AI request, not which conclusions the model drew from each source. Free text and internal instructions are not shown.";
+            ? "Visar registrerade källor som ingick i AI-anropet, inte vilka slutsatser modellen drog från varje källa. Utdragen är begränsade och hämtade från den maskerade AI-indatan. Interna instruktioner visas inte."
+            : "Shows recorded sources included in the AI request, not which conclusions the model drew from each source. Excerpts are limited and taken from sanitized AI input. Internal instructions are not shown.";
           const date = document.createElement("div");
           date.className = "text-muted small";
           const captured = new Date(data.sources.captured_at);
