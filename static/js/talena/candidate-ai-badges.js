@@ -305,7 +305,7 @@
               destination.searchParams.delete("focus_candidate");
               destination.searchParams.set("open_candidate", candidateMatch[1]);
               destination.searchParams.set("source_tab", tabs[group.key]);
-              destination.hash = "";
+              destination.hash = group.key === "personality_summary" ? "#personality-view-descriptions" : group.key === "personality_indicators" ? "#personality-view-detailed" : "";
             }
             if (destination && destination.origin === location.origin) {
               const link = document.createElement("a");
