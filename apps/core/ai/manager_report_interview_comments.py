@@ -111,6 +111,7 @@ def generate_manager_report_comment(owner, category: str, language_code: str) ->
     language = normalize_ai_language(language_code)
     evidence = manager_report_comment_evidence(owner, category)
     fingerprint = comment_fingerprint(evidence, language)
+    owner._manager_comment_sources = {"version": 1, "groups": [key for key, present in (("notes", evidence["notes"]), ("answers", evidence["answers"])) if present]}
     if not evidence["notes"] and not evidence["answers"]:
         return "", fingerprint
 
@@ -173,6 +174,7 @@ def store_manager_report_comment(owner, category: str, *, text: str, fingerprint
         "fingerprint": fingerprint,
         "language": normalize_ai_language(language_code),
         "generated_at": timezone.now().isoformat(),
+        "_sources": getattr(owner, "_manager_comment_sources", None),
     }
     owner.ai_manager_report_interview_comments = saved
     owner.save(update_fields=["ai_manager_report_interview_comments"])
