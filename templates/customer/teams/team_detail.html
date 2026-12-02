@@ -425,13 +425,17 @@
       {% else %}
         <div class="team-insight-grid">
           {% for section in insight_sections %}
-            <article class="team-insight-card">
+            <article class="team-insight-card" data-team-insight-type="{{ section.type }}">
+              {{ section.insight.record.source_metadata.transparency|json_script:section.type }}
               <div class="d-flex align-items-start justify-content-between gap-3">
                 <h3>{% if LANGUAGE_CODE|slice:":2" == "sv" %}{{ section.title_sv }}{% else %}{{ section.title_en }}{% endif %}</h3>
                 <div class="team-insight-actions">
                   {% if section.insight.is_stale %}
                     <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis">{% trans "Needs update" %}</span>
                   {% endif %}
+                  <details class="team-insight-menu" data-team-insight-menu>
+                    <summary aria-label="{% if LANGUAGE_CODE|slice:':2' == 'sv' %}Alternativ{% else %}Options{% endif %}">⋯</summary>
+                    <div class="team-insight-menu-items">
                   {% if can_edit_team and team_style_stats.members_with_scores %}
                     <form
                       method="post"
@@ -446,22 +450,19 @@
                       {% csrf_token %}
                       <button
                         type="submit"
-                        class="{% if section.insight.is_stale %}btn btn-icon btn-light team-insight-refresh{% else %}btn btn-sm btn-outline-secondary{% endif %}"
-                        {% if section.insight.is_stale %}
-                          title="{% trans 'Regenerate' %}"
-                          aria-label="{% trans 'Regenerate' %}"
-                        {% endif %}
+                        class="team-insight-menu-item"
                       >
-                        {% if section.insight.is_stale %}
-                          <i data-feather="refresh-cw" aria-hidden="true"></i>
-                        {% elif section.insight %}
-                          {% trans "Regenerate" %}
-                        {% else %}
-                          {% trans "Generate insight" %}
-                        {% endif %}
+                        <i data-feather="refresh-cw" aria-hidden="true"></i>
+                        <span>{% if section.insight %}{% trans "Regenerate" %}{% else %}{% trans "Generate insight" %}{% endif %}</span>
                       </button>
                     </form>
                   {% endif %}
+                      <button type="button" class="team-insight-menu-item" data-team-insight-sources {% if not section.insight %}disabled{% endif %}>
+                        <i data-feather="info" aria-hidden="true"></i>
+                        {% if LANGUAGE_CODE|slice:":2" == "sv" %}Visa underlag{% else %}View sources{% endif %}
+                      </button>
+                    </div>
+                  </details>
                 </div>
               </div>
               {% with insight=section.insight %}
@@ -635,7 +636,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="{% static 'js/talena/team-style-summary-wheel.js' %}?v=20261127-527-1"></script>
   <script src="{% static 'js/talena/team-preference-wheel.js' %}?v=20261127-528-4"></script>
-  <script src="{% static 'js/talena/team-pages.js' %}"></script>
+  <script src="{% static 'js/talena/team-pages.js' %}?v=20261202-team-sources"></script>
   <script src="{% static 'js/talena/report-export-activity.js' %}?v=20261118-435-1"></script>
   <script src="{% static 'js/talena/team-profile-export.js' %}?v=20261118-435-1"></script>
   <script src="{% static 'js/talena/pdf-export-core.js' %}"></script>
