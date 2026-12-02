@@ -1941,6 +1941,18 @@
       __PANEL__ .after-interview-manager-report__guide-level ul { font-size: .70rem; }
       __PANEL__ .after-interview-manager-report__guide-caveat { font-size: .70rem; }
       __PANEL__ .after-interview-manager-report__skills-empty { font-size: .76rem; }
+      __PANEL__ .after-interview-manager-report__actions .talena-overview-actions > summary {width:42px;height:42px;border-radius:12px;}
+      __PANEL__ .after-interview-manager-report__actions .talena-overview-actions__items {top:48px;width:255px;}
+      __PANEL__ .after-interview-manager-report__actions .talena-overview-actions__item {
+        display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:36px;
+        box-sizing:border-box;text-align:left;padding:8px 10px;margin:0;border:0;background:transparent;
+        color:#423936;font:inherit;font-size:.78rem;font-weight:500;line-height:1.35;
+        border-radius:6px;cursor:pointer;box-shadow:none;
+      }
+      __PANEL__ .after-interview-manager-report__actions .talena-overview-actions__item:hover:not(:disabled) {background:#fff2ef;color:#a84940;}
+      __PANEL__ .after-interview-manager-report__actions .talena-overview-actions__icon {width:16px;height:16px;flex:0 0 16px;color:#a84940;}
+      __PANEL__ .after-interview-manager-report__actions:has(.talena-overview-actions) .after-interview-manager-report__pdf-button:not([aria-busy="true"]),
+      __PANEL__ .after-interview-manager-report__actions:has(.talena-overview-actions) .talena-candidate-pdf-toolbar,
       __PANEL__ .talena-manager-menu-native-generate:not([aria-busy="true"]) {display:none!important;}
       __PANEL__ .after-interview-manager-report__actions .btn { font-size: .84rem; }
       /* Chefsrapport: clear section > topic > evidence hierarchy in Talena. */
@@ -3092,7 +3104,7 @@
     if (!readOnlyAdmin) {
       addManagerAction(t("Generera / uppdatera chefsrapport","Generate / update manager report"), '<path d="M20 7v5h-5M4 17v-5h5M5.5 8a7 7 0 0 1 11.6-2L20 12M4 12l2.9 6A7 7 0 0 0 18.5 16"/>', () => managerReportGenerateButton.click());
       addManagerAction(t("Ladda ner PDF","Download PDF"), '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 12v6m-3-3 3 3 3-3"/>', () => pdfButton.click());
-      pdfButton.style.display = "none";
+      // Native PDF action is hidden by the scoped CSS, except while rendering.
       managerReportGenerateButton.classList.add("talena-manager-menu-native-generate");
     }
     addManagerAction(t("Visa underlag","View sources"), '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>', async () => {
