@@ -5630,6 +5630,7 @@ def process_candidate_combined_questions(
             return JsonResponse({"available": False})
         return JsonResponse({"available": True, "interpretation": question["question"],
                              "why": question["why"], "listen_for": question["listen_for"],
+                             "basis": questions[index].get("basis", []) if isinstance(questions[index], dict) else [],
                              "sources": snapshot})
 
     if request.method == "GET" and "overview_sources" in request.GET:
