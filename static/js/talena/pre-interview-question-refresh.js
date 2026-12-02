@@ -47,7 +47,7 @@
   function renderState(workspace, busy, message, error) {
     const root = workspace.querySelector("[data-combined-questions-root]");
     if (!root) return;
-    const buttons = root.querySelectorAll("[data-pre-interview-questions-regenerate], [data-pre-interview-area-regenerate]");
+    const buttons = root.querySelectorAll("[data-pre-interview-questions-regenerate], [data-pre-interview-area-regenerate], [data-pre-interview-single-regenerate]");
     const status = root.querySelector("[data-pre-interview-questions-refresh-status]");
     for (const button of buttons) {
       button.disabled = busy;
@@ -145,7 +145,9 @@
       const intro = dialog.querySelector(".talena-question-refresh-dialog__intro");
       if (intro) {
         if (!intro.dataset.originalText) intro.dataset.originalText = intro.textContent;
-        intro.textContent = trigger.dataset.preInterviewAreaRegenerate
+        intro.textContent = trigger.dataset.preInterviewSingleRegenerate
+          ? (swedish() ? "Talena ersätter endast den valda frågan. Övriga frågor behålls." : "Talena will replace only the selected question. Other questions remain unchanged.")
+          : trigger.dataset.preInterviewAreaRegenerate
           ? (swedish() ? "Talena skapar nya frågor för det valda testområdet. Övriga områdens frågor behålls." : "Talena will create new questions for the selected assessment area. Other areas are unchanged.")
           : intro.dataset.originalText;
       }
@@ -155,7 +157,7 @@
   }
 
   document.addEventListener("click", async event => {
-    const trigger = event.target.closest?.("[data-pre-interview-questions-regenerate], [data-pre-interview-area-regenerate]");
+    const trigger = event.target.closest?.("[data-pre-interview-questions-regenerate], [data-pre-interview-area-regenerate], [data-pre-interview-single-regenerate]");
     if (!trigger || trigger.disabled || trigger.closest("[data-admin-candidate-mirror]")) return;
 
     const workspace = workspaceFor(trigger);
@@ -182,6 +184,56 @@
     ).some(field => field.value.trim() !== (field.dataset.savedValue || "").trim());
     if (dirtyNotes) {
       renderState(workspace, false, copy.unsaved, true);
+      return;
+    }
+
+    if (trigger.dataset.preInterviewSingleRegenerate) {
+      const confirmed = await confirmQuestionReplacement(workspace, trigger);
+      if (!confirmed || workspace.dataset.preInterviewQuestionsUpdating === "true") return;
+      const root = trigger.closest("[data-combined-questions-root]");
+      const csrf = document.cookie.split(";").map(item => item.trim()).find(item => item.startsWith("csrftoken="));
+      workspace.dataset.preInterviewQuestionsUpdating = "true";
+      const progress = sv ? "Uppdaterar frågan…" : "Regenerating question…";
+      const observer = new MutationObserver(() => renderState(workspace, true, progress, false));
+      observer.observe(workspace, { childList: true, subtree: true });
+      renderState(workspace, true, progress, false);
+      let message = sv ? "Frågan har uppdaterats." : "Question updated.";
+      let failed = false;
+      try {
+        const response = await fetch(root.dataset.refreshUrl, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "X-CSRFToken": csrf ? decodeURIComponent(csrf.slice(10)) : (workspace.querySelector("[name=csrfmiddlewaretoken]")?.value || ""),
+            "X-Requested-With": "XMLHttpRequest",
+          },
+          body: new URLSearchParams({
+            area: trigger.dataset.preInterviewSingleRegenerate,
+            index: trigger.dataset.questionIndex,
+            question: trigger.dataset.questionText,
+          }),
+        });
+        const data = await response.json();
+        if (!response.ok || !data.ok) throw new Error(data.error || "Question generation failed.");
+        if (typeof window.refreshCandidateCombinedQuestions === "function") {
+          await window.refreshCandidateCombinedQuestions(workspace);
+        } else {
+          const refreshed = await fetch(root.dataset.refreshUrl, { credentials: "same-origin" });
+          if (!refreshed.ok) throw new Error("Could not reload questions.");
+          const parsed = new DOMParser().parseFromString(await refreshed.text(), "text/html");
+          const updated = parsed.querySelector("[data-combined-questions-root]");
+          if (!updated) throw new Error("Could not reload questions.");
+          root.replaceWith(updated);
+          window.feather?.replace();
+        }
+      } catch (error) {
+        failed = true;
+        message = error.message || (sv ? "Frågan kunde inte uppdateras." : "Could not update question.");
+      } finally {
+        observer.disconnect();
+        delete workspace.dataset.preInterviewQuestionsUpdating;
+        renderState(workspace, false, message, failed);
+      }
       return;
     }
 
