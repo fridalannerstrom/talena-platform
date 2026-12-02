@@ -80,9 +80,7 @@
           class="nav-link sidebar-link {% if request.resolver_match.url_name == 'settings' %}active{% endif %}"
           href="{% url 'portal:settings' %}?mode=workspace"
         >
-          <div class="nav-link-icon">
-            <i data-feather="settings"></i>
-          </div>
+          <div class="nav-link-icon"><i data-feather="settings"></i></div>
           <span>{% trans "Account settings" %}</span>
         </a>
 
@@ -125,13 +123,36 @@
         </a>
 
         <a
-          class="nav-link sidebar-link {% if request.resolver_match.url_name == 'team_list' %}active{% endif %}"
+          class="nav-link sidebar-link {% if request.resolver_match.url_name == 'candidate_comments' %}active{% endif %}"
+          href="{% url 'core:candidate_comments' %}"
+        >
+          <div class="nav-link-icon">
+            <i data-feather="message-square"></i>
+          </div>
+          {% get_current_language as sidebar_language %}
+          <span>{% if sidebar_language|slice:":2" == "sv" %}Kandidatkommentarer{% else %}Candidate comments{% endif %}</span>
+        </a>
+
+        <div class="sidenav-menu-heading">
+          {% trans "Teams" %}
+        </div>
+
+        <a
+          class="nav-link sidebar-link {% if request.resolver_match.namespace == 'teams' and request.resolver_match.url_name != 'team_create' %}active{% endif %}"
           href="{% url 'teams:team_list' %}"
         >
           <div class="nav-link-icon">
             <i data-feather="users"></i>
           </div>
-          <span>{% trans "Teams" %}</span>
+          <span>{% if sidebar_language|slice:":2" == "sv" %}Alla team{% else %}All teams{% endif %}</span>
+        </a>
+
+        <a
+          class="nav-link sidebar-link {% if request.resolver_match.url_name == 'team_create' %}active{% endif %}"
+          href="{% url 'teams:team_create' %}"
+        >
+          <div class="nav-link-icon"><i data-feather="plus"></i></div>
+          <span>{% if sidebar_language|slice:":2" == "sv" %}Skapa nytt team{% else %}Create new team{% endif %}</span>
         </a>
 
       </div>

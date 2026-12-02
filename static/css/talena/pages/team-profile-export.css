@@ -33,10 +33,10 @@
 }
 
 .talena-team-page .team-member-report-content .team-styles-header {
-  padding: 0.3rem 0;
+  padding: 0;
 }
 
-.talena-team-page .team-member-report-content .team-style-polar-wrap {
+.talena-team-page .team-member-report-content .team-style-polar-wrap:not(.team-style-polar-wrap--svg) {
   position: relative;
   display: block;
   width: 100%;
@@ -128,3 +128,42 @@
     width: 100%;
   }
 }
+
+
+/* Individual profile PDF: readable A4 typography, without nested UI chrome.
+   900 CSS px maps to 186 mm in the shared PDF engine. */
+.team-profile-pdf-stage .team-profile-pdf-body {padding:24px 24px 18px!important;}
+.team-profile-pdf-stage .team-profile-pdf-heading {margin:0 0 20px!important;padding-bottom:14px!important;}
+.team-profile-pdf-stage .team-profile-pdf-heading h1 {font-size:30px!important;line-height:1.2!important;}
+.team-profile-pdf-stage .team-profile-pdf-heading p {font-size:18px!important;line-height:1.45!important;}
+.team-profile-pdf-stage .team-member-report-content .team-report__page-header {display:none!important;}
+.team-profile-pdf-stage .team-member-report-content .team-styles-header {margin:0 0 18px!important;}
+.team-profile-pdf-stage .team-member-report-content .team-styles-header p {font-size:17px!important;line-height:1.5!important;color:#514b47!important;}
+.team-profile-pdf-stage .team-member-report-content .team-style-chart-card {border:0!important;box-shadow:none!important;padding:0!important;}
+.team-profile-pdf-stage .team-member-report-content .team-style-polar-wrap--svg {max-width:760px!important;height:auto!important;min-height:0!important;}
+.team-profile-pdf-stage .team-style-flower__wheel .leadership-wheel__trait {font-size:15px!important;}
+.team-profile-pdf-stage .team-style-flower__wheel .leadership-wheel__quadrant {font-size:18px!important;}
+.team-profile-pdf-stage .team-style-flower__wheel .leadership-wheel__score {font-size:15px!important;}
+.team-profile-pdf-stage .team-style-flower__wheel .leadership-wheel__ring-label {font-size:12px!important;}
+.team-profile-pdf-stage .team-member-report-content .team-style-ranked-list {border:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;}
+.team-profile-pdf-stage .team-member-report-content .team-style-profile-card {
+  padding:18px!important;margin:0 0 20px!important;background:#fff!important;
+  border:1px solid #ded9d4!important;border-radius:10px!important;
+}
+.team-profile-pdf-stage .team-member-report-content .team-style-profile-card__title {font-size:23px!important;line-height:1.25!important;font-weight:700!important;}
+.team-profile-pdf-stage .team-member-report-content .team-style-profile-card__definition {font-size:16px!important;line-height:1.5!important;color:#433c38!important;}
+.team-profile-pdf-stage .team-member-report-content .team-style-profile-card__scale {margin-top:12px!important;}
+.team-profile-pdf-stage .team-member-report-content .team-style-profile-card__scale .response-style-scale__labels {font-size:13px!important;line-height:1.4!important;color:#625b56!important;}
+.team-profile-pdf-stage .team-member-report-content .team-style-guidance-explainer {padding:0!important;border:0!important;border-top:1px solid #e6dfda!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;margin-top:16px!important;}
+.team-profile-pdf-stage .team-member-report-content .team-style-guidance-explainer__title {font-size:17px!important;font-weight:700!important;padding:12px 0 0!important;}
+.team-profile-pdf-stage .team-member-report-content .team-style-guidance-explainer__title::after {display:none!important;}
+.team-profile-pdf-stage .team-member-report-content .team-style-guidance-explainer__content {padding:0!important;margin:8px 0 0!important;border:0!important;background:transparent!important;}
+.team-profile-pdf-stage .team-member-report-content .team-style-guidance {padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;}
+.team-profile-pdf-stage .team-member-report-content .team-style-guidance__header p {font-size:16px!important;line-height:1.5!important;color:#514b47!important;margin:0 0 12px!important;}
+.team-profile-pdf-stage .team-member-report-content .team-style-guidance__grid {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important;border:1px solid #e6dfda!important;border-radius:8px!important;overflow:hidden;}
+.team-profile-pdf-stage .team-member-report-content .team-style-guidance__item {padding:12px 14px!important;border:0!important;background:#faf9f7!important;min-width:0!important;}
+.team-profile-pdf-stage .team-member-report-content .team-style-guidance__item:nth-child(even) {border-left:1px solid #e6dfda!important;}
+.team-profile-pdf-stage .team-member-report-content .team-style-guidance__item:nth-child(n+3) {border-top:1px solid #e6dfda!important;}
+.team-profile-pdf-stage .team-member-report-content .team-style-guidance__item-header {font-size:15px!important;line-height:1.4!important;letter-spacing:0!important;font-weight:700!important;text-transform:none!important;margin-bottom:6px!important;}
+.team-profile-pdf-stage .team-member-report-content .team-style-guidance__item-header svg {width:17px!important;height:17px!important;flex:0 0 17px!important;}
+.team-profile-pdf-stage .team-member-report-content .team-style-guidance__item p {font-size:17px!important;line-height:1.5!important;color:#302d2b!important;margin:0!important;}

@@ -386,7 +386,7 @@
     element.style.setProperty("--talena-coral-strong", dark);
     element.style.setProperty("--talena-coral-soft", light);
     element.style.setProperty("--manager-pdf-ink", "#24211f");
-    element.style.borderTop = "3px solid " + primary;
+    element.style.setProperty("border-top", "0", "important");
     element.querySelectorAll(
       ".after-interview-tab-card__title, " +
       ".after-interview-manager-report__skills-title, " +
@@ -1924,6 +1924,7 @@
         max-width: 900px; margin: -.35rem 0 1.15rem; font-size: .8rem;
         line-height: 1.65; color: #625b56; break-inside: avoid;
       }
+      __PANEL__ .after-interview-overall .after-interview-tab-card__title,
       __PANEL__ .after-interview-manager-report .after-interview-tab-card__title {
         font-size: clamp(1.15rem, 1.8vw, 1.55rem);
       }
@@ -1940,6 +1941,19 @@
       __PANEL__ .after-interview-manager-report__guide-level ul { font-size: .70rem; }
       __PANEL__ .after-interview-manager-report__guide-caveat { font-size: .70rem; }
       __PANEL__ .after-interview-manager-report__skills-empty { font-size: .76rem; }
+      __PANEL__ .after-interview-manager-report__actions .talena-overview-actions > summary {width:42px;height:42px;border-radius:12px;}
+      __PANEL__ .after-interview-manager-report__actions .talena-overview-actions__items {top:48px;width:255px;}
+      __PANEL__ .after-interview-manager-report__actions .talena-overview-actions__item {
+        display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:36px;
+        box-sizing:border-box;text-align:left;padding:8px 10px;margin:0;border:0;background:transparent;
+        color:#423936;font:inherit;font-size:.78rem;font-weight:500;line-height:1.35;
+        border-radius:6px;cursor:pointer;box-shadow:none;
+      }
+      __PANEL__ .after-interview-manager-report__actions .talena-overview-actions__item:hover:not(:disabled) {background:#fff2ef;color:#a84940;}
+      __PANEL__ .after-interview-manager-report__actions .talena-overview-actions__icon {width:16px;height:16px;flex:0 0 16px;color:#a84940;}
+      __PANEL__ .after-interview-manager-report__actions:has(.talena-overview-actions) .after-interview-manager-report__pdf-button:not([aria-busy="true"]),
+      __PANEL__ .after-interview-manager-report__actions:has(.talena-overview-actions) .talena-candidate-pdf-toolbar,
+      __PANEL__ .talena-manager-menu-native-generate:not([aria-busy="true"]) {display:none!important;}
       __PANEL__ .after-interview-manager-report__actions .btn { font-size: .84rem; }
       /* Chefsrapport: clear section > topic > evidence hierarchy in Talena. */
       __PANEL__ .after-interview-manager-report__intro {
@@ -2223,6 +2237,57 @@
       .after-interview-manager-report__wellbeing
       .after-interview-rich-text__paragraph { margin: 0 0 .9rem; }
 
+
+      /* Document-only treatment: keep meaningful result emphasis, remove UI chrome. */
+      __PANEL__ .after-interview-manager-report__pdf-layout {
+        border:0!important;border-radius:0!important;box-shadow:none!important;
+        background:#fff!important;padding:0 12px!important;
+      }
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__header {border:0!important;padding:0!important;margin:0 0 16px!important;}
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-tab-card__title {font-size:1.75rem!important;letter-spacing:-.025em;line-height:1.2;}
+      __PANEL__ .after-interview-manager-report__pdf-layout :is(.after-interview-manager-report__skills,.after-interview-manager-report__motivation,.after-interview-manager-report__personality,.after-interview-manager-report__wellbeing) {
+        border:0!important;border-top:1px solid #ded9d4!important;padding-top:1rem!important;margin-top:1.45rem!important;
+      }
+      __PANEL__ .after-interview-manager-report__pdf-layout :is(.after-interview-manager-report__guide,.after-interview-manager-report__guide-level,.after-interview-manager-report__personality-theme,.after-interview-manager-report__interview-comments,.after-interview-manager-report__motivator,.after-interview-manager-report__motivator-practical-box) {
+        border:1px solid #e3ded9!important;border-radius:8px!important;background:#fff!important;box-shadow:none!important;padding:.8rem .95rem!important;
+      }
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__guide {margin-top:1.2rem!important;}
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__guide-summary {cursor:default;font-size:1rem!important;}
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__guide-summary::after {display:none!important;content:none!important;}
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__guide-levels {gap:.65rem!important;}
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__guide-caveat {border:0!important;border-top:1px solid #e3ded9!important;padding-top:.65rem!important;}
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__levels {gap:.55rem!important;}
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__level {
+        min-height:0!important;padding:.7rem .85rem!important;border:1px solid #e3ded9!important;border-radius:7px!important;box-shadow:none!important;background:#fff!important;
+      }
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__level::before {display:none!important;}
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__level--selected {
+        background:var(--talena-coral-soft,#fff0ed)!important;border-color:var(--talena-coral,#ff6f61)!important;
+      }
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__level-check {width:17px!important;height:17px!important;font-size:.67rem!important;}
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__level-title {font-size:.84rem!important;}
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__personality-theme {margin:0 0 1.35rem!important;}
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__personality-parts {gap:1.3rem!important;}
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__personality-part + .after-interview-manager-report__personality-part {
+        border:0!important;border-left:1px solid #e3ded9!important;padding-left:1rem!important;
+      }
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__personality-part-text {border:0!important;border-radius:0!important;background:transparent!important;padding:0!important;}
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__motivator-practical {border:0!important;padding-top:.45rem!important;}
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__interview-comments {margin-top:1.25rem!important;}
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__section-intro {margin-bottom:.85rem!important;}
+            __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__skill {
+        border:1px solid #e3ded9!important;border-radius:8px!important;padding:.85rem .95rem!important;margin-bottom:1rem!important;
+      }
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__guide-level {
+        background:#faf9f7!important;padding:.65rem .75rem!important;
+      }
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__interview-comments {
+        background:#faf9f7!important;
+      }
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__motivator-practical-box {
+        background:#faf9f7!important;
+      }
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__personality-theme {margin-bottom:1rem!important;}
       /* Live manager report: a clear hierarchy, calm reading rhythm and
          full-width text. Scoped outside the cloned A4 PDF layout. */
       __PANEL__ .after-interview-manager-report:not(.after-interview-manager-report__pdf-layout) {
@@ -3062,6 +3127,88 @@
     managerReportGenerateButton.append(managerReportGenerateIcon, managerReportGenerateLabel);
     // Consistent action order throughout Talena: PDF, then regenerate.
     managerReportActions.appendChild(managerReportGenerateButton);
+    const managerOptions = document.createElement("details");
+    managerOptions.className = "talena-overview-actions talena-personality-actions";
+    managerOptions.dataset.overviewActions = "";
+    managerOptions.style.cssText = "position:relative;top:auto;right:auto;";
+    const managerTrigger = document.createElement("summary");
+    managerTrigger.textContent = "⋯";
+    managerTrigger.setAttribute("aria-label", isSwedish() ? "Alternativ för chefsrapporten" : "Manager report options");
+    const managerItems = document.createElement("div");
+    managerItems.className = "talena-overview-actions__items";
+    managerOptions.append(managerTrigger, managerItems);
+    managerReportActions.append(managerOptions);
+    const addManagerAction = (label, iconPath, callback) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "talena-overview-actions__item";
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      for (const [key,value] of Object.entries({viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":"1.7","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"})) svg.setAttribute(key,value);
+      svg.classList.add("talena-overview-actions__icon");
+      svg.innerHTML = iconPath;
+      button.append(svg, document.createTextNode(label));
+      button.addEventListener("click", () => { managerOptions.open = false; managerTrigger.focus(); callback(); });
+      managerItems.append(button);
+      return button;
+    };
+    const t = (s,e) => isSwedish() ? s : e;
+    if (!readOnlyAdmin) {
+      addManagerAction(t("Generera / uppdatera chefsrapport","Generate / update manager report"), '<path d="M20 7v5h-5M4 17v-5h5M5.5 8a7 7 0 0 1 11.6-2L20 12M4 12l2.9 6A7 7 0 0 0 18.5 16"/>', () => managerReportGenerateButton.click());
+      addManagerAction(t("Ladda ner PDF","Download PDF"), '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 12v6m-3-3 3 3 3-3"/>', () => pdfButton.click());
+      // Native PDF action is hidden by the scoped CSS, except while rendering.
+      managerReportGenerateButton.classList.add("talena-manager-menu-native-generate");
+    }
+    addManagerAction(t("Visa underlag","View sources"), '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>', async () => {
+      const dialog = document.createElement("dialog");
+      dialog.className = "talena-overview-source-dialog";
+      dialog.style.cssText = "width:min(540px,calc(100vw - 32px));max-height:85dvh;overflow:auto;padding:24px;border:1px solid #e6dfda;border-radius:18px;background:#fff;color:#25211f;";
+      const make = (tag, text, cls) => {const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node;};
+      const close = make("button","×","btn btn-light");
+      close.type="button";close.style.cssText="float:right;width:34px;height:34px;padding:0;display:grid;place-items:center;border:1px solid #e6dfda;border-radius:10px;background:#fff;color:#25211f;font-size:20px;line-height:1;";close.setAttribute("aria-label",t("Stäng","Close"));close.onclick=()=>dialog.close();
+      const kicker = make("div","AI-TRANSPARENS");
+      kicker.style.cssText="color:#a84940;font-weight:700;letter-spacing:.08em;font-size:.68rem;margin-bottom:.35rem;";
+      const heading = make("h3",t("Underlag för AI-insikten","Sources for the AI insight"));
+      heading.style.cssText="font-size:1.25rem;font-weight:700;line-height:1.3;margin:0 40px .35rem 0;";
+      const subtitle = make("p",t("Chefsrapport","Manager report"),"small text-muted");
+      subtitle.style.cssText="margin:0 0 18px;padding-bottom:18px;border-bottom:1px solid #e6dfda;";
+      dialog.append(close,kicker,heading,subtitle);
+      dialog.setAttribute("aria-label",heading.textContent);
+      const body = make("div",t("Hämtar underlag…","Loading sources…"));
+      dialog.append(body);document.body.append(dialog);dialog.addEventListener("close",()=>dialog.remove(),{once:true});dialog.showModal();
+      try {
+        const questionRoot = outputRoot?.querySelector("[data-combined-questions-root]");
+        const base = questionRoot?.dataset.refreshUrl;
+        if (!base) throw new Error("Missing source endpoint");
+        const url = new URL(base, location.origin);url.searchParams.set("manager_sources","1");
+        const response = await fetch(url,{credentials:"same-origin",headers:{"X-Requested-With":"XMLHttpRequest"}});
+        if (!response.ok) throw new Error("Sources unavailable");
+        const data = await response.json();
+        body.replaceChildren();
+        const sections = {testbild:t("Personlighet · Testbild","Personality · Assessment picture"),candidate_describes:t("Personlighet · Kandidaten beskriver","Personality · Candidate describes"),skills:t("Färdighet · Kandidatens kommentarer","Skills · Candidate comments"),motivation:t("Motivation · Kandidatens kommentarer","Motivation · Candidate comments"),wellbeing:t("Tips för trivsel","Wellbeing tips")};
+        const labels = {personality_indicators:t("Personlighetsresultat och indikatorbeskrivningar","Personality results and indicator descriptions"),notes:t("Intervjuunderlag","Interview notes"),answers:t("Sparade intervjusvar och anteckningar","Saved interview answers and notes"),purpose:t("Projektets syfte","Project purpose"),context:t("Projektets rollkontext","Project role context"),motivation:t("Tre högst rankade motivationsfaktorer och praktisk vägledning","Three highest-ranked motivation factors and practical guidance")};
+        const groups = new Map(), missing=[];
+        for (const [section, keys] of Object.entries(data.sections || {})) {
+          if (!Array.isArray(keys)) { missing.push(sections[section] || section);continue; }
+          for (const key of keys) {if(!groups.has(key))groups.set(key,new Set());groups.get(key).add(sections[section] || section);}
+        }
+        const tabs={personality_indicators:"personality",notes:"after-interview",answers:"prepare-interview",motivation:"motivation"};
+        const candidateMatch=url.pathname.match(/\/candidates\/(\d+)\//);
+        for (const [key, areas] of groups) {
+          const box=make("div","","");
+          box.style.cssText="padding:13px 15px;border:1px solid #e6dfda;border-radius:11px;background:#faf9f7;margin-bottom:8px;";
+          box.append(make("strong",labels[key] || key),make("div",t("Gäller: ","Applies to: ")+[...areas].join(" · "),"small text-muted mt-1"));
+          let destination=null;
+          if(key==="context"){const link=document.querySelector('.process-page a[href*="/role-context/"]');if(link)destination=new URL(link.href,location.origin);}
+          else if(tabs[key] && candidateMatch && document.querySelector(".js-open-candidate[data-candidate-id]")){destination=new URL(location.href);destination.searchParams.delete("focus_candidate");destination.searchParams.set("open_candidate",candidateMatch[1]);destination.searchParams.set("source_tab",tabs[key]);destination.hash=key==="personality_indicators"?"#personality-view-descriptions":"";}
+          if(destination && destination.origin===location.origin){const link=make("a",t("Öppna källa","Open source"),"talena-overview-source-link");link.href=destination.href;link.target="_blank";link.rel="noopener noreferrer";const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("width","13");svg.setAttribute("height","13");svg.style.cssText="width:13px;height:13px;flex:0 0 13px;";svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.7");svg.setAttribute("aria-hidden","true");svg.innerHTML='<path d="M13 5h6v6M19 5l-9 9M19 13v5H5V5h6"/>';link.append(svg);box.append(link);}
+          body.append(box);
+        }
+        if(missing.length || !groups.size)body.append(make("p",t("Registrerat underlag saknas för äldre AI-texter. Uppdatera chefsrapporten för att registrera underlaget. ","Sources are missing for older AI text. Regenerate the manager report to record sources. ")+missing.join(", "),"small text-muted"));
+        body.append(make("p",t("Visar registrerade typer av underlag för AI-genererade texter, inte manuella ändringar eller statiska resultat. Länkarna öppnar aktuellt underlag som kan ha ändrats sedan genereringen.","Shows recorded input categories for AI-generated text, not manual edits or static results. Links open current material, which may have changed since generation."),"small text-muted"));
+      } catch (_) {body.textContent=t("Underlaget kunde inte hämtas.","Could not load sources.");}
+    });
+    managerOptions.addEventListener("keydown",event=>{if(event.key==="Escape"&&managerOptions.open){event.stopPropagation();managerOptions.open=false;managerTrigger.focus();}});
+
 
     managerReportGenerateError = document.createElement("div");
     managerReportGenerateError.className = "alert alert-danger d-none mt-3 mb-3";

@@ -985,6 +985,9 @@ def save_personality_interpretation(
         language_code,
     )
 
+    from .overview_sources import attach_overview_sources
+    attach_overview_sources(owner, "personality_interpretation", interpretation)
+
     owner.ai_personality_interpretation = (
         interpretation
     )

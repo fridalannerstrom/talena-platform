@@ -749,6 +749,30 @@ def _legacy_markdown(state):
     return "\n\n".join(result)
 
 
+def _overall_item_sources(category, item, notes, shared):
+    """Describe inputs of this generated unit, without persisting free text."""
+    evidence = item.get("evidence") or {}
+    groups = []
+    if category == "skills":
+        if evidence.get("approved_test_description") or evidence.get("approved_result_interpretation"):
+            groups.append({"key": "skills", "count": 1})
+    elif category == "motivation":
+        if evidence.get("name"):
+            groups.append({"key": "motivation", "count": 1})
+    elif category == "personality":
+        traits = evidence.get("traits") or []
+        if traits:
+            groups.append({"key": "personality", "count": len(traits)})
+    if notes.get("general_notes"):
+        groups.append({"key": "notes"})
+    if notes.get("question_evidence"):
+        groups.append({"key": "answers", "count": len(notes["question_evidence"])})
+    purpose = shared.get("purpose_label")
+    if purpose:
+        groups.append({"key": "purpose", "detail": purpose})
+    return {"version": 1, "groups": groups}
+
+
 def generate_structured_overall_picture(owner, *, language_code="sv", category=None, force=False):
     """Yield progress events; save each successful item atomically.
 
@@ -805,7 +829,12 @@ def generate_structured_overall_picture(owner, *, language_code="sv", category=N
                     owner, _synthesis_prompt(owner, sections, shared, language),
                 )
                 sections[part] = {"status": "completed", "text": text, "fingerprint": fingerprint,
-                                  "generated_at": timezone.now().isoformat()}
+                                  "generated_at": timezone.now().isoformat(),
+                                  "_sources": {"version": 1, "groups": [
+                                      {"key": key, "count": sum(1 for item in (sections.get(key) or {}).get("items", []) if item.get("status") == "completed")}
+                                      for key in ("skills", "motivation", "personality")
+                                      if any(item.get("status") == "completed" for item in (sections.get(key) or {}).get("items", []))
+                                  ]}}
                 _save(owner, state)
                 yield {"type": "structured_section_complete", "section": part}
             except Exception:
@@ -874,6 +903,7 @@ def generate_structured_overall_picture(owner, *, language_code="sv", category=N
                     "key": item["key"], "title": item["title"], "testbild": testbild,
                     "intervjun": intervjun, "status": "completed",
                     "fingerprint": fingerprint, "generated_at": timezone.now().isoformat(),
+                    "_sources": _overall_item_sources(part, item, item_notes, shared),
                 })
                 yield {"type": "structured_item_complete", "section": part, "item": item["key"]}
             except Exception:

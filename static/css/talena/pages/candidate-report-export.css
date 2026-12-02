@@ -1293,3 +1293,50 @@
 }
 
 
+
+
+/* #100: Overall picture is a document, not a screenshot of nested UI cards. */
+.talena-candidate-pdf-stage[data-candidate-pdf-report="after-overview"] .talena-candidate-pdf-body {
+  border:0!important; border-radius:0!important; box-shadow:none!important;
+  padding:12px 24px 12px!important; background:#fff!important;
+}
+.talena-candidate-pdf-stage[data-candidate-pdf-report="after-overview"] .talena-candidate-pdf-heading {
+  display:none!important;
+}
+.talena-candidate-pdf-stage[data-candidate-pdf-report="after-overview"] :is(.after-interview-overall,.after-interview-overall__layout,.after-interview-overall__group,.after-interview-overall__item,.after-interview-overall__synthesis,.after-interview-overall__legacy,.after-interview-tab-card__body) {
+  border:0!important; border-radius:0!important; box-shadow:none!important;
+  background:transparent!important; padding:0!important;
+}
+.talena-candidate-pdf-stage[data-candidate-pdf-report="after-overview"] .after-interview-tab-card__header {
+  margin:0 0 24px!important; padding:0!important; border:0!important;
+}
+.talena-candidate-pdf-stage[data-candidate-pdf-report="after-overview"] .after-interview-tab-card__title {
+  font-size:30px!important; line-height:1.2!important; font-weight:750!important; margin:0 0 6px!important;
+}
+.talena-candidate-pdf-stage[data-candidate-pdf-report="after-overview"] .after-interview-tab-card__description {
+  font-size:15px!important; color:#625e59!important; margin:0!important;
+}
+.talena-candidate-pdf-stage[data-candidate-pdf-report="after-overview"] .after-interview-overall__group {
+  margin:0 0 28px!important;
+}
+.talena-candidate-pdf-stage[data-candidate-pdf-report="after-overview"] .after-interview-overall__group-header {
+  margin:0 0 15px!important; padding:0!important; border:0!important;
+}
+.talena-candidate-pdf-stage[data-candidate-pdf-report="after-overview"] .after-interview-overall__group-title {
+  color:#a84940!important; font-size:23px!important; line-height:1.25!important; font-weight:700!important;
+}
+.talena-candidate-pdf-stage[data-candidate-pdf-report="after-overview"] .after-interview-overall__item {
+  margin:0 0 24px!important;
+}
+.talena-candidate-pdf-stage[data-candidate-pdf-report="after-overview"] .after-interview-overall__item-title {
+  font-size:19px!important; line-height:1.3!important; font-weight:700!important; margin:0 0 10px!important;
+}
+.talena-candidate-pdf-stage[data-candidate-pdf-report="after-overview"] .after-interview-overall__subheading {
+  font-size:14px!important; line-height:1.4!important; font-weight:700!important; margin:12px 0 4px!important;
+}
+.talena-candidate-pdf-stage[data-candidate-pdf-report="after-overview"] .after-interview-overall__paragraph {
+  font-size:16px!important; line-height:1.55!important; color:#252321!important; margin:0 0 8px!important;
+}
+.talena-candidate-pdf-stage[data-candidate-pdf-report="after-overview"] :is(.talena-overview-actions,.talena-candidate-pdf-toolbar,.after-interview-overall__sources,.after-interview-overall__generate) {
+  display:none!important;
+}

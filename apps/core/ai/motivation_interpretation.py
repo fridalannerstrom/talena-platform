@@ -1082,6 +1082,9 @@ def save_motivation_interpretation(
         or ""
     ).strip()
 
+    from .overview_sources import attach_overview_sources
+    attach_overview_sources(owner, "motivation_interpretation", interpretation)
+
     owner.ai_motivation_interpretation = (
         interpretation
     )

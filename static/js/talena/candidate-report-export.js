@@ -228,6 +228,16 @@
     clone.classList.remove("d-none");
     clone.style.display = "block";
 
+    if (reportId === "combined-interview-questions") {
+      // Export every area, not only the active on-screen interview tab.
+      clone.querySelectorAll(".interview-area-tabs").forEach(node => node.remove());
+      clone.querySelectorAll(".interview-area-inactive").forEach(node => node.classList.remove("interview-area-inactive"));
+      clone.querySelectorAll(".interview-guidance-disclosure").forEach(node => {
+        node.open = true;
+        node.querySelector("summary")?.remove();
+      });
+    }
+
     // The combined question guide is its own selectable report. Svarsstilar
     // remains a clean standalone report and never embeds those questions.
 

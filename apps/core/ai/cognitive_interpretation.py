@@ -201,8 +201,24 @@ def build_cognitive_interpretation_prompt(
     purpose_label = shared_context["purpose_label"]
     context_text = shared_context["context_text"]
 
-    evidence_text = build_cognitive_evidence_text(
-        cognitive_results
+    from apps.processes.services.cognitive_insights import build_cognitive_ai_evidence
+
+    percentiles = {}
+    for result in cognitive_results:
+        label = str(result.get("label", "")).casefold()
+        for key in ("logical", "numerical", "verbal"):
+            if label == f"{key} reasoning" or result.get("key") == key:
+                percentiles[key] = result["percentile"]
+    evidence_text = build_cognitive_ai_evidence(percentiles, language_code="en")
+    evidence_text += (
+        "\n\nPERCENTILE GUIDE (general, approximate interpretation context)\n"
+        "Around 1–19: tasks may take longer, especially when complex.\n"
+        "Around 20–40: less complex tasks, established routines and clear information.\n"
+        "Around 40–60: relatively complex tasks, combining information and problem-solving.\n"
+        "Around 60 and above: more complex tasks, abstract information and unfamiliar problems.\n"
+        "These overlapping guide ranges are not decision thresholds. "
+        "Consider task complexity, available time, experience and other evidence; "
+        "do not infer role suitability or actual work performance from a percentile."
     )
 
     return f"""
@@ -614,6 +630,9 @@ def save_cognitive_interpretation(
         interpretation.get("interpretation")
         or ""
     ).strip()
+
+    from .overview_sources import attach_overview_sources
+    attach_overview_sources(owner, "cognitive_interpretation", interpretation)
 
     owner.ai_cognitive_interpretation = (
         interpretation

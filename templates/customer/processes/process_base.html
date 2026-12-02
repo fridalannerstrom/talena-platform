@@ -1573,6 +1573,31 @@ await runCandidateInit(
   () => initCandidateSheetInteractions(sheetBody)
 );
 
+// Source links open the existing candidate sheet in a new browser tab.
+const sourceParams = new URLSearchParams(window.location.search);
+if (sourceParams.get("open_candidate") === String(link.dataset.candidateId)) {
+  const commentArea = sourceParams.get("comment_area");
+  if (["personality", "skills", "motivation", "experience"].includes(commentArea)) {
+    const targetArea = {personality:"personality", skills:"cognitive", motivation:"motivation"}[commentArea];
+    const workspace = sheetBody.querySelector("[data-candidate-insights-workspace]");
+    const tab = targetArea && workspace?.querySelector('.candidate-profile-tabs [data-insights-tab="' + targetArea + '"]');
+    const reflection = targetArea && workspace?.querySelector('[data-insights-panel="' + targetArea + '"] [data-insights-subtab="candidate-reflection"]');
+    if (tab && reflection) { tab.click(); reflection.click(); }
+    else {
+      sheetBody.querySelector('[data-tab-group="candidate-main-tabs"][data-tab-target="result"]')?.click();
+      if (commentArea === "experience") requestAnimationFrame(() => sheetBody.querySelector(".candidate-result-feedback-panel__experience")?.scrollIntoView({block:"start"}));
+    }
+  }
+  const target = sourceParams.get("source_tab");
+  if (["personality", "motivation", "cognitive", "prepare-interview", "after-interview"].includes(target)) {
+    const workspace = sheetBody.querySelector("[data-candidate-insights-workspace]");
+    workspace?.querySelector('.candidate-profile-tabs [data-insights-tab="' + target + '"]')?.click();
+    const panel = workspace?.querySelector('[data-insights-panel="' + target + '"]');
+    panel?.querySelector('[data-insights-subtab="results"]')?.click();
+  }
+}
+
+
 await runCandidateInit(
   "Global email modal",
   () => initGlobalEmailModal(sheetBody)

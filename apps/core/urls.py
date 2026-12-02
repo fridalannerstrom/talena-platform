@@ -6,6 +6,7 @@ from django.contrib.auth.views import (
 from django.urls import reverse_lazy
 from .forms import TalenaPasswordResetForm, TalenaSetPasswordForm
 from . import views
+from apps.candidate_results.inbox import candidate_comments
 from apps.core import webhooks
 from apps.activity import admin_views as activity_admin_views
 from apps.activity import ai_statistics as activity_ai_statistics
@@ -60,6 +61,7 @@ urlpatterns = [
     ),
     path("go/", post_login_redirect, name="post_login_redirect"),
 
+    path("candidate-comments/", candidate_comments, name="candidate_comments"),
     path("dashboard/", customer_dashboard, name="customer_dashboard"),
     path("admin-dashboard/", admin_dashboard, name="admin_dashboard"),
     path("admin-activity/", activity_admin_views.platform_activity_log,

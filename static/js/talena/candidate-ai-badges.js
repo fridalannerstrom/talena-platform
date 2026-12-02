@@ -100,7 +100,7 @@
   function attachPersonalityHelp(badge, assisted) {
     if (!badge) return;
     const row = badge.parentElement;
-    row?.classList.add("talena-ai-title-row--personality-help");
+    if (row && !row.classList.contains("talena-ai-title-row--personality-help")) row.classList.add("talena-ai-title-row--personality-help");
     const copy = isSwedish() ? personalityHelpCopy.sv : personalityHelpCopy.en;
     let tip = row?.querySelector(":scope > .talena-ai-personality-help");
     if (!tip) {
@@ -153,19 +153,493 @@
     });
   }
 
+  function attachOverviewSources(card, badge, output) {
+    const isOverview = card.matches("[data-overview-interpretation-card]");
+    const isQuestion = card.hasAttribute("data-interview-source-area");
+    const personalityRoot = card.matches(".personality-interpretation__overall") ? card.closest("[data-personality-ai-root]") : null;
+    const motivationRoot = output.matches("[data-motivation-ai-interpretation]") ? card.closest("[data-motivation-ai-root]") : null;
+    const cognitiveRoot = output.matches("[data-cognitive-ai-interpretation]") ? card.closest("[data-cognitive-interpretation-root]") : null;
+    const areaRoot = personalityRoot || motivationRoot || cognitiveRoot;
+    if ((!isOverview && !areaRoot && !isQuestion) || !badge) return;
+    const host = areaRoot || card;
+    let control = host.querySelector("[data-overview-sources-control]");
+    if (!control) {
+      control = document.createElement("button");
+      control.type = "button";
+      control.dataset.overviewSourcesControl = "";
+      control.style.cssText = "display:inline-flex;align-items:center;gap:.45rem;align-self:flex-start;margin:.75rem 0;padding:.45rem .7rem;border:1px solid #e6dfda;border-radius:8px;background:#fff;color:var(--talena-coral-strong,#a84940);font:inherit;font-size:.78rem;font-weight:600;cursor:pointer;";
+      control.textContent = isSwedish() ? "ⓘ  Visa underlag" : "ⓘ  View sources";
+      control.setAttribute("aria-haspopup", "dialog");
+      if (areaRoot) {
+        const refresh = areaRoot.querySelector("[data-personality-ai-regenerate], [data-motivation-ai-regenerate], [data-cognitive-interpretation-regenerate]");
+        control.classList.add("talena-personality-source-control");
+        if (refresh) refresh.before(control);
+        else output.after(control);
+      } else {
+        output.after(control);
+      }
+
+      const dialog = document.createElement("dialog");
+      dialog.className = "talena-question-refresh-dialog talena-overview-source-dialog";
+      dialog.style.cssText = "width:min(540px,calc(100vw - 32px));max-height:85dvh;overflow:auto;padding:0;border:1px solid #e6dfda;border-radius:18px;background:#fff;color:#25211f;box-shadow:0 24px 80px #29201c33;";
+      const header = document.createElement("div");
+      header.style.cssText = "display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:1.5rem 1.5rem 1.1rem;border-bottom:1px solid #eee9e5;";
+      const titles = document.createElement("div");
+      const kicker = document.createElement("div");
+      kicker.style.cssText = "color:#a84940;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.35rem;";
+      kicker.textContent = isSwedish() ? "AI-transparens" : "AI transparency";
+      const title = document.createElement("h2");
+      title.style.cssText = "font-size:1.25rem;font-weight:700;margin:0;";
+      title.textContent = isQuestion ? (isSwedish() ? "Underlag för intervjufrågan" : "Sources for the interview question") : (isSwedish() ? "Underlag för AI-insikten" : "Sources for the AI insight");
+      title.id = "talena-overview-sources-" + (++personalityHelpSequence);
+      dialog.setAttribute("aria-labelledby", title.id);
+      const subtitle = document.createElement("div");
+      subtitle.style.cssText = "font-size:.8rem;color:#756e69;margin-top:.35rem;";
+      subtitle.textContent = isQuestion ? (isSwedish() ? "Inför intervju · AI-genererad fråga" : "Prepare for interview · AI-generated question") : personalityRoot
+        ? (isSwedish() ? "Personlighet · Samtliga AI-insikter" : "Personality · All AI insights")
+        : motivationRoot ? (isSwedish() ? "Motivation · Samtliga AI-insikter" : "Motivation · All AI insights")
+        : cognitiveRoot ? (isSwedish() ? "Färdighet · Samtliga AI-insikter" : "Skills · All AI insights")
+        : (card.querySelector("[data-overview-interpretation-title]")?.textContent.trim() || "");
+      titles.append(kicker, title, subtitle);
+      const close = document.createElement("button");
+      close.type = "button";
+      close.style.cssText = "border:1px solid #e6dfda;border-radius:9px;background:#fff;width:34px;height:34px;font-size:1.25rem;line-height:1;flex-shrink:0;cursor:pointer;";
+      close.textContent = "×";
+      close.setAttribute("aria-label", isSwedish() ? "Stäng" : "Close");
+      close.addEventListener("click", () => dialog.close());
+      header.append(titles, close);
+      const panel = document.createElement("div");
+      panel.style.cssText = "padding:1.25rem 1.5rem 1.5rem;font-size:.85rem;";
+      panel.setAttribute("role", "status");
+      dialog.append(header, panel);
+      host.append(dialog);
+      dialog.addEventListener("close", () => { if (control.isConnected) (host.querySelector("[data-overview-actions] > summary") || control).focus({preventScroll:true}); });
+      dialog.addEventListener("click", event => {
+        if (event.target !== dialog) return;
+        const bounds = dialog.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+      });
+      control.addEventListener("click", async () => {
+        if (dialog.open) return;
+        dialog.showModal();
+        const sv = isSwedish();
+        const unavailable = isQuestion ? (sv ? "Underlag för denna fråga är inte fullständigt registrerat. Uppdatera frågan för att registrera nytt underlag." : "Sources for this question were not fully recorded. Regenerate the question to record new sources.") : sv
+          ? "Underlag för denna generering är inte fullständigt registrerat. Uppdatera tolkningen för att registrera nytt underlag."
+          : "Sources for this generation were not fully recorded. Regenerate the interpretation to record new sources.";
+        const workspace = card.closest("[data-candidate-insights-workspace]");
+        const root = workspace?.querySelector("[data-combined-questions-root]");
+        const url = root?.dataset.refreshUrl;
+        if (!url) { panel.textContent = unavailable; return; }
+        panel.textContent = sv ? "Hämtar underlag…" : "Loading sources…";
+        try {
+          const endpoint = new URL(url, window.location.origin);
+          if (isQuestion) {
+            endpoint.searchParams.set("question_sources", card.dataset.interviewSourceArea);
+            endpoint.searchParams.set("index", card.dataset.interviewSourceIndex);
+          } else endpoint.searchParams.set("overview_sources", personalityRoot ? "personality" : motivationRoot ? "motivation" : cognitiveRoot ? "cognitive" : card.dataset.overviewInterpretationCard);
+          const response = await fetch(endpoint, {credentials: "same-origin", headers: {"X-Requested-With": "XMLHttpRequest"}});
+          if (!response.ok) throw new Error("Sources unavailable");
+          const data = await response.json();
+          if (!data.available || !data.sources?.groups?.length ||
+              data.interpretation?.trim() !== output.textContent.trim() ||
+              (isQuestion && (data.why?.trim() !== (card.querySelector(".personality-question-card__detail--why .personality-question-card__detail-text")?.textContent.trim() || "") || data.listen_for?.trim() !== (card.querySelector(".personality-question-card__detail--listen .personality-question-card__detail-text")?.textContent.trim() || "")))) {
+            panel.textContent = unavailable;
+            return;
+          }
+          const labels = sv ? {
+            personality_summary: "Resultatsammanfattning",
+            personality_scores: "Personlighet: testresultat",
+            selected_traits: "Valda personlighetsdrag",
+            personality_indicators: "Personlighetsindikatorer",
+            general_notes: "Allmänna intervjuanteckningar",
+            question_notes: "Sparade intervjusvar och anteckningar",
+            motivation: "Motivationsfaktorer",
+            cognitive: "Färdighetsresultat (percentiler)",
+            context: "Projektets rollkontext",
+            purpose: "Projektets syfte",
+            verbal: "Verbalt", logical: "Logiskt", numerical: "Numeriskt",
+          } : {
+            personality_summary: "Results summary",
+            personality_scores: "Personality: assessment results",
+            selected_traits: "Selected personality traits",
+            personality_indicators: "Personality indicators",
+            general_notes: "General interview notes",
+            question_notes: "Saved interview answers and notes",
+            motivation: "Motivation factors",
+            cognitive: "Skills results (percentiles)",
+            context: "Project role context",
+            purpose: "Project purpose",
+            verbal: "Verbal", logical: "Logical", numerical: "Numerical",
+          };
+          const heading = document.createElement("strong");
+          heading.textContent = sv ? "Källor vid genereringen" : "Sources at generation";
+          heading.style.cssText = "display:block;font-size:.8rem;margin-bottom:.7rem;";
+          const list = document.createElement("ul");
+          list.style.cssText = "list-style:none;padding:0;margin:0 0 1rem;display:grid;gap:.5rem;";
+          for (const group of data.sources.groups) {
+            // Combine the overlapping personality sources in the popup only.
+            if (group.key === "personality_indicators" && data.sources.groups.some(source => source.key === "personality_summary")) continue;
+            if (!labels[group.key]) continue;
+            const item = document.createElement("li");
+            item.style.cssText = "display:flex;align-items:flex-start;gap:.7rem;padding:.75rem;border:1px solid #ebe5e0;border-radius:10px;background:#faf9f7;";
+            const icon = document.createElement("span");
+            icon.setAttribute("aria-hidden", "true");
+            icon.style.cssText = "display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:8px;background:#f8eae6;color:#a84940;font-size:1rem;";
+            icon.textContent = ({context:"▤",purpose:"◎",general_notes:"☷",question_notes:"☷",cognitive:"▥",motivation:"✦",personality_summary:"◈",personality_scores:"◈",personality_indicators:"◈"})[group.key] || "•";
+            const body = document.createElement("div");
+            body.style.cssText = "flex:1;min-width:0;font-weight:600;padding-top:.25rem;";
+            body.textContent = labels[group.key];
+            item.append(icon, body);
+            if (Number.isInteger(group.count)) {
+              const count = document.createElement("span");
+              count.style.cssText = "border-radius:999px;background:#f3e5e0;color:#934d42;padding:.2rem .55rem;font-size:.72rem;font-weight:600;";
+              count.textContent = String(group.count);
+              item.append(count);
+            }
+            const description = document.createElement("div");
+            description.style.cssText = "font-weight:400;font-size:.76rem;color:#756e69;line-height:1.55;margin-top:.25rem;";
+            const descriptions = sv ? {
+              personality_summary: "Kandidatspecifika resultatsammanfattningar för personlighetsdragen.",
+              personality_indicators: "Tolkningar av indikatorresultat från testet.",
+              general_notes: "Det allmänna intervjuunderlaget ingick.",
+              question_notes: "Sparade svar med tillhörande intervjufrågor ingick.",
+              context: "Rollkontexten som var sparad vid genereringen ingick.",
+              purpose: "Syftet som var valt vid genereringen.",
+              motivation: "Resultatvärden för samtliga motivationsfaktorer samt beskrivningar och definitioner av de tre högst och tre lägst rankade faktorerna.",
+              cognitive: "De percentilvärden som ingick i anropet.",
+            } : {
+              personality_summary: "Candidate-specific summaries of personality trait results.",
+              personality_indicators: "Interpretations of assessment indicator results.",
+              general_notes: "General interview notes were included.",
+              question_notes: "Saved answers and their corresponding questions were included.",
+              context: "The role context saved at generation was included.",
+              purpose: "The purpose selected at generation.",
+              motivation: "Scores for all motivation factors, together with descriptions and definitions of the three highest- and three lowest-ranked factors.",
+              cognitive: "Percentile values included in the request.",
+            };
+            description.textContent = descriptions[group.key] || "";
+            if (group.key === "selected_traits") description.textContent = (group.labels || []).map(label => sv ? label.sv : label.en).join(", ");
+            if (group.key === "personality_scores") description.textContent = sv ? "Kandidatens resultat för personlighetsdragen." : "The candidate’s personality trait results.";
+            if (group.key === "motivation" && group.question_input) description.textContent = sv ? "Resultatvärden för motivationsfaktorerna" + (group.has_definitions ? " samt tillhörande faktorbeskrivningar." : ".") : "Motivation factor scores" + (group.has_definitions ? " and accompanying factor descriptions." : ".");
+            if (group.key === "purpose" && group.current_purpose_only) {
+              description.textContent = sv
+                ? "Projektets aktuella syfte. Syftet vid genereringen finns inte sparat."
+                : "The project's current purpose. The purpose at generation was not recorded.";
+            }
+            if (group.key === "cognitive") {
+              const parts = [sv ? "Kandidatens percentilvärden i de genomförda färdighetstesterna." : "The candidate's percentiles in the completed cognitive assessments."];
+              if (group.has_interpretations) parts.push(sv ? "Talenas resultattolkningar för respektive test, som beskriver resultatet i relation till referensgruppen." : "Talena's result interpretations for each assessment, describing the result relative to the reference group.");
+              if (group.has_percentile_guide) parts.push(sv ? "Percentilguidens vägledning kring uppgifters komplexitet." : "The percentile guide's guidance on task complexity.");
+              description.textContent = parts.join(" ");
+            }
+            if (description.textContent) body.append(description);
+            const tabs = {personality_summary:"personality",personality_scores:"personality",personality_indicators:"personality",motivation:"motivation",cognitive:"cognitive",general_notes:"after-interview",question_notes:"prepare-interview"};
+            let destination = null;
+            const candidateMatch = endpoint.pathname.match(/\/candidates\/(\d+)\//);
+            const projectHeader = document.querySelector(".process-page");
+            if (group.key === "context") {
+              const link = projectHeader?.querySelector('a[href*="/role-context/"]');
+              if (link) destination = new URL(link.href, location.origin);
+            } else if (tabs[group.key] && candidateMatch && document.querySelector(".js-open-candidate[data-candidate-id]")) {
+              destination = new URL(location.href);
+              destination.searchParams.delete("focus_candidate");
+              destination.searchParams.set("open_candidate", candidateMatch[1]);
+              destination.searchParams.set("source_tab", tabs[group.key]);
+              destination.hash = group.key === "personality_summary" ? "#personality-view-descriptions" : group.key === "personality_indicators" ? "#personality-view-detailed" : "";
+            }
+            if (destination && destination.origin === location.origin) {
+              const link = document.createElement("a");
+              link.href = destination.href;
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+              link.className = "talena-overview-source-link";
+              const label = document.createElement("span");
+              label.textContent = sv ? "Öppna källa" : "Open source";
+              const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+              icon.setAttribute("viewBox", "0 0 24 24");
+              icon.setAttribute("fill", "none");
+              icon.setAttribute("stroke", "currentColor");
+              icon.setAttribute("stroke-width", "1.7");
+              icon.setAttribute("stroke-linecap", "round");
+              icon.setAttribute("stroke-linejoin", "round");
+              icon.setAttribute("aria-hidden", "true");
+              icon.innerHTML = '<path d="M13 5h6v6M19 5l-9 9"/><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>';
+              link.append(label, icon);
+              link.setAttribute("aria-label", (sv ? "Öppna aktuell källa i ny flik: " : "Open current source in new tab: ") + labels[group.key]);
+              body.append(link);
+            }
+            if (group.detail) {
+              const detail = document.createElement("div");
+              detail.style.cssText = "font-size:.8rem;margin-top:.4rem;";
+              detail.textContent = sv ? (group.detail_sv || group.detail) : group.detail;
+              body.append(detail);
+            }
+            list.append(item);
+          }
+          const note = document.createElement("div");
+          note.className = "text-muted small";
+          note.style.cssText = "line-height:1.6;margin-top:.65rem;";
+          note.textContent = sv
+            ? "Visar registrerade källor som ingick i AI-anropet, inte vilka slutsatser modellen drog från varje källa. Länkarna öppnar det aktuella underlaget i en ny flik. Det kan ha ändrats sedan AI-insikten genererades."
+            : "Shows recorded sources included in the AI request, not which conclusions the model drew from each source. Links open the current source in a new tab. It may have changed since the insight was generated.";
+          const date = document.createElement("div");
+          date.className = "text-muted small";
+          const captured = new Date(data.sources.captured_at);
+          if (!Number.isNaN(captured.getTime())) date.textContent = (sv ? "Registrerat: " : "Recorded: ") + captured.toLocaleString(sv ? "sv-SE" : "en-GB");
+          if (personalityRoot) {
+            const scope = document.createElement("p");
+            scope.className = "text-muted small";
+            scope.textContent = sv
+              ? "Detta underlag gäller den gemensamma genereringen av övergripande tolkning, kombinerade drag, samspel med motivation samt potentiella styrkor och utvecklingsområden. Källorna är inte kopplade till enskilda slutsatser."
+              : "These sources apply to the shared generation of the overall interpretation, combined traits, interaction with motivation, and potential strengths and development areas. Sources are not attributed to individual conclusions.";
+            panel.replaceChildren(scope, heading, list, date, note);
+          } else if (motivationRoot) {
+            const scope = document.createElement("p");
+            scope.className = "text-muted small";
+            scope.textContent = sv ? "Underlaget gäller den gemensamma genereringen av motivationstolkningen och tillhörande AI-insikter." : "These sources apply to the shared generation of the motivation interpretation and related AI insights.";
+            panel.replaceChildren(scope, heading, list, date, note);
+          } else if (cognitiveRoot) {
+            const scope = document.createElement("p");
+            scope.className = "text-muted small";
+            scope.textContent = sv ? "Underlaget gäller den gemensamma genereringen av den praktiska tolkningen och relevanta aspekter att beakta." : "These sources apply to the shared generation of the practical interpretation and relevant considerations.";
+            panel.replaceChildren(scope, heading, list, date, note);
+          } else if (isQuestion) {
+            const section = document.createElement("section");
+            section.className = "talena-question-basis";
+            const title = document.createElement("strong");
+            title.textContent = sv ? "Vad frågan bygger på" : "What supports this question";
+            section.append(title);
+            const points = Array.isArray(data.basis) ? data.basis.filter(p => typeof p === "string" && p.trim()).slice(0,4) : [];
+            if (points.length) {
+              const bullets = document.createElement("ul");
+              for (const point of points) {
+                const li = document.createElement("li");
+                li.textContent = point;
+                bullets.append(li);
+              }
+              section.append(bullets);
+            } else {
+              const missing = document.createElement("p");
+              missing.textContent = sv ? "En frågespecifik motivering saknas. Uppdatera frågan för att skapa en." : "No question-specific rationale was recorded. Regenerate the question to create one.";
+              section.append(missing);
+            }
+            const disclaimer = document.createElement("small");
+            disclaimer.textContent = sv ? "AI-genererad motivering. Granska uppgifterna mot källorna." : "AI-generated rationale. Check the details against the sources.";
+            section.append(disclaimer);
+            const disclosure = document.createElement("details");
+            disclosure.className = "talena-question-basis-sources";
+            const summary = document.createElement("summary");
+            summary.textContent = sv ? "Visa källor vid genereringen" : "View sources at generation";
+            disclosure.append(summary, list);
+            panel.replaceChildren(section, disclosure, date, note);
+          } else {
+            panel.replaceChildren(heading, list, date, note);
+          }
+        } catch (_error) {
+          panel.textContent = sv ? "Underlaget kunde inte hämtas." : "Sources could not be loaded.";
+        }
+      });
+    }
+    const visible = hasGeneratedText(output) && (!areaRoot || areaRoot.dataset.status === "completed");
+    if (control.hidden === visible) control.hidden = !visible;
+    const version = output.textContent.trim();
+    if (control.dataset.outputVersion !== version) {
+      control.dataset.outputVersion = version;
+      const dialog = host.querySelector(".talena-overview-source-dialog");
+      if (dialog?.open) dialog.close();
+    }
+  }
+
   function markRule(rootSelector, headingSelector, outputSelector) {
     document.querySelectorAll(
       '[data-candidate-insights-workspace] ' + rootSelector
     ).forEach((root) => {
       const heading = root.querySelector(headingSelector);
       const output = findRuleOutput(root, outputSelector);
-      setBadge(heading, hasGeneratedText(output), false);
+      const badge = setBadge(heading, hasGeneratedText(output), false);
+      if (output) attachOverviewSources(root, badge, output);
     });
   }
 
   // #431 / #401: the Overview mirrors each area tab's own current AI text.
   // The area streams can finish after Overview was first rendered; mirror the
   // DOM source without an extra request or a second interpretation lifecycle.
+  function syncOverviewMenu(card) {
+    let menu = card.querySelector("[data-overview-actions]");
+    if (!menu) {
+      menu = document.createElement("details");
+      menu.dataset.overviewActions = "";
+      menu.className = "talena-overview-actions";
+      const trigger = document.createElement("summary");
+      trigger.setAttribute("aria-label", isSwedish() ? "Alternativ för tolkningen" : "Interpretation options");
+      trigger.title = trigger.getAttribute("aria-label");
+      trigger.textContent = "⋯";
+      const items = document.createElement("div");
+      items.className = "talena-overview-actions__items";
+      menu.append(trigger, items);
+      card.append(menu);
+      menu.addEventListener("click", event => {
+        if (event.target.closest("button, a")) {
+          // Let existing handlers run before closing the disclosure.
+          queueMicrotask(() => { menu.open = false; });
+        }
+      });
+      menu.addEventListener("keydown", event => {
+        if (event.key === "Escape" && menu.open) {
+          event.stopPropagation();
+          menu.open = false;
+          trigger.focus();
+        }
+      });
+    }
+    const items = menu.querySelector(".talena-overview-actions__items");
+    for (const selector of ["[data-overview-refresh]", "[data-overview-sources-control]", ".talena-overview-interpretations__cta"]) {
+      const action = card.querySelector(selector);
+      if (action && action.parentElement !== items) {
+        action.style.cssText = "";
+        action.className = "talena-overview-actions__item";
+        const paths = {
+          "[data-overview-refresh]": '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.5 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.65 4.36A9 9 0 0 0 20.5 15"/>',
+          "[data-overview-sources-control]": '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+          ".talena-overview-interpretations__cta": '<path d="M5 12h14m-7-7 7 7-7 7"/>',
+        };
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "1.7");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.setAttribute("aria-hidden", "true");
+        svg.classList.add("talena-overview-actions__icon");
+        svg.innerHTML = paths[selector];
+        const label = action.querySelector("[data-overview-refresh-label]") || document.createElement("span");
+        if (!label.hasAttribute("data-overview-refresh-label")) {
+          label.textContent = selector === "[data-overview-sources-control]"
+            ? (isSwedish() ? "Visa underlag" : "View sources")
+            : (isSwedish() ? "Gå till resultat" : "Go to results");
+        }
+        action.replaceChildren(svg, label);
+        items.append(action);
+      }
+    }
+    return menu;
+  }
+
+  function confirmOverviewRefresh(card, key, hasResult) {
+    const sv = isSwedish();
+    const area = ({personality:sv?"Personlighet":"Personality",motivation:"Motivation",cognitive:sv?"Färdighet":"Skills"})[key];
+    return new Promise(resolve => {
+      const dialog = document.createElement("dialog");
+      dialog.className = "talena-overview-confirm";
+      const form = document.createElement("form");
+      form.method = "dialog";
+      const icon = document.createElement("div");
+      icon.className = "talena-overview-confirm__icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 8a7 7 0 0 1 11.6-2L20 12M4 12l2.9 6A7 7 0 0 0 18.5 16"/></svg>';
+      const eyebrow = document.createElement("div");
+      eyebrow.className = "talena-overview-confirm__eyebrow";
+      eyebrow.textContent = area;
+      const title = document.createElement("h2");
+      title.id = "talena-overview-confirm-" + (++personalityHelpSequence);
+      title.textContent = hasResult ? (sv ? "Uppdatera AI-tolkning?" : "Update AI interpretation?") : (sv ? "Generera AI-tolkning?" : "Generate AI interpretation?");
+      dialog.setAttribute("aria-labelledby", title.id);
+      const description = document.createElement("p");
+      description.id = title.id + "-description";
+      description.textContent = hasResult
+        ? (sv ? "Talena skapar en ny tolkning utifrån det aktuella underlaget. Den befintliga tolkningen ersätts." : "Talena will create a new interpretation using the current evidence. The existing interpretation will be replaced.")
+        : (sv ? "Talena skapar en tolkning utifrån det aktuella underlaget." : "Talena will create an interpretation using the current evidence.");
+      dialog.setAttribute("aria-describedby", description.id);
+      const actions = document.createElement("div");
+      actions.className = "talena-overview-confirm__actions";
+      const cancel = document.createElement("button");
+      cancel.type = "submit";
+      cancel.value = "cancel";
+      cancel.autofocus = true;
+      cancel.textContent = sv ? "Avbryt" : "Cancel";
+      const confirm = document.createElement("button");
+      confirm.type = "submit";
+      confirm.value = "confirm";
+      confirm.className = "talena-overview-confirm__primary";
+      confirm.textContent = hasResult ? (sv ? "Uppdatera tolkning" : "Update interpretation") : (sv ? "Generera tolkning" : "Generate interpretation");
+      actions.append(cancel, confirm);
+      form.append(icon, eyebrow, title, description, actions);
+      dialog.append(form);
+      document.body.append(dialog);
+      dialog.addEventListener("close", () => {
+        const accepted = dialog.returnValue === "confirm";
+        dialog.remove();
+        card.querySelector("[data-overview-actions] > summary")?.focus({preventScroll:true});
+        resolve(accepted);
+      }, {once:true});
+      dialog.addEventListener("click", event => {
+        if (event.target !== dialog) return;
+        const bounds = dialog.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close("cancel");
+      });
+      dialog.showModal();
+    });
+  }
+
+  function syncOverviewRefresh(card, sourceRoot, key, content, workspace) {
+    const selectors = {
+      personality: "[data-personality-ai-regenerate]",
+      motivation: "[data-motivation-ai-regenerate]",
+      cognitive: "[data-cognitive-interpretation-regenerate]",
+    };
+    const source = sourceRoot?.querySelector(selectors[key]);
+    let button = card.querySelector("[data-overview-refresh]");
+    if (!source || !sourceRoot.dataset.regenerateUrl) {
+      if (button && !button.hidden) button.hidden = true;
+      return;
+    }
+    const sv = isSwedish();
+    if (!button) {
+      button = document.createElement("button");
+      button.type = "button";
+      button.dataset.overviewRefresh = "";
+      button.className = "btn btn-sm btn-light";
+      button.style.cssText = "display:inline-flex;align-items:center;gap:.45rem;margin:.5rem 0 .1rem;padding:.45rem .7rem;border:1px solid #e6dfda;border-radius:8px;background:#fff;color:var(--talena-coral-strong,#a84940);font:inherit;font-size:.78rem;font-weight:600;align-self:flex-start;";
+      const icon = document.createElement("span");
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = "↻";
+      const label = document.createElement("span");
+      label.dataset.overviewRefreshLabel = "";
+      button.append(icon, label);
+      card.append(button);
+      button.addEventListener("click", async () => {
+        const currentRoot = workspace.querySelector(sourceRoot.matches("[data-personality-ai-root]") ? "[data-personality-ai-root]" : sourceRoot.matches("[data-motivation-ai-root]") ? "[data-motivation-ai-root]" : "[data-cognitive-interpretation-root]");
+        const trigger = currentRoot?.querySelector(selectors[key]);
+        if (!trigger || trigger.disabled) return;
+        if (!await confirmOverviewRefresh(card, key, Boolean(content?.textContent.trim()))) return;
+        if (!trigger.isConnected || trigger.disabled) return;
+        trigger.click();
+        schedule();
+      });
+    }
+    if (button.hidden) button.hidden = false;
+    const busy = source.disabled || sourceRoot.dataset.status === "generating" || Boolean(workspace.closest("[data-admin-candidate-mirror]")?.dataset.aiInsightGenerating === "true");
+    if (button.disabled !== busy) button.disabled = busy;
+    const label = button.querySelector("[data-overview-refresh-label]");
+    const next = busy ? (sv ? "Talena arbetar…" : "Talena is working…") : content?.textContent.trim() ? (sv ? "Uppdatera tolkning" : "Update interpretation") : (sv ? "Generera tolkning" : "Generate interpretation");
+    if (label.textContent !== next) label.textContent = next;
+    if (button.getAttribute("aria-busy") !== String(busy)) button.setAttribute("aria-busy", String(busy));
+    let progress = card.querySelector("[data-overview-refresh-progress]");
+    if (!progress) {
+      progress = document.createElement("div");
+      progress.dataset.overviewRefreshProgress = "";
+      progress.className = "talena-overview-refresh-progress";
+      progress.setAttribute("role", "status");
+      const spinner = document.createElement("span");
+      spinner.className = "talena-overview-refresh-spinner";
+      spinner.setAttribute("aria-hidden", "true");
+      progress.append(spinner, document.createTextNode(sv ? "Talena arbetar…" : "Talena is working…"));
+      card.append(progress);
+    }
+    if (progress.hidden === busy) progress.hidden = !busy;
+  }
+
   function syncOverviewInterpretations() {
     const definitions = [
       ["cognitive", "[data-cognitive-interpretation-root]", "[data-cognitive-ai-interpretation]"],
@@ -180,14 +654,15 @@
         const empty = card.querySelector("[data-overview-interpretation-empty]");
         const message = card.querySelector("[data-overview-interpretation-empty-text]");
         const sourceRoot = workspace.querySelector(rootSelector);
+        syncOverviewRefresh(card, sourceRoot, key, content, workspace);
         const sourceText = sourceRoot?.querySelector(textSelector)?.textContent.trim() || "";
         const outdated = sourceRoot?.dataset.status === "outdated";
         const current = sourceRoot?.dataset.hasResult === "true" &&
           !["outdated", "generating"].includes(sourceRoot?.dataset.status);
         const value = current ? sourceText : "";
         if (content && content.textContent !== value) content.textContent = value;
-        if (content) content.classList.toggle("d-none", !value);
-        if (empty) empty.classList.toggle("d-none", Boolean(value));
+        if (content && content.classList.contains("d-none") !== !value) content.classList.toggle("d-none", !value);
+        if (empty && empty.classList.contains("d-none") !== Boolean(value)) empty.classList.toggle("d-none", Boolean(value));
         if (message) {
           const sv = isSwedish();
           const newMessage = outdated
@@ -268,11 +743,199 @@
   }
 
   let scheduled = false;
+  function syncPersonalityActions(root) {
+    const isQuestions = root.matches("[data-combined-questions-root]");
+    const isOverall = root.matches("[data-overall-picture-structured-card]");
+    const refreshSelector = isOverall ? "[data-overall-picture-generate]" : isQuestions ? "[data-pre-interview-questions-regenerate]" : root.matches("[data-cognitive-interpretation-root]") ? "[data-cognitive-interpretation-regenerate]" : root.matches("[data-motivation-ai-root]") ? "[data-motivation-ai-regenerate]" : "[data-personality-ai-regenerate]";
+    const refresh = root.querySelector(refreshSelector);
+    const headerActions = isOverall ? root.querySelector(".after-interview-tab-card__header") : isQuestions ? root.querySelector(".pre-interview-question-actions") : null;
+    if (!refresh && (!headerActions || !headerActions.querySelector("[data-candidate-pdf-toolbar] button"))) return;
+    let menu = root.querySelector("[data-personality-actions]");
+    if (!menu) {
+      menu = document.createElement("details");
+      menu.dataset.personalityActions = "";
+      menu.dataset.overviewActions = "";
+      menu.className = "talena-overview-actions talena-personality-actions";
+      const summary = document.createElement("summary");
+      summary.textContent = "⋯";
+      summary.setAttribute("aria-label", isQuestions ? (isSwedish() ? "Alternativ för intervjufrågor" : "Interview question options") : (isSwedish() ? "Alternativ för tolkningen" : "Interpretation options"));
+      const items = document.createElement("div");
+      items.className = "talena-overview-actions__items";
+      menu.append(summary, items);
+      // Leave native controls and PDF toolbar in place for their lifecycle.
+      const pair = refresh?.closest(".talena-candidate-report-button-pair");
+      if (headerActions) headerActions.append(menu);
+      else (pair || refresh).after(menu);
+      menu.addEventListener("keydown", event => {
+        if (event.key === "Escape" && menu.open) {
+          event.stopPropagation();
+          menu.open = false;
+          summary.focus();
+        }
+      });
+    }
+    const items = menu.querySelector(".talena-overview-actions__items");
+    const sv = isSwedish();
+    // Keep the intended ordering even if the PDF toolbar or sources mount later.
+    const actions = [
+      ["refresh", refreshSelector, isOverall ? (sv ? "Generera / uppdatera Helhetsbild" : "Generate / update Overall picture") : isQuestions ? (sv ? "Uppdatera alla frågor" : "Regenerate all questions") : (sv ? "Uppdatera tolkning" : "Update interpretation"), '<path d="M20 7v5h-5M4 17v-5h5M5.5 8a7 7 0 0 1 11.6-2L20 12M4 12l2.9 6A7 7 0 0 0 18.5 16"/>'],
+      ["sources", isOverall ? "[data-overall-picture-sources]" : "[data-overview-sources-control]", sv ? "Visa underlag" : "View sources", '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'],
+      ["pdf", "[data-candidate-pdf-toolbar] button", sv ? "Ladda ner PDF" : "Download PDF", '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 12v6m-3-3 3 3 3-3"/>'],
+    ];
+    for (const [key, selector, label, iconPath] of actions) {
+      if (isQuestions && key === "sources") continue;
+      const native = (headerActions || root).querySelector(selector);
+      let action = items.querySelector('[data-personality-action="' + key + '"]');
+      if (!native) {
+        if (action && !action.hidden) action.hidden = true;
+        continue;
+      }
+      if (!action) {
+        action = document.createElement("button");
+        action.type = "button";
+        action.dataset.personalityAction = key;
+        action.className = "talena-overview-actions__item";
+        const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        icon.setAttribute("viewBox", "0 0 24 24");
+        icon.setAttribute("fill", "none");
+        icon.setAttribute("stroke", "currentColor");
+        icon.setAttribute("stroke-width", "1.7");
+        icon.setAttribute("stroke-linecap", "round");
+        icon.setAttribute("stroke-linejoin", "round");
+        icon.setAttribute("aria-hidden", "true");
+        icon.classList.add("talena-overview-actions__icon");
+        icon.innerHTML = iconPath;
+        action.append(icon, document.createTextNode(label));
+        items.append(action);
+        action.addEventListener("click", () => {
+          const target = (headerActions || root).querySelector(selector);
+          if (!target || target.disabled || target.hidden || target.classList.contains("d-none")) return;
+          menu.open = false;
+          menu.querySelector("summary").focus({preventScroll:true});
+          target.click();
+        });
+      }
+      const hidden = native.hidden || native.classList.contains("d-none");
+      if (action.hidden !== hidden) action.hidden = hidden;
+      if (action.disabled !== native.disabled) action.disabled = native.disabled;
+      if (!native.classList.contains("talena-personality-native-action")) native.classList.add("talena-personality-native-action");
+    }
+    // CSS order keeps the menu last without moving DOM nodes on every observer pass.
+    const ordered = ["refresh", "sources", "pdf"].map(key => items.querySelector('[data-personality-action="' + key + '"]')).filter(Boolean);
+    if (ordered.some((action, index) => items.children[index] !== action)) {
+      ordered.forEach(action => items.append(action));
+    }
+  }
+
+  function syncQuestionActions(card) {
+    const heading = card.querySelector(".personality-question-card__heading");
+    const sources = card.querySelector("[data-overview-sources-control]");
+    const refresh = card.querySelector("[data-pre-interview-single-regenerate]");
+    if (!heading || !sources) return;
+    let menu = heading.querySelector("[data-question-actions]");
+    if (!menu) {
+      menu = document.createElement("details");
+      menu.dataset.questionActions = "";
+      menu.dataset.overviewActions = "";
+      menu.className = "talena-overview-actions talena-question-actions";
+      const trigger = document.createElement("summary");
+      trigger.textContent = "⋯";
+      trigger.setAttribute("aria-label", isSwedish() ? "Alternativ för frågan" : "Question options");
+      const items = document.createElement("div");
+      items.className = "talena-overview-actions__items";
+      menu.append(trigger, items);
+      heading.append(menu);
+      menu.addEventListener("keydown", event => {
+        if (event.key === "Escape" && menu.open) {
+          event.stopPropagation();
+          menu.open = false;
+          trigger.focus();
+        }
+      });
+    }
+    const items = menu.querySelector(".talena-overview-actions__items");
+    for (const [key, native, label, path] of [
+      ["refresh", refresh, isSwedish() ? "Uppdatera fråga" : "Regenerate question", '<path d="M20 7v5h-5M4 17v-5h5M5.5 8a7 7 0 0 1 11.6-2L20 12M4 12l2.9 6A7 7 0 0 0 18.5 16"/>'],
+      ["sources", sources, isSwedish() ? "Visa underlag" : "View sources", '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>']
+    ]) {
+      let action = items.querySelector('[data-question-action="' + key + '"]');
+      if (!native) {
+        if (action) action.remove();
+        continue;
+      }
+      if (!action) {
+        action = document.createElement("button");
+        action.type = "button";
+        action.dataset.questionAction = key;
+        action.className = "talena-overview-actions__item";
+        const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        for (const [attr, value] of Object.entries({viewBox:"0 0 24 24", fill:"none", stroke:"currentColor", "stroke-width":"1.7", "stroke-linecap":"round", "stroke-linejoin":"round", "aria-hidden":"true"})) icon.setAttribute(attr, value);
+        icon.classList.add("talena-overview-actions__icon");
+        icon.innerHTML = path;
+        action.append(icon, document.createTextNode(label));
+        items.append(action);
+        action.addEventListener("click", () => {
+          const target = card.querySelector(key === "refresh" ? "[data-pre-interview-single-regenerate]" : "[data-overview-sources-control]");
+          if (!target || target.disabled || target.hidden || target.classList.contains("d-none")) return;
+          menu.open = false;
+          menu.querySelector("summary").focus({preventScroll:true});
+          target.click();
+        });
+      }
+      const hidden = native.hidden || native.classList.contains("d-none");
+      if (action.hidden !== hidden) action.hidden = hidden;
+      if (action.disabled !== native.disabled) action.disabled = native.disabled;
+      if (!native.classList.contains("talena-question-native-action")) native.classList.add("talena-question-native-action");
+    }
+  }
+
+  function syncInterviewAreaTabs(root) {
+    const tabs = [...root.querySelectorAll("[data-interview-area-tab]")];
+    const sections = [...root.querySelectorAll("[data-interview-question-source]")];
+    if (!tabs.length || !sections.length) return;
+    const workspace = root.closest("[data-candidate-insights-workspace]");
+    const candidateKey = root.dataset.refreshUrl || "";
+    const remembered = workspace?.dataset.interviewAreaCandidate === candidateKey
+      ? workspace.dataset.interviewActiveArea : "";
+    const active = tabs.some(tab => tab.dataset.interviewAreaTab === remembered)
+      ? remembered : tabs[0].dataset.interviewAreaTab;
+    function select(key) {
+      if (workspace) {
+        workspace.dataset.interviewAreaCandidate = candidateKey;
+        workspace.dataset.interviewActiveArea = key;
+      }
+      tabs.forEach(tab => {
+        const pressed = String(tab.dataset.interviewAreaTab === key);
+        if (tab.getAttribute("aria-pressed") !== pressed) tab.setAttribute("aria-pressed", pressed);
+        if (tab.classList.contains("is-active") !== (pressed === "true")) tab.classList.toggle("is-active", pressed === "true");
+      });
+      sections.forEach(section => {
+        const inactive = section.dataset.interviewQuestionSource !== key;
+        if (section.classList.contains("interview-area-inactive") !== inactive)
+          section.classList.toggle("interview-area-inactive", inactive);
+      });
+    }
+    tabs.forEach(tab => {
+      if (tab.dataset.interviewTabBound) return;
+      tab.dataset.interviewTabBound = "true";
+      tab.addEventListener("click", () => { select(tab.dataset.interviewAreaTab); schedule(); });
+    });
+    select(active);
+  }
+
   function scan() {
     if (!document.querySelector("[data-candidate-insights-workspace]")) return;
     document.querySelectorAll("[data-candidate-insights-workspace]").forEach(removeLegacyKickers);
     syncOverviewInterpretations();
     RULES.forEach((rule) => markRule(...rule));
+    document.querySelectorAll("[data-candidate-insights-workspace] [data-overview-interpretation-card]").forEach(syncOverviewMenu);
+    document.querySelectorAll("[data-candidate-insights-workspace] :is([data-personality-ai-root], [data-motivation-ai-root], [data-cognitive-interpretation-root], [data-combined-questions-root])").forEach(syncPersonalityActions);
+    document.querySelectorAll("[data-combined-questions-root]").forEach(syncInterviewAreaTabs);
+    document.querySelectorAll("[data-combined-questions-root] [data-interview-question-source]:not(.interview-area-inactive) [data-interview-source-area]").forEach(card => {
+      const output = card.querySelector(".personality-question-card__text");
+      if (output) { attachOverviewSources(card, true, output); syncQuestionActions(card); }
+    });
+    document.querySelectorAll("[data-overall-picture-structured-card]").forEach(syncPersonalityActions);
     markRichTextHeadings();
     markManagerReportBlocks();
   }
@@ -287,20 +950,120 @@
   }
 
   function start() {
+    const styles = document.createElement("style");
+    styles.textContent = `
+      [data-overall-picture-structured-card] .talena-personality-native-action { display:none!important; }
+      [data-overall-picture-structured-card]:has([data-personality-actions] [data-personality-action="refresh"]) [data-overall-picture-generate]:not([aria-busy="true"]),
+      [data-overall-picture-structured-card]:has([data-personality-actions] [data-personality-action="pdf"]) [data-candidate-pdf-toolbar] { display:none!important; }
+      [data-overall-picture-structured-card] .talena-candidate-report-button-pair:has([data-overall-picture-generate]:not([aria-busy="true"])):has(.talena-personality-native-action) { gap:0!important; }
+
+      [data-overall-picture-structured-card] .after-interview-tab-card__header > [data-personality-actions] { position:relative; top:auto; right:auto; flex:0 0 auto; margin-left:auto; }
+      [data-overall-picture-structured-card] .talena-personality-actions > summary { width:42px;height:42px;border-radius:12px; }
+      [data-overall-picture-structured-card] .talena-overview-actions__items { top:48px; }
+      [data-overall-picture-structured-card] .talena-overview-actions__item { display:flex;align-items:center;gap:10px;width:100%;min-height:36px;border:0;background:#fff;color:#423936;text-align:left;font:inherit;font-size:.78rem;padding:8px 10px;border-radius:6px;cursor:pointer; }
+      [data-overall-picture-structured-card] .talena-overview-actions__item:hover:not(:disabled) { background:#fff2ef;color:#a84940; }
+      [data-overall-picture-structured-card] .talena-overview-actions__item[hidden] {display:none!important;}
+      [data-overall-picture-structured-card] .after-interview-tab-card__header > .talena-candidate-report-button-pair:has([data-overall-picture-generate]:not([aria-busy="true"])) {gap:0;}
+      [data-overall-picture-structured-card] [data-overall-picture-generate][aria-busy="true"] {display:inline-flex!important;}
+
+      [data-combined-questions-root] .pre-interview-question-actions > [data-personality-actions] { order:99; }
+
+      [data-interview-source-area] .talena-question-native-action { display:none!important; }
+      [data-interview-source-area] .personality-question-card__heading { position:relative; padding-right:40px; }
+      [data-interview-source-area] .talena-question-actions { top:0; right:0; }
+      [data-interview-source-area]:has(.talena-question-actions[open]) { overflow:visible!important; position:relative; z-index:21; }
+      [data-interview-source-area] .talena-question-actions .talena-overview-actions__items > button { display:flex; align-items:center; gap:10px; width:100%; min-height:36px; border:0; background:#fff; color:#423936; text-align:left; font:inherit; font-size:.78rem; padding:8px 10px; border-radius:6px; cursor:pointer; }
+      [data-interview-source-area] .talena-question-actions .talena-overview-actions__items > button:hover:not(:disabled) { background:#fff2ef; color:#a84940; }
+      [data-interview-source-area] .talena-question-actions .talena-overview-actions__items > button[hidden] { display:none!important; }
+      .talena-question-basis { padding:14px; background:#faf9f7; border:1px solid #e6dfda; border-radius:12px; margin-bottom:14px; }
+      .talena-question-basis ul { padding-left:1.15rem; margin:.65rem 0; display:grid; gap:.45rem; }
+      .talena-question-basis p { margin:.65rem 0; }
+      .talena-question-basis small { color:#756e69; font-size:.72rem; }
+      .talena-question-basis-sources { margin:0 0 14px; }
+      .talena-question-basis-sources > summary { cursor:pointer; color:#a84940; font-weight:600; margin-bottom:8px; }
+
+      .process-page [data-combined-questions-root] .pre-interview-question-actions:has([data-personality-actions]) button[data-pre-interview-questions-regenerate],
+      .process-page [data-combined-questions-root] .pre-interview-question-actions:has([data-personality-actions]) [data-candidate-pdf-toolbar] > button.talena-candidate-pdf-button { display:none!important; }
+
+      [data-combined-questions-root] .pre-interview-question-actions:has([data-personality-actions]) [data-pre-interview-questions-regenerate],
+      [data-combined-questions-root] .pre-interview-question-actions:has([data-personality-actions]) [data-candidate-pdf-toolbar] > button,
+      [data-combined-questions-root] .pre-interview-question-actions:has([data-personality-actions]) [data-pre-interview-questions-regenerate],
+      [data-combined-questions-root] .pre-interview-question-actions:has([data-personality-actions]) [data-candidate-pdf-toolbar] > button,
+      [data-combined-questions-root] .pre-interview-question-actions .talena-personality-native-action,
+      [data-personality-ai-root] .talena-personality-native-action,
+      [data-motivation-ai-root] .talena-personality-native-action,
+      [data-cognitive-interpretation-root] .talena-personality-native-action,
+      [data-cognitive-interpretation-root]:has([data-personality-actions]) [data-cognitive-interpretation-regenerate],
+      [data-cognitive-interpretation-root]:has([data-personality-actions]) [data-candidate-pdf-toolbar] > button,
+      [data-motivation-ai-root]:has([data-personality-actions]) [data-motivation-ai-regenerate],
+      [data-motivation-ai-root]:has([data-personality-actions]) [data-candidate-pdf-toolbar] > button { display:none!important; }
+      :is([data-personality-ai-root], [data-motivation-ai-root], [data-cognitive-interpretation-root], [data-combined-questions-root]) .talena-personality-actions { position:relative; top:auto; right:auto; flex:0 0 auto; align-self:center; }
+      :is([data-personality-ai-root], [data-motivation-ai-root], [data-cognitive-interpretation-root], [data-combined-questions-root]) .talena-personality-actions > summary { width:42px; height:42px; border-radius:12px; }
+      :is([data-personality-ai-root], [data-motivation-ai-root], [data-cognitive-interpretation-root], [data-combined-questions-root]) .talena-personality-actions .talena-overview-actions__items { top:48px; }
+      :is([data-personality-ai-root], [data-motivation-ai-root], [data-cognitive-interpretation-root], [data-combined-questions-root]) .talena-personality-actions > summary:hover { background:#fff2ef; color:#a84940; }
+
+      :is([data-personality-ai-root], [data-motivation-ai-root], [data-cognitive-interpretation-root]) .talena-personality-source-control { margin:0!important; align-self:center!important; min-height:36px; white-space:nowrap; }
+      :is([data-personality-ai-root], [data-motivation-ai-root], [data-cognitive-interpretation-root]) .talena-personality-source-control[hidden] { display:none!important; }
+      :is([data-personality-ai-root], [data-motivation-ai-root], [data-cognitive-interpretation-root]) .talena-personality-source-control:hover { background:#fff2ef!important; border-color:#e7bab3!important; }
+
+      .talena-overview-confirm { width:min(440px,calc(100vw - 32px)); max-height:85dvh; overflow:auto; border:1px solid #e6dfda; border-radius:18px; padding:26px; background:#fff; color:#25211f; font-family:inherit; box-shadow:0 24px 80px #29201c33; }
+      .talena-overview-confirm::backdrop { background:rgba(35,29,26,.42); }
+      .talena-overview-confirm__icon { display:grid; place-items:center; width:44px; height:44px; border-radius:12px; background:#faeae5; color:#a84940; margin-bottom:16px; }
+      .talena-overview-confirm__icon svg { width:22px; height:22px; }
+      .talena-overview-confirm__eyebrow { font-size:.7rem; font-weight:700; color:#a84940; text-transform:uppercase; letter-spacing:.08em; margin-bottom:5px; }
+      .talena-overview-confirm h2 { font-size:1.25rem; font-weight:700; margin:0 0 10px; }
+      .talena-overview-confirm p { color:#756e69; font-size:.85rem; line-height:1.65; margin:0; }
+      .talena-overview-confirm__actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:9px; margin-top:24px; }
+      .talena-overview-confirm__actions button { border:1px solid #e6dfda; border-radius:9px; background:#fff; color:#423936; padding:10px 15px; font:inherit; font-size:.8rem; font-weight:600; cursor:pointer; }
+      .talena-overview-confirm__actions button:hover { background:#faf5f2; }
+      .talena-overview-confirm__actions .talena-overview-confirm__primary { background:#a84940; color:#fff; border-color:#a84940; }
+      .talena-overview-confirm__actions .talena-overview-confirm__primary:hover { background:#903e36; }
+      .talena-overview-confirm__actions button:focus-visible { outline:2px solid #a84940; outline-offset:3px; }
+
+      .talena-overview-source-dialog .talena-overview-source-link { display:inline-flex; align-items:center; justify-content:center; gap:7px; margin-top:9px; padding:6px 10px; min-height:30px; border:1px solid #e6dfda; border-radius:7px; background:#fff; color:#a84940; font-size:.75rem; font-weight:600; line-height:1.35; text-decoration:none; transition:background-color .15s,border-color .15s,color .15s; }
+      .talena-overview-source-dialog .talena-overview-source-link svg { width:13px; height:13px; flex:0 0 13px; }
+      .talena-overview-source-dialog .talena-overview-source-link:hover { background:#fff2ef; border-color:#e7bab3; color:#934239; text-decoration:none; }
+      .talena-overview-source-dialog .talena-overview-source-link:focus-visible { outline:2px solid #a84940; outline-offset:2px; }
+      @media (prefers-reduced-motion:reduce) { .talena-overview-source-dialog .talena-overview-source-link { transition:none; } }
+
+      [data-overview-interpretation-card] { position:relative; }
+      [data-overview-interpretation-card] .talena-ai-title-row { padding-right:34px; flex-wrap:wrap; }
+      .talena-overview-actions { position:absolute; top:12px; right:12px; z-index:2; }
+      .talena-overview-actions[open] { z-index:20; }
+      .talena-overview-actions > summary { list-style:none; display:grid; place-items:center; width:30px; height:30px; border:1px solid #e6dfda; border-radius:8px; background:#fff; color:#615b56; cursor:pointer; font-size:22px; line-height:1; }
+      .talena-overview-actions > summary::-webkit-details-marker { display:none; }
+      .talena-overview-actions__items { position:absolute; right:0; top:36px; width:214px; max-width:calc(100vw - 48px); padding:5px; background:#fff; border:1px solid #e6dfda; border-radius:11px; box-shadow:0 6px 22px #29201c16; }
+      :is([data-overview-interpretation-card], [data-personality-ai-root], [data-motivation-ai-root], [data-cognitive-interpretation-root], [data-combined-questions-root]) .talena-overview-actions__items > .talena-overview-actions__item { display:flex; align-items:center; justify-content:flex-start; gap:10px; width:100%; min-height:36px; box-sizing:border-box; text-align:left; padding:8px 10px; margin:0; border:0; background:transparent; color:#423936; font:inherit; font-size:.78rem; font-weight:500; line-height:1.35; text-decoration:none; border-radius:6px; cursor:pointer; box-shadow:none; }
+      .talena-overview-actions__icon { width:16px; height:16px; flex:0 0 16px; color:#a84940; }
+      :is([data-overview-interpretation-card], [data-personality-ai-root], [data-motivation-ai-root], [data-cognitive-interpretation-root], [data-combined-questions-root]) .talena-overview-actions__items > .talena-overview-actions__item:hover:not(:disabled) { background:#fff2ef; color:#a84940; }
+      .talena-overview-actions__item:focus-visible, .talena-overview-actions > summary:focus-visible { outline:2px solid #a84940; outline-offset:1px; }
+      .talena-overview-actions__items .talena-overview-actions__item:disabled { opacity:.5; cursor:wait; }
+      .talena-overview-actions__items [hidden], .talena-overview-refresh-progress[hidden] { display:none!important; }
+      .talena-overview-refresh-progress { display:flex; align-items:center; gap:9px; margin-top:14px; padding:10px 12px; border:1px solid #f1d3ce; border-radius:9px; background:#fff5f3; color:#a84940; font-size:.78rem; font-weight:600; }
+      .talena-overview-refresh-spinner { width:16px; height:16px; flex:0 0 16px; border:2px solid #edc5bf; border-top-color:#a84940; border-radius:50%; animation:talena-overview-spin .8s linear infinite; }
+      @keyframes talena-overview-spin { to { transform:rotate(360deg); } }
+      @media (prefers-reduced-motion:reduce) { .talena-overview-refresh-spinner { animation:none; } }
+    `;
+    document.head.append(styles);
+    document.addEventListener("click", event => {
+      document.querySelectorAll("[data-overview-actions][open]").forEach(menu => {
+        if (!menu.contains(event.target)) menu.open = false;
+      });
+    });
     scan();
     const observer = new MutationObserver((changes) => {
       if (changes.some((change) =>
         change.type === "characterData" ||
         change.type === "childList" ||
         (change.type === "attributes" &&
-          ["class", "hidden", "data-has-result", "data-status", "data-manager-report-ai-text"].includes(change.attributeName))
+          ["class", "hidden", "data-has-result", "data-status", "data-manager-report-ai-text", "disabled"].includes(change.attributeName))
       )) {
         schedule();
       }
     });
     observer.observe(document.body, {
       subtree: true, childList: true, characterData: true,
-      attributes: true, attributeFilter: ["class", "hidden", "data-has-result", "data-status", "data-manager-report-ai-text"]
+      attributes: true, attributeFilter: ["class", "hidden", "data-has-result", "data-status", "data-manager-report-ai-text", "disabled"]
     });
   }
   if (document.readyState === "loading") {

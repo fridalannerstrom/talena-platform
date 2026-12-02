@@ -502,7 +502,7 @@ def _build_team_style_relevance(display_value):
     }
 
 
-def _build_candidate_team_style_svg(chart_styles):
+def _build_candidate_team_style_svg(chart_styles, svg_id_prefix="team-style-wheel"):
     """Use the exact Leadership flower renderer for the candidate Team report.
 
     SOVA STIVE scores and the separately ranked interpretation list remain
@@ -558,13 +558,13 @@ def _build_candidate_team_style_svg(chart_styles):
         scores_by_key,
         "",
         source_keys=source_keys,
-        svg_id_prefix="team-style-wheel",
+        svg_id_prefix=svg_id_prefix,
         svg_extra_class="team-style-flower__wheel",
         sova_quadrant_layout=True,
     )
 
 
-def build_team_style_profile(personality_competencies):
+def build_team_style_profile(personality_competencies, *, svg_id_prefix="team-style-wheel"):
     """
     Build Talena's team-style presentation from Sova personality results.
 
@@ -764,7 +764,7 @@ def build_team_style_profile(personality_competencies):
         "styles": ranked_styles,
         "chart_styles": chart_styles,
         "chart_svg": (
-            _build_candidate_team_style_svg(chart_styles)
+            _build_candidate_team_style_svg(chart_styles, svg_id_prefix=svg_id_prefix)
             if available_styles else ""
         ),
         "polygon_points": polygon_points,

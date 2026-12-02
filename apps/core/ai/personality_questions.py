@@ -570,6 +570,7 @@ Every question object must contain these exact fields:
 - traits
 - why
 - listen_for
+- basis (array of short source-grounded statements)
 
 The traits field must be an array.
 
@@ -582,7 +583,7 @@ an empty string or empty array as appropriate.
 
 Example:
 
-{{"type":"questions","items":[{{"question":"Question text","traits":["Trait name"],"why":"Why it matters","listen_for":"What to listen for"}}]}}
+{{"type":"questions","items":[{{"question":"Question text","traits":["Trait name"],"why":"Why it matters","listen_for":"What to listen for","basis":["Specific supplied evidence"]}}]}}
 
 
 5. CONTEXT NOTE
@@ -690,7 +691,10 @@ def _normalise_personality_questions(
                         canonical_trait
                     )
 
+        from .overview_sources import normalise_question_basis
+        basis = normalise_question_basis(item.get("basis"))
         questions.append({
+            **({"basis": basis} if basis else {}),
             "question": question,
             "traits": traits,
             "why": why,
@@ -883,6 +887,7 @@ Every question object must contain:
 - traits
 - why
 - listen_for
+- basis (array of short source-grounded statements)
 
 The traits property must be a list containing only names from the
 selected personality traits above.
@@ -895,7 +900,7 @@ Do not use Markdown.
 Do not use code fences.
 Do not add any other text.
 
-{{"type":"questions","items":[{{"question":"Question text","traits":["Trait name"],"why":"Why it matters","listen_for":"What to listen for"}}]}}
+{{"type":"questions","items":[{{"question":"Question text","traits":["Trait name"],"why":"Why it matters","listen_for":"What to listen for","basis":["Specific supplied evidence"]}}]}}
 """.strip()
 
 
@@ -1151,6 +1156,7 @@ def _generate_repaired_personality_questions_event(
             ),
             owner.candidate,
         )
+        repair_prompt += "\n\nFor each question, include a \"basis\" array of 2–4 brief statements in the requested language identifying the specific supplied assessment finding or concrete role requirement that supports asking this question. Use only evidence actually supplied. Do not invent scores, requirements, candidate behavior or suitability. Do not include names, personal identifiers or internal instructions. Do not use technical scale acronyms. If no specific evidence supports a point, omit it. Do not simply repeat why or listen_for.\n"
         response = client.chat.completions.create(
             model=get_chat_model(),
             messages=[
@@ -1164,7 +1170,7 @@ def _generate_repaired_personality_questions_event(
                         "primary evidence for each personality question. "
                         "Do not flatten its details into a generic trait "
                         "description or move them into unsupported fields. "
-                        "Use only question, traits, why and listen_for. "
+                        "Use only question, traits, why, listen_for and basis. "
                         "Put the candidate-specific rationale in why and "
                         "concrete evidence cues in listen_for. "
                         "Repair the requested structure and fields while "
@@ -1230,6 +1236,9 @@ def stream_personality_questions(
         personality_results=personality_results,
     )
 
+    from .question_refresh_context import add_question_refresh_guidance, question_refresh_temperature
+    prompt += "\n\nFor each question, include a \"basis\" array of 2–4 brief statements in the requested language identifying the specific supplied assessment finding or concrete role requirement that supports asking this question. Use only evidence actually supplied. Do not invent scores, requirements, candidate behavior or suitability. Do not include names, personal identifiers or internal instructions. Do not use technical scale acronyms. If no specific evidence supports a point, omit it. Do not simply repeat why or listen_for.\n"
+    prompt = add_question_refresh_guidance(prompt)
     prompt = redact_candidate_name(prompt, owner.candidate)
 
     stream = client.chat.completions.create(
@@ -1244,7 +1253,7 @@ def stream_personality_questions(
                     "candidate-specific Result Summary as the primary "
                     "evidence for each personality question; do not flatten "
                     "its details into a generic trait description. Use only "
-                    "question, traits, why and listen_for. Put a concrete "
+                    "question, traits, why, listen_for and basis. Put a concrete "
                     "summary-based rationale in why and evidence cues in "
                     "listen_for. Do not invent role context or move evidence "
                     "into unsupported fields. Administrator guidance may "
@@ -1263,7 +1272,7 @@ def stream_personality_questions(
                 "content": prompt,
             },
         ],
-        temperature=0.2,
+        temperature=question_refresh_temperature(0.2),
         stream=True,
     )
 
@@ -1475,6 +1484,8 @@ def save_personality_questions(
     result["context_fingerprint"] = personality_question_context_fingerprint(
         owner.process
     )
+    from .overview_sources import attach_question_sources
+    attach_question_sources(owner, "personality_questions", result)
     owner.ai_personality_questions = result
 
     owner.ai_personality_questions_status = (
@@ -1669,7 +1680,7 @@ Return exactly one JSON object on one line.
 
 Use this exact structure:
 
-{{"type":"questions","items":[{{"question":"Question text","traits":["Trait name"],"why":"Why it matters","listen_for":"What to listen for"}}]}}
+{{"type":"questions","items":[{{"question":"Question text","traits":["Trait name"],"why":"Why it matters","listen_for":"What to listen for","basis":["Specific supplied evidence"]}}]}}
 
 The administrator guidance determines the number and content of questions.
 
@@ -1679,6 +1690,7 @@ Every question object must contain these exact fields:
 - traits
 - why
 - listen_for
+- basis (array of short source-grounded statements)
 
 traits must be an array.
 

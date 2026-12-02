@@ -107,6 +107,7 @@ def _get_sova_accounts():
 
 @login_required
 def customer_dashboard(request):
+    from apps.candidate_results.inbox import unread_comment_count
     # Customer och admin använder samma Talena-workspace.
     # Företag och datatillgång styrs via CompanyMember
     # och användarens OrgUnit-behörigheter.
@@ -218,6 +219,7 @@ def customer_dashboard(request):
             "stats": stats,
             "activity_events": activity_events,
             "meta_by_key": meta_by_key,
+            "unread_comments": unread_comment_count(request.user),
         }
     )
 

@@ -146,6 +146,7 @@ Every question object must use these exact field names:
 - question
 - why
 - listen_for
+- basis (array of short source-grounded statements)
 
 The administrator guidance determines how many question objects
 should be returned.
@@ -164,7 +165,8 @@ Example:
     {{
       "question": "Question text",
       "why": "Why this question is relevant",
-      "listen_for": "What to listen for"
+      "listen_for": "What to listen for",
+      "basis": ["Specific supplied evidence"]
     }}
   ],
   "context_note": "Brief explanation of evidence and context used."
@@ -241,7 +243,10 @@ def _normalise_questions(
         if not question:
             continue
 
+        from .overview_sources import normalise_question_basis
+        basis = normalise_question_basis(item.get("basis"))
         questions.append({
+            **({"basis": basis} if basis else {}),
             "question": question,
             "why": why,
             "listen_for": listen_for,
@@ -482,6 +487,9 @@ def stream_motivation_questions(
         f"{system_language_instruction}"
     )
 
+    from .question_refresh_context import add_question_refresh_guidance, question_refresh_temperature
+    prompt += "\n\nFor each question, include a \"basis\" array of 2–4 brief statements in the requested language identifying the specific supplied assessment finding or concrete role requirement that supports asking this question. Use only evidence actually supplied. Do not invent scores, requirements, candidate behavior or suitability. Do not include names, personal identifiers or internal instructions. Do not use technical scale acronyms. If no specific evidence supports a point, omit it. Do not simply repeat why or listen_for.\n"
+    prompt = add_question_refresh_guidance(prompt)
     prompt = redact_candidate_name(prompt, owner.candidate)
 
     stream = client.chat.completions.create(
@@ -498,7 +506,7 @@ def stream_motivation_questions(
             },
         ],
 
-        temperature=0.2,
+        temperature=question_refresh_temperature(0.2),
         stream=True,
     )
 
@@ -623,6 +631,8 @@ def save_motivation_questions(
         or ""
     ).strip()
 
+    from .overview_sources import attach_question_sources
+    attach_question_sources(owner, "motivation_questions", result)
     owner.ai_motivation_questions = (
         result
     )

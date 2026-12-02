@@ -854,11 +854,68 @@
     page.dataset.extremeTabsReady = "true";
   }
 
+  function initTeamInsightSources() {
+    const sv = (document.documentElement.lang || "").toLowerCase().startsWith("sv");
+    const t = (s,e) => sv ? s : e;
+    const make = (tag, value, cls) => {
+      const node = document.createElement(tag);
+      if (value) node.textContent = value;
+      if (cls) node.className = cls;
+      return node;
+    };
+    document.querySelectorAll("[data-team-insight-type]").forEach(card => {
+      const menu = card.querySelector("[data-team-insight-menu]");
+      const button = card.querySelector("[data-team-insight-sources]");
+      if (!menu || !button || menu.dataset.bound) return;
+      menu.dataset.bound = "true";
+      try { card.teamInsightSources = JSON.parse(card.querySelector('script[type="application/json"]')?.textContent || "null"); }
+      catch (_) { card.teamInsightSources = null; }
+      button.addEventListener("click", () => {
+        menu.open = false;
+        const dialog = make("dialog", "", "team-insight-source-dialog");
+        const header = make("header");
+        const close = make("button", "×", "team-insight-source-close");
+        close.type = "button";
+        close.setAttribute("aria-label", t("Stäng","Close"));
+        close.addEventListener("click", () => dialog.close());
+        header.append(close, make("div",t("AI-TRANSPARENS","AI TRANSPARENCY"),"team-insight-source-kicker"),make("h2",t("Underlag för AI-insikten","Sources for the AI insight")),make("p",card.querySelector("h3").textContent,"team-insight-source-subtitle"));
+        dialog.append(header);
+        dialog.setAttribute("aria-label",t("Underlag för AI-insikten","Sources for the AI insight"));
+        const data = card.teamInsightSources;
+        const addSource = (name, description, detail) => {
+          const box = make("section","","team-insight-source-card");
+          box.append(make("strong",name),make("p",description));
+          if (detail) box.append(make("div",detail,"team-insight-source-detail"));
+          dialog.append(box);
+        };
+        if (data?.version === 1) {
+          if (data.goals?.length) addSource(t("Teamets mål","Team goals"),t("Målen som valts för teamet vid genereringen.","The goals selected for the team at generation."),data.goals.join(" · "));
+          if (data.has_description) addSource(t("Teambeskrivning","Team description"),t("Teamets sparade beskrivning vid genereringen.","The saved team description at generation."));
+          if (data.has_context) addSource(t("Teamets kontext","Team context"),t("Den sparade teamkontexten vid genereringen.","The saved team context at generation."));
+          addSource(t("Sammanställda teamstilsresultat","Aggregated team style results"),t("Medelvärden per teamstil och antal personer med resultat för respektive stil.","Average scores and number of members with results per style."),t("Antal teamstilar: ","Number of styles: ")+data.style_count);
+          addSource(t("Tillgängligt testunderlag","Available assessment data"),t("Antal teammedlemmar med och utan användbara resultat.","Number of team members with and without usable results."),data.result_count+" / "+data.member_count+" "+t("med resultat","with results"));
+          if (data.individual_communication) addSource(t("Kommunikationsmönster från individuella teamprofiler","Communication patterns from individual team profiles"),t("Anonymiserad sammanställning av kommunikationstendenser och hur vanligt förekommande olika stilpreferenser är i teamet.","Anonymous summary of communication tendencies and prevalence of style preferences in the team."));
+        } else {
+          dialog.append(make("p",t("Detaljerat underlag saknas för denna tidigare genererade insikt. Generera insikten igen för att registrera underlaget.","Detailed sources are unavailable for this earlier insight. Regenerate it to record the sources.")));
+        }
+        const stamp = card.querySelector("[data-team-insight-generated]")?.textContent;
+        if(stamp) dialog.append(make("p",stamp,"team-insight-source-footnote"));
+        dialog.append(make("p",t("Visar registrerat underlag vid genereringen, inte vilka slutsatser modellen drog från varje källa.","Shows recorded inputs at generation, not the conclusions the model drew from each source."),"team-insight-source-footnote"));
+        document.body.append(dialog);
+        dialog.addEventListener("close",()=>{dialog.remove();menu.querySelector("summary")?.focus();},{once:true});
+        dialog.showModal();
+      });
+      menu.addEventListener("keydown",event=>{if(event.key==="Escape"&&menu.open){menu.open=false;menu.querySelector("summary")?.focus();}});
+    });
+    document.addEventListener("click",event=>document.querySelectorAll("[data-team-insight-menu][open]").forEach(menu=>{if(!menu.contains(event.target))menu.open=false;}));
+  }
+
   function initTeamAIInsights() {
     const forms = Array.from(
       document.querySelectorAll("[data-team-ai-insight-form]")
     );
 
+    initTeamInsightSources();
     if (!forms.length) {
       return;
     }
@@ -880,6 +937,10 @@
         }
       }
 
+      if (button.disabled) return false;
+      const menu = card.querySelector("[data-team-insight-menu]");
+      if (menu) menu.open = false;
+      card.classList.add("is-generating");
       const originalLabel = button.textContent.trim();
       button.disabled = true;
       button.setAttribute("aria-busy", "true");
@@ -909,6 +970,9 @@
           status.insertAdjacentElement("afterend", content);
         }
         content.textContent = result.content || "";
+        card.teamInsightSources = result.sources || null;
+        const sourceButton = card.querySelector("[data-team-insight-sources]");
+        if (sourceButton) sourceButton.disabled = false;
 
         status.hidden = true;
         status.textContent = "";
@@ -940,7 +1004,9 @@
         button.disabled = false;
         button.removeAttribute("aria-busy");
         if (!button.classList.contains("team-insight-refresh")) {
-          button.textContent = form.dataset.regenerateLabel || originalLabel;
+          const label = button.querySelector("span");
+          if (label) label.textContent = form.dataset.regenerateLabel || originalLabel;
+          else button.textContent = form.dataset.regenerateLabel || originalLabel;
         }
         return true;
       } catch (error) {
@@ -950,6 +1016,8 @@
         button.disabled = false;
         button.removeAttribute("aria-busy");
         return false;
+      } finally {
+        card.classList.remove("is-generating");
       }
     }
 

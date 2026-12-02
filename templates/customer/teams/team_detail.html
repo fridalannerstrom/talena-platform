@@ -9,8 +9,11 @@
   <link href="{% static 'css/talena/pages/team-polish.css' %}?v=20261127-528-4" rel="stylesheet" />
   <link href="{% static 'css/talena/pages/candidate-insights.css' %}" rel="stylesheet" />
   <link href="{% static 'css/talena/pages/candidate-decision-support.css' %}" rel="stylesheet" />
-  <link href="{% static 'css/talena/pages/team-styles.css' %}" rel="stylesheet" />
-  <link href="{% static 'css/talena/pages/team-profile-export.css' %}" rel="stylesheet" />
+  <link href="{% static 'css/talena/pages/candidate-assessments.css' %}" rel="stylesheet" />
+  <link href="{% static 'css/talena/pages/candidate-charts.css' %}" rel="stylesheet" />
+  <link href="{% static 'css/talena/pages/personality-trait-scale-experiment.css' %}" rel="stylesheet" />
+  <link href="{% static 'css/talena/pages/team-styles.css' %}?v=20261202-shared-member" rel="stylesheet" />
+  <link href="{% static 'css/talena/pages/team-profile-export.css' %}?v=20261202-shared-member" rel="stylesheet" />
   <link href="{% static 'css/talena/pages/team-report-export.css' %}" rel="stylesheet" />
   {# #449: shared PDF/ZIP picker styles, with a team-specific header action. #}
   <link href="{% static 'css/talena/pages/candidate-report-packages.css' %}?v=20261104-449-1" rel="stylesheet" />
@@ -267,7 +270,11 @@
           <div class="team-ranked-overview__row" role="listitem">
             <span class="team-ranked-overview__position">{{ forloop.counter }}</span>
             <div class="team-ranked-overview__label"><span class="fw-semibold">{% trans row.style %}</span><span class="text-muted">{% trans row.quadrant %}</span></div>
-            <div class="team-ranked-overview__bar" aria-hidden="true"><span style="width: {{ row.average_percent }}%"></span></div>
+            <div class="team-ranked-overview__bar" aria-hidden="true" style="--rank-percent: {% if row.average is not None %}{{ row.average_percent|stringformat:'s' }}{% else %}0{% endif %}%">
+              {% for segment in "01234" %}
+                <span style="--dot-fill: clamp(0%, calc(var(--rank-percent) * 5 - {{ forloop.counter0 }} * 100%), 100%)"></span>
+              {% endfor %}
+            </div>
             <span class="team-ranked-overview__score">{% if row.average is not None %}{{ row.average }} / 5{% else %}—{% endif %}</span>
           </div>
         {% endfor %}
@@ -297,7 +304,7 @@
                 <div>
                   <h3 class="team-composite-chart-title" id="teamSummaryWheelTitle">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Teamets poäng per teamstil{% else %}Team style scores{% endif %}</h3>
                   <p class="team-composite-chart-copy">
-                    {% if LANGUAGE_CODE|slice:":2" == "sv" %}Jämför teamets medelvärde, lägsta och högsta resultat för alla åtta teamstilar. Varje blad visar ett värde på skalan 1–5.{% else %}Compare the team average, lowest and highest scores across all eight team styles. Each petal shows a score on a 1–5 scale.{% endif %}
+                    {% if LANGUAGE_CODE|slice:":2" == "sv" %}Jämför medelvärdet, det lägsta och det högsta resultatet för teamets åtta teamstilar på en skala från 1 till 5.{% else %}Compare the average, lowest and highest scores for the eight team styles on a scale from 1 to 5.{% endif %}
                   </p>
                 </div>
                 <div class="team-composite-chart-modes" role="group" aria-label="{% if LANGUAGE_CODE|slice:":2" == "sv" %}Välj värde att visa{% else %}Choose value to display{% endif %}">
@@ -421,13 +428,17 @@
       {% else %}
         <div class="team-insight-grid">
           {% for section in insight_sections %}
-            <article class="team-insight-card">
+            <article class="team-insight-card" data-team-insight-type="{{ section.type }}">
+              {{ section.insight.record.source_metadata.transparency|json_script:section.type }}
               <div class="d-flex align-items-start justify-content-between gap-3">
                 <h3>{% if LANGUAGE_CODE|slice:":2" == "sv" %}{{ section.title_sv }}{% else %}{{ section.title_en }}{% endif %}</h3>
                 <div class="team-insight-actions">
                   {% if section.insight.is_stale %}
                     <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis">{% trans "Needs update" %}</span>
                   {% endif %}
+                  <details class="team-insight-menu" data-team-insight-menu>
+                    <summary aria-label="{% if LANGUAGE_CODE|slice:':2' == 'sv' %}Alternativ{% else %}Options{% endif %}">⋯</summary>
+                    <div class="team-insight-menu-items">
                   {% if can_edit_team and team_style_stats.members_with_scores %}
                     <form
                       method="post"
@@ -442,22 +453,19 @@
                       {% csrf_token %}
                       <button
                         type="submit"
-                        class="{% if section.insight.is_stale %}btn btn-icon btn-light team-insight-refresh{% else %}btn btn-sm btn-outline-secondary{% endif %}"
-                        {% if section.insight.is_stale %}
-                          title="{% trans 'Regenerate' %}"
-                          aria-label="{% trans 'Regenerate' %}"
-                        {% endif %}
+                        class="team-insight-menu-item"
                       >
-                        {% if section.insight.is_stale %}
-                          <i data-feather="refresh-cw" aria-hidden="true"></i>
-                        {% elif section.insight %}
-                          {% trans "Regenerate" %}
-                        {% else %}
-                          {% trans "Generate insight" %}
-                        {% endif %}
+                        <i data-feather="refresh-cw" aria-hidden="true"></i>
+                        <span>{% if section.insight %}{% trans "Regenerate" %}{% else %}{% trans "Generate insight" %}{% endif %}</span>
                       </button>
                     </form>
                   {% endif %}
+                      <button type="button" class="team-insight-menu-item" data-team-insight-sources {% if not section.insight %}disabled{% endif %}>
+                        <i data-feather="info" aria-hidden="true"></i>
+                        {% if LANGUAGE_CODE|slice:":2" == "sv" %}Visa underlag{% else %}View sources{% endif %}
+                      </button>
+                    </div>
+                  </details>
                 </div>
               </div>
               {% with insight=section.insight %}
@@ -529,7 +537,7 @@
                     <span class="small" role="status" aria-live="polite" data-team-export-item-status></span>
                   </div>
                   <div class="team-member-report-content process-page" data-team-report>
-                    {% include "customer/processes/partials/_team_styles.html" with team_style_profile=member.profile team_style_embedded=True team_style_member_id=member.candidate.pk %}
+                    {% include "customer/processes/partials/candidate_insights/tabs/_team_styles.html" with team_style_profile=member.profile team_style_embedded=True team_style_member_id=member.candidate.pk %}
                   </div>
                 {% else %}
                   <p class="team-member-profile-empty mb-0">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Ingen teamprofil är tillgänglig för den här personen.{% else %}No team profile is available for this member.{% endif %}</p>
@@ -631,9 +639,9 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="{% static 'js/talena/team-style-summary-wheel.js' %}?v=20261127-527-1"></script>
   <script src="{% static 'js/talena/team-preference-wheel.js' %}?v=20261127-528-4"></script>
-  <script src="{% static 'js/talena/team-pages.js' %}"></script>
+  <script src="{% static 'js/talena/team-pages.js' %}?v=20261202-team-sources"></script>
   <script src="{% static 'js/talena/report-export-activity.js' %}?v=20261118-435-1"></script>
-  <script src="{% static 'js/talena/team-profile-export.js' %}?v=20261118-435-1"></script>
+  <script src="{% static 'js/talena/team-profile-export.js' %}?v=20261202-shared-member"></script>
   <script src="{% static 'js/talena/pdf-export-core.js' %}"></script>
   <script src="{% static 'js/talena/team-report-export.js' %}?v=20261118-435-1"></script>
   {# #449: assemble already-rendered team PDFs using the same core as #360. #}

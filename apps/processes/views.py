@@ -2091,7 +2091,7 @@ def build_combined_candidate_questions(
 
         questions = []
 
-        for raw_question in raw_questions:
+        for raw_index, raw_question in enumerate(raw_questions):
             question = (
                 _normalise_combined_question(
                     raw_question
@@ -2099,6 +2099,8 @@ def build_combined_candidate_questions(
             )
 
             if question:
+                question['refresh_index'] = raw_index
+                question['can_refresh'] = result_source['result_field'] == f"ai_{source['key']}_questions" and status == 'completed'
                 questions.append(question)
 
         if not questions:
@@ -5604,6 +5606,89 @@ def process_candidate_combined_questions(
             process=process,
             candidate_id=candidate_id,
         )
+
+    if request.method == "GET" and "manager_sources" in request.GET:
+        from apps.core.ai.manager_report_interview_comments import visible_manager_report_comments
+        personality = getattr(invitation, "ai_manager_report_personality", None) or {}
+        comments = getattr(invitation, "ai_manager_report_interview_comments", None) or {}
+        report = getattr(invitation, "ai_post_interview_decision_support", None) or {}
+        sections = {}
+        snapshot = personality.get("_sources") or {}
+        for part in ("testbild", "candidate_describes"):
+            if any(isinstance(value, dict) and value.get(part) for key, value in personality.items() if key != "_sources"):
+                sections[part] = (snapshot.get("parts") or {}).get(part) if snapshot.get("version") == 1 else None
+        for category in ("skills", "motivation"):
+            entry = comments.get(category) or {}
+            if entry.get("text") and visible_manager_report_comments(invitation, entry.get("language") or "sv").get(category):
+                metadata = entry.get("_sources") or {}
+                sections[category] = metadata.get("groups") if metadata.get("version") == 1 else None
+        if (report.get("content_blocks") or {}).get("wellbeing_tips"):
+            metadata = report.get("_wellbeing_sources") or {}
+            sections["wellbeing"] = metadata.get("groups") if metadata.get("version") == 1 else None
+        allowed = {"personality_indicators", "notes", "answers", "purpose", "context", "motivation"}
+        return JsonResponse({"sections": {key: [group for group in value if group in allowed] if isinstance(value, list) else None for key, value in sections.items()}})
+
+    if request.method == "GET" and "question_sources" in request.GET:
+        area = request.GET.get("question_sources")
+        if area not in ("personality", "motivation", "cognitive"):
+            return JsonResponse({"error": "Invalid area"}, status=400)
+        try:
+            index = int(request.GET.get("index", ""))
+        except (ValueError, TypeError):
+            return JsonResponse({"error": "Invalid index"}, status=400)
+        if index < 0:
+            return JsonResponse({"error": "Invalid index"}, status=400)
+        result = getattr(invitation, f"ai_{area}_questions", None) or {}
+        questions = result.get("questions") or []
+        snapshots = result.get("_question_sources")
+        if not isinstance(questions, list) or index >= len(questions):
+            return JsonResponse({"available": False})
+        question = _normalise_combined_question(questions[index])
+        if not question or not isinstance(snapshots, list) or len(snapshots) != len(questions):
+            return JsonResponse({"available": False})
+        snapshot = snapshots[index]
+        if not isinstance(snapshot, dict) or snapshot.get("version") != 1:
+            return JsonResponse({"available": False})
+        return JsonResponse({"available": True, "interpretation": question["question"],
+                             "why": question["why"], "listen_for": question["listen_for"],
+                             "basis": questions[index].get("basis", []) if isinstance(questions[index], dict) else [],
+                             "sources": snapshot})
+
+    if request.method == "GET" and "overview_sources" in request.GET:
+        area = request.GET.get("overview_sources")
+        if area not in ("personality", "motivation", "cognitive"):
+            return JsonResponse({"error": "Invalid area"}, status=400)
+        field = f"ai_{area}_interpretation"
+        result = getattr(invitation, field, None) or {}
+        status = getattr(invitation, field + "_status", "")
+        if status != "completed" or not result.get("interpretation"):
+            return JsonResponse({"available": False})
+        snapshot = result.get("_overview_sources")
+        from apps.core.ai.shared_context import get_process_purpose_label, PURPOSE_LABELS
+        saved_purpose = getattr(invitation, field + "_purpose", None)
+        recorded_purpose = PURPOSE_LABELS.get(saved_purpose) if isinstance(saved_purpose, str) else None
+        current_purpose = get_process_purpose_label(process)
+        purpose_label = recorded_purpose or current_purpose
+        purpose_sv = {"Recruitment": "Rekrytering", "Team Development": "Teamutveckling", "Leadership Development": "Ledarutveckling", "Flexible Process": "Flexibel process"}.get(purpose_label, purpose_label)
+        if isinstance(snapshot, dict) and snapshot.get("version") == 1:
+            snapshot = {**snapshot, "groups": [
+                {**group, "detail": purpose_label, "detail_sv": purpose_sv,
+                 "current_purpose_only": not bool(recorded_purpose)}
+                if group.get("key") == "purpose" and not group.get("detail")
+                else group
+                for group in snapshot.get("groups", [])
+            ]}
+        return JsonResponse({
+            "available": True,
+            "interpretation": result["interpretation"],
+            "sources": snapshot if isinstance(snapshot, dict) and snapshot.get("version") == 1 else None,
+        })
+
+    if request.method == "POST":
+        if process.is_historical or not user_can_edit_process(request.user, process.company, process):
+            return HttpResponseForbidden("You cannot edit these questions.")
+        from .single_interview_question import regenerate_single_question
+        return regenerate_single_question(request, invitation)
 
     combined_questions = (
         build_combined_candidate_questions(

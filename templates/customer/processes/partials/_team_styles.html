@@ -8,9 +8,11 @@
       <!-- HEADER -->
       <header class="team-styles-header mb-4">
 
+        {% if not team_style_embedded %}
         <h2 class="insight-summary-title mb-1">
           {% trans "Team styles" %}
         </h2>
+        {% endif %}
 
         <p class="text-muted small mb-0">
           {% blocktrans trimmed %}

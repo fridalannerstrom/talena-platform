@@ -3878,6 +3878,19 @@ def stream_post_interview_content_block(
         )
 
     if block_key == "wellbeing_tips":
+        reference = prompt.split("ADDITIONAL REFERENCE EVIDENCE FOR WELLBEING TIPS ONLY", 1)[-1].split("INTERVIEW EVIDENCE STATUS", 1)[0]
+        groups = ["purpose"]
+        if "No additional process context supplied." not in prompt.split("ASSESSMENT INDICATIONS", 1)[0]:
+            groups.append("context")
+        if "MQ factor key:" in reference:
+            groups.append("motivation")
+        if "TRAIT:" in reference:
+            groups.append("personality_indicators")
+        if "General interview notes: AVAILABLE" in prompt:
+            groups.append("notes")
+        if "Question-specific interview evidence: AVAILABLE" in prompt:
+            groups.append("answers")
+        owner._wellbeing_sources = {"version": 1, "groups": groups}
         interview_sources, source_json = _wellbeing_interview_sources(owner)
         draft = _complete_wellbeing_draft(client, prompt, system_instruction)
         latest_draft = draft
@@ -4016,6 +4029,8 @@ def save_post_interview_content_block(
         )
         result["content_blocks"] = dict(result["content_blocks"])
         result["content_blocks"][block_key] = clean_text
+        if block_key == "wellbeing_tips":
+            result["_wellbeing_sources"] = getattr(owner, "_wellbeing_sources", None)
         result.setdefault("content_block_statuses", {})
         result["content_block_statuses"] = dict(
             result["content_block_statuses"]

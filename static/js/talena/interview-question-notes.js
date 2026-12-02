@@ -147,6 +147,8 @@
 
   const sourceFromCombinedSection = (card) => {
     const section = card.closest(".combined-question-sections > section");
+    const explicitSource = section?.dataset.interviewQuestionSource;
+    if (["personality", "motivation", "cognitive"].includes(explicitSource)) return explicitSource;
     const heading = (
       section?.querySelector(".personality-questions-section-title")?.textContent || ""
     )
@@ -155,7 +157,7 @@
 
     if (heading.includes("person")) return "personality";
     if (heading.includes("motivat")) return "motivation";
-    if (heading.includes("cogn") || heading.includes("kogn")) return "cognitive";
+    if (heading.includes("cogn") || heading.includes("kogn") || heading.includes("färdighet") || heading.includes("skills")) return "cognitive";
     return "";
   };
 
@@ -172,7 +174,7 @@
       card.closest("[data-combined-questions-root]");
 
     if (!source && card.closest("[data-combined-questions-root]")) {
-      source = sourceFromKnownQuestion(question) || sourceFromCombinedSection(card);
+      source = sourceFromCombinedSection(card) || sourceFromKnownQuestion(question);
     }
 
     const urls = routeUrlsFromRoot(root);

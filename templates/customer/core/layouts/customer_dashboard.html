@@ -83,17 +83,18 @@
         </div>
       </a>
 
-      <a href="{% url 'portal:settings' %}" class="dashboard-action-card">
+      <a href="{% url 'core:candidate_comments' %}" class="dashboard-action-card">
         <div class="dashboard-action-icon">
-          <i data-feather="settings"></i>
+          <i data-feather="message-square"></i>
         </div>
 
         <div class="dashboard-action-copy">
           <div class="dashboard-action-title">
-            {% trans "Account settings" %}
+            {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Kandidatkommentarer{% else %}Candidate comments{% endif %}
+            {% if unread_comments %}<span class="badge rounded-pill bg-warning text-dark ms-1">{{ unread_comments }} {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}olästa{% else %}unread{% endif %}</span>{% endif %}
           </div>
           <div class="dashboard-action-description">
-            {% trans "Password, profile picture, contact information" %}
+            {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Se kandidaternas reflektioner och kommentarer{% else %}View candidate reflections and comments{% endif %}
           </div>
         </div>
 
