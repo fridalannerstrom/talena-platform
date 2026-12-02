@@ -625,6 +625,8 @@ def save_motivation_questions(
         or ""
     ).strip()
 
+    from .overview_sources import attach_question_sources
+    attach_question_sources(owner, "motivation_questions", result)
     owner.ai_motivation_questions = (
         result
     )
