@@ -218,6 +218,64 @@
       padding: 1rem !important;
     }
   }
+
+  [data-combined-questions-root] .combined-question-section__badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+
+  [data-combined-questions-root] .combined-question-section__refresh-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-height: 36px;
+    padding: .5rem .85rem;
+    border: 1px solid #e6e1dd;
+    border-radius: 9px;
+    background: #fff;
+    color: var(--talena-ink, #241f1d);
+    font: inherit;
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .15s, border-color .15s, color .15s;
+  }
+
+  [data-combined-questions-root] .combined-question-section__refresh-button svg,
+  [data-combined-questions-root] .combined-question-section__refresh-button i {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+    color: var(--talena-coral-strong, #b54d43);
+  }
+
+  [data-combined-questions-root] .combined-question-section__refresh-button:hover:not(:disabled) {
+    background: #fff5f3;
+    border-color: #efb9b2;
+    color: var(--talena-coral-strong, #b54d43);
+  }
+
+  [data-combined-questions-root] .combined-question-section__refresh-button:focus-visible {
+    outline: 2px solid var(--talena-coral-strong, #b54d43);
+    outline-offset: 3px;
+  }
+
+  [data-combined-questions-root] .combined-question-section__refresh-button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-combined-questions-root] .combined-question-section__refresh-button {
+      transition: none;
+    }
+  }
+
 </style>
 
 <section
@@ -375,10 +433,10 @@
 
             <div class="combined-question-section__badges">
               {% if can_manage_candidate_results and not is_historical %}
-                <button type="button" class="btn btn-sm btn-light text-nowrap"
+                <button type="button" class="combined-question-section__refresh-button"
                         data-pre-interview-area-regenerate="{{ section.key }}">
                   <i data-feather="refresh-cw" aria-hidden="true"></i>
-                  {% if LANGUAGE_CODE|slice:":2" == "sv" %}Uppdatera frågor{% else %}Regenerate questions{% endif %}
+                  <span>{% if LANGUAGE_CODE|slice:":2" == "sv" %}Uppdatera frågor{% else %}Regenerate questions{% endif %}</span>
                 </button>
               {% endif %}
 
