@@ -5607,6 +5607,31 @@ def process_candidate_combined_questions(
             candidate_id=candidate_id,
         )
 
+    if request.method == "GET" and "question_sources" in request.GET:
+        area = request.GET.get("question_sources")
+        if area not in ("personality", "motivation", "cognitive"):
+            return JsonResponse({"error": "Invalid area"}, status=400)
+        try:
+            index = int(request.GET.get("index", ""))
+        except (ValueError, TypeError):
+            return JsonResponse({"error": "Invalid index"}, status=400)
+        if index < 0:
+            return JsonResponse({"error": "Invalid index"}, status=400)
+        result = getattr(invitation, f"ai_{area}_questions", None) or {}
+        questions = result.get("questions") or []
+        snapshots = result.get("_question_sources")
+        if not isinstance(questions, list) or index >= len(questions):
+            return JsonResponse({"available": False})
+        question = _normalise_combined_question(questions[index])
+        if not question or not isinstance(snapshots, list) or len(snapshots) != len(questions):
+            return JsonResponse({"available": False})
+        snapshot = snapshots[index]
+        if not isinstance(snapshot, dict) or snapshot.get("version") != 1:
+            return JsonResponse({"available": False})
+        return JsonResponse({"available": True, "interpretation": question["question"],
+                             "why": question["why"], "listen_for": question["listen_for"],
+                             "sources": snapshot})
+
     if request.method == "GET" and "overview_sources" in request.GET:
         area = request.GET.get("overview_sources")
         if area not in ("personality", "motivation", "cognitive"):
