@@ -134,6 +134,8 @@ class _Completions(_MeteredEndpoint):
         with outbound_masking_attempt() as attempt:
             kwargs["messages"] = sanitize_ai_payload(kwargs["messages"])
             result = self._send_accounted(kwargs)
+            from .overview_sources import capture_overview_sources
+            capture_overview_sources(self._owner, self._feature, kwargs["messages"])
         record_sent_masking(attempt)
         return result
 
