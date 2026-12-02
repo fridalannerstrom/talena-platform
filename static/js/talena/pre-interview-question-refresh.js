@@ -11,6 +11,7 @@
 
   const definitions = [
     {
+      key: "personality",
       root: "[data-personality-questions-root]",
       action: "[data-personality-questions-regenerate]",
       initialized: "personalityQuestionsInitialised",
@@ -18,6 +19,7 @@
       en: "Personality",
     },
     {
+      key: "motivation",
       root: "[data-motivation-questions-root]",
       action: "[data-motivation-questions-regenerate]",
       initialized: "motivationQuestionsInitialised",
@@ -25,6 +27,7 @@
       en: "Motivation",
     },
     {
+      key: "cognitive",
       root: "[data-cognitive-questions-root]",
       action: "[data-cognitive-questions-regenerate]",
       initialized: "cognitiveQuestionsInitialised",
@@ -44,9 +47,9 @@
   function renderState(workspace, busy, message, error) {
     const root = workspace.querySelector("[data-combined-questions-root]");
     if (!root) return;
-    const button = root.querySelector("[data-pre-interview-questions-regenerate]");
+    const buttons = root.querySelectorAll("[data-pre-interview-questions-regenerate], [data-pre-interview-area-regenerate]");
     const status = root.querySelector("[data-pre-interview-questions-refresh-status]");
-    if (button) {
+    for (const button of buttons) {
       button.disabled = busy;
       if (busy) button.setAttribute("aria-busy", "true");
       else button.removeAttribute("aria-busy");
@@ -139,14 +142,21 @@
       accept.addEventListener("click", onAccept);
       cancel.addEventListener("click", onCancel);
       dialog.addEventListener("click", onBackdropClick);
+      const intro = dialog.querySelector(".talena-question-refresh-dialog__intro");
+      if (intro) {
+        if (!intro.dataset.originalText) intro.dataset.originalText = intro.textContent;
+        intro.textContent = trigger.dataset.preInterviewAreaRegenerate
+          ? (swedish() ? "Talena skapar nya frågor för det valda testområdet. Övriga områdens frågor behålls." : "Talena will create new questions for the selected assessment area. Other areas are unchanged.")
+          : intro.dataset.originalText;
+      }
       dialog.returnValue = "cancel";
       dialog.showModal();
     });
   }
 
   document.addEventListener("click", async event => {
-    const trigger = event.target.closest?.("[data-pre-interview-questions-regenerate]");
-    if (!trigger || trigger.disabled) return;
+    const trigger = event.target.closest?.("[data-pre-interview-questions-regenerate], [data-pre-interview-area-regenerate]");
+    if (!trigger || trigger.disabled || trigger.closest("[data-admin-candidate-mirror]")) return;
 
     const workspace = workspaceFor(trigger);
     if (!workspace || workspace.dataset.preInterviewQuestionsUpdating === "true") return;
@@ -175,7 +185,8 @@
       return;
     }
 
-    const items = eligibleSources(workspace);
+    const areaKey = trigger.dataset.preInterviewAreaRegenerate;
+    const items = eligibleSources(workspace).filter(item => !areaKey || item.key === areaKey);
     if (!items.length) {
       renderState(workspace, false, copy.none, true);
       return;
