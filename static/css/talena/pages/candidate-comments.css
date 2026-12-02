@@ -55,3 +55,6 @@
 .comment-inbox :is(a,button,summary):focus-visible{outline:2px solid #b65f53;outline-offset:-2px}
 @media(max-width:900px){.comment-inbox-split{grid-template-columns:minmax(260px,42%) minmax(0,1fr)}.comment-inbox-detail{padding:24px}}
 @media(max-width:720px){.comment-inbox-split{grid-template-columns:1fr;min-height:320px}.comment-inbox-list{border-right:0;max-height:none}.comment-inbox-detail{display:none;max-height:none;padding:22px}.comment-inbox-split.show-detail .comment-inbox-list{display:none}.comment-inbox-split.show-detail .comment-inbox-detail{display:block}.comment-inbox-back{display:inline-block;color:#a65348;margin-bottom:20px;font-size:.8rem}.comment-inbox .comment-inbox-filters{padding:12px;gap:8px}.comment-inbox .comment-inbox-filters input{flex-basis:100%}.comment-inbox .comment-inbox-filters select{max-width:100%;flex:1}.comment-inbox-entry-line time{font-size:.68rem}}
+
+.comment-inbox-entry-form{margin:0;padding:0}
+.comment-inbox .comment-inbox-entry{font:inherit;cursor:pointer;border-radius:0}
