@@ -2,7 +2,7 @@
 {% load i18n static %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/talena/pages/dashboard.css' %}">
-<link rel="stylesheet" href="{% static 'css/talena/pages/candidate-comments.css' %}?v=20261202-inbox-polish">
+<link rel="stylesheet" href="{% static 'css/talena/pages/candidate-comments.css' %}?v=20261202-split-view">
 {% endblock %}
 {% block content %}
 {% get_current_language as lang %}
@@ -13,49 +13,65 @@
     <h1 class="dashboard-title">{% if sv == "sv" %}Kandidatkommentarer{% else %}Candidate comments{% endif %}</h1>
     <p>{% if sv == "sv" %}Här samlas reflektioner och kommentarer från dina kandidater.{% else %}Find reflections and comments submitted by your candidates.{% endif %}</p>
   </header>
-  <div class="comment-inbox-stats">
-    <div class="dashboard-stat"><div class="dashboard-stat-label">{% if sv == "sv" %}Alla kommentarer{% else %}All comments{% endif %}</div><div class="dashboard-stat-value">{{ total }}</div></div>
-    <div class="dashboard-stat"><div class="dashboard-stat-label">{% if sv == "sv" %}Olästa kommentarer{% else %}Unread comments{% endif %}</div><div class="dashboard-stat-value comment-inbox-accent">{{ unread }}</div></div>
-  </div>
   <section class="dashboard-panel comment-inbox-panel">
     <form method="get" class="comment-inbox-filters">
       <div class="comment-inbox-switch">
-        <button name="status" value="all" class="{% if status == 'all' %}active{% endif %}" aria-pressed="{% if status == 'all' %}true{% else %}false{% endif %}">{% if sv == "sv" %}Alla kommentarer{% else %}All comments{% endif %}</button>
-        <button name="status" value="unread" class="{% if status == 'unread' %}active{% endif %}" aria-pressed="{% if status == 'unread' %}true{% else %}false{% endif %}">{% if sv == "sv" %}Olästa{% else %}Unread{% endif %}</button>
+        <button name="status" value="all" class="{% if status == 'all' %}active{% endif %}" aria-pressed="{% if status == 'all' %}true{% else %}false{% endif %}">{% if sv == "sv" %}Alla{% else %}All{% endif %} <span class="comment-inbox-count">{{ total }}</span></button>
+        <button name="status" value="unread" class="{% if status == 'unread' %}active{% endif %}" aria-pressed="{% if status == 'unread' %}true{% else %}false{% endif %}">{% if sv == "sv" %}Olästa{% else %}Unread{% endif %} <span class="comment-inbox-count">{{ unread }}</span></button>
       </div>
-      <input class="form-control" name="q" value="{{ search }}" maxlength="150" aria-label="{% if sv == 'sv' %}Sök kandidat{% else %}Search candidate{% endif %}" placeholder="{% if sv == 'sv' %}Sök kandidat…{% else %}Search candidate…{% endif %}">
+      <input class="form-control" name="q" value="{{ search }}" maxlength="150" aria-label="{% if sv == 'sv' %}Sök kandidat{% else %}Search candidate{% endif %}" placeholder="{% if sv == 'sv' %}Sök kandidat eller kommentar…{% else %}Search candidate or comment…{% endif %}">
       <select class="form-select" name="project" aria-label="{% if sv == 'sv' %}Projekt{% else %}Project{% endif %}">
         <option value="">{% if sv == "sv" %}Alla projekt{% else %}All projects{% endif %}</option>
         {% for p in projects %}<option value="{{ p.pk }}" {% if project == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
       </select>
       <button class="btn btn-outline-secondary" name="status" value="{{ status }}">{% if sv == "sv" %}Filtrera{% else %}Filter{% endif %}</button>
     </form>
-    {% for row in rows %}
-    <article class="comment-inbox-row {% if not row.is_read %}is-unread{% endif %}">
-      <div class="comment-inbox-avatar" aria-hidden="true">{{ row.initials }}</div>
-      <div class="comment-inbox-content">
-        <header class="comment-inbox-row-head">
-          <div class="comment-inbox-identity">
-            <div class="comment-inbox-name"><strong>{{ row.name }}</strong>{% if not row.is_read %}<span class="comment-inbox-unread">{% if sv == "sv" %}Oläst{% else %}Unread{% endif %}</span>{% endif %}</div>
-            <div class="comment-inbox-meta">{{ row.project_name }}</div>
+    <div class="comment-inbox-split{% if request.GET.message and active_message %} show-detail{% endif %}">
+      <div class="comment-inbox-list">
+        <div class="comment-inbox-listhead">{{ page_obj.paginator.count }} {% if sv == "sv" %}meddelanden{% else %}messages{% endif %}</div>
+        {% for row in rows %}
+        <a href="?{{ filters }}&amp;page={{ page_obj.number }}&amp;message={{ row.message_key }}" class="comment-inbox-entry{% if not row.is_read %} is-unread{% endif %}{% if row.message_key == active_message.message_key %} selected{% endif %}" {% if row.message_key == active_message.message_key %}aria-current="true"{% endif %}>
+          <span class="comment-inbox-avatar" aria-hidden="true">{{ row.initials }}</span>
+          <div class="comment-inbox-entry-content">
+            <div class="comment-inbox-entry-line"><strong>{{ row.name }}</strong>{% if not row.is_read %}<span class="comment-inbox-dot" title="{% if sv == 'sv' %}Oläst{% else %}Unread{% endif %}"><span class="visually-hidden">{% if sv == "sv" %}Oläst{% else %}Unread{% endif %}</span></span>{% endif %}<time datetime="{{ row.updated_at|date:'c' }}">{{ row.updated_at|date:"j M, H:i" }}</time></div>
+            <div class="comment-inbox-project">{{ row.project_name }}</div>
+            <span class="comment-inbox-area" data-area="{{ row.area }}">{{ row.label }}</span>
+            <div class="comment-inbox-preview">{{ row.comment }}</div>
           </div>
-          <div class="comment-inbox-metadata">
-            <span class="comment-inbox-area" data-area="{{ row.area }}"><i data-feather="{% if row.area == 'personality' %}user{% elif row.area == 'motivation' %}zap{% elif row.area == 'skills' %}bar-chart-2{% else %}message-circle{% endif %}" aria-hidden="true"></i>{{ row.label }}</span>
-            <time datetime="{{ row.updated_at|date:'c' }}">{{ row.updated_at|date:"Y-m-d H:i" }}</time>
-          </div>
-        </header>
-        <div class="comment-inbox-message"><p class="comment-inbox-text">{{ row.comment }}</p></div>
-        <form method="post" class="comment-inbox-actions">{% csrf_token %}
+        </a>
+        {% empty %}
+        <div class="comment-inbox-empty"><i data-feather="inbox"></i><h3>{% if sv == "sv" %}Inga meddelanden{% else %}No messages{% endif %}</h3></div>
+        {% endfor %}
+      </div>
+      <article class="comment-inbox-detail">
+        {% if active_message %}
+        {% with row=active_message %}
+        <a class="comment-inbox-back" href="?{{ filters }}&amp;page={{ page_obj.number }}">← {% if sv == "sv" %}Till inkorgen{% else %}Back to inbox{% endif %}</a>
+        <form method="post" class="comment-inbox-detail-form">{% csrf_token %}
           <input type="hidden" name="snapshot" value="{{ row.snapshot_id }}"><input type="hidden" name="area" value="{{ row.area }}">
           <input type="hidden" name="status" value="{{ status }}"><input type="hidden" name="project" value="{{ project }}"><input type="hidden" name="q" value="{{ search }}"><input type="hidden" name="page" value="{{ page_obj.number }}">
-          <button name="action" value="open" class="comment-inbox-link">{% if sv == "sv" %}Öppna kandidat{% else %}Open candidate{% endif %} <i data-feather="arrow-right"></i></button>
-          {% if not row.is_read %}<button name="action" value="read" class="comment-inbox-read"><i data-feather="check" aria-hidden="true"></i>{% if sv == "sv" %}Markera som läst{% else %}Mark as read{% endif %}</button>{% endif %}
+          <header class="comment-inbox-detail-head">
+            <span class="comment-inbox-avatar" aria-hidden="true">{{ row.initials }}</span>
+            <div class="comment-inbox-detail-identity"><h2>{{ row.name }}</h2><div class="comment-inbox-meta">{{ row.project_name }}</div></div>
+            <details class="comment-inbox-menu"><summary aria-label="{% if sv == 'sv' %}Alternativ{% else %}Options{% endif %}">⋯</summary>
+              <div class="comment-inbox-menu-items">
+                {% if row.is_read %}<button name="action" value="unread">{% if sv == "sv" %}Markera som oläst{% else %}Mark as unread{% endif %}</button>{% else %}<button name="action" value="read">{% if sv == "sv" %}Markera som läst{% else %}Mark as read{% endif %}</button>{% endif %}
+                <button name="action" value="open">{% if sv == "sv" %}Öppna kandidat{% else %}Open candidate{% endif %}</button>
+              </div>
+            </details>
+          </header>
+          <div class="comment-inbox-detail-meta"><span class="comment-inbox-area" data-area="{{ row.area }}">{{ row.label }}</span><time datetime="{{ row.updated_at|date:'c' }}">{{ row.updated_at|date:"j F Y, H:i" }}</time></div>
+          <div class="comment-inbox-bodylabel">{% if sv == "sv" %}Kandidatens kommentar{% else %}Candidate's comment{% endif %}</div>
+          <div class="comment-inbox-bodytext">{{ row.comment }}</div>
+          <button name="action" value="open" class="comment-inbox-primary">{% if sv == "sv" %}Öppna kandidat{% else %}Open candidate{% endif %} →</button>
+          <div class="comment-inbox-hint">{% if sv == "sv" %}Kommentaren skickades via kandidatportalen.{% else %}The comment was submitted through the candidate portal.{% endif %}</div>
         </form>
-      </div>
-    </article>
-    {% empty %}
-    <div class="comment-inbox-empty"><i data-feather="inbox"></i><h3>{% if sv == "sv" %}Inga kommentarer att visa{% else %}No comments to show{% endif %}</h3><p>{% if sv == "sv" %}Nya inskickade kommentarer visas här. Prova att ändra filtreringen om du söker en tidigare kommentar.{% else %}Submitted comments appear here. Try changing the filters to find an earlier comment.{% endif %}</p></div>
-    {% endfor %}
+        {% endwith %}
+        {% else %}
+        <div class="comment-inbox-empty">{% if sv == "sv" %}Inga kommentarer att visa.{% else %}No comments to show.{% endif %}</div>
+        {% endif %}
+      </article>
+    </div>
     {% if page_obj.has_other_pages %}
     <nav class="comment-inbox-pagination" aria-label="{% if sv == 'sv' %}Sidindelning{% else %}Pagination{% endif %}">
       {% if page_obj.has_previous %}<a class="btn btn-sm btn-outline-secondary" href="?{{ filters }}&amp;page={{ page_obj.previous_page_number }}">{% if sv == "sv" %}Föregående{% else %}Previous{% endif %}</a>{% endif %}
