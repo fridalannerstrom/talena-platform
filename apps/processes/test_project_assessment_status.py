@@ -280,6 +280,36 @@ class ProjectAssessmentStatusUnitTests(SimpleTestCase):
         self.assertTrue(cells["numerical"]["has_percentile"])
         self.assertFalse(cells["logical"]["has_percentile"])
 
+    def test_modern_tq_completed_reasoning_percentiles(self):
+        inv = self.invitation(activities=[
+            {"activity": "TQ Verbal Reasoning", "status": "completed",
+             "competencies": [{"percentile": 1}]},
+            {"activity": "TQ Logical Reasoning", "status": "completed",
+             "competencies": [{"percentile": 2}]},
+            {"activity": "TQ Numerical Reasoning", "status": "completed",
+             "competencies": [{"percentile": 0}]},
+        ])
+        cells = self.result(inv, ("verbal", "logical", "numerical"))
+        self.assertEqual({key: cell["percentile"] for key, cell in cells.items()},
+                         {"verbal": 1, "logical": 2, "numerical": 0})
+        self.assertTrue(all(cell["has_percentile"] for cell in cells.values()))
+
+    def test_percentile_fills_missing_score_from_saved_phases(self):
+        inv = self.invitation(activities=[
+            {"activity": "TQ Verbal Reasoning", "status": "completed"},
+            {"activity": "TQ Logical Reasoning", "status": "started"},
+            {"activity": "TQ Numerical Reasoning", "status": "completed"},
+        ])
+        inv.sova_payload = {"phases": [{"activities": [
+            {"name": "TQ Verbal Reasoning", "competencies": [{"percentile": 64}]},
+            {"name": "TQ Logical Reasoning", "competencies": [{"percentile": 78}]},
+            {"name": "TQ Numerical Reasoning", "competencies": [{"percentile": 105}]},
+        ]}]}
+        cells = self.result(inv, ("verbal", "logical", "numerical"))
+        self.assertEqual(cells["verbal"]["percentile"], 64)
+        self.assertFalse(cells["logical"]["has_percentile"])
+        self.assertFalse(cells["numerical"]["has_percentile"])
+
 
 class ProjectAssessmentStatusIntegrationTests(TestCase):
     def setUp(self):
