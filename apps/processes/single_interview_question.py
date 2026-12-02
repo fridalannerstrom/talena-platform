@@ -1,6 +1,10 @@
 """Generate an alternative without resetting the saved assessment question set."""
 import copy
 import logging
+import re
+from difflib import SequenceMatcher
+
+from apps.core.ai.question_refresh_context import question_refresh_context
 
 from django.db import transaction
 from django.http import JsonResponse
@@ -64,35 +68,64 @@ def regenerate_single_question(request, owner):
 
         # Use the same evidence, prompt, validation and language policies as the
         # established generator, but do not reset or save its temporary result.
-        result = getattr(module, f"create_empty_{area}_questions")(owner, language_code=language)
         stream = getattr(module, f"stream_{area}_questions")
         apply_event = getattr(module, f"apply_{area}_questions_event")
-        for event in stream(owner=owner, language_code=language, **{f"{area}_results": results}):
-            if event.get("type") == "error":
-                raise ValueError("Question generation failed")
-            result = apply_event(result, event)
-
-        def normalized_text(question):
-            return " ".join(question["question"].casefold().split())
-
-        existing_texts = {
-            normalized_text(q)
-            for raw in questions
+        existing = [
+            q for raw in questions
             if (q := views._normalise_combined_question(raw))
-        }
+        ]
+        # Include the other visible assessment areas to avoid repeated
+        # interview scenarios across the candidate's question guide.
+        all_existing = [
+            q for section in views.build_combined_candidate_questions(owner)["sections"]
+            for q in section["questions"]
+        ]
+        reference = all_existing or existing
+
+        def tokens(text):
+            return re.findall(r"\w+", text.casefold())
+
+        def similarity(left, right):
+            a, b = tokens(left), tokens(right)
+            if not a or not b:
+                return 0.0
+            aa, bb = set(a), set(b)
+            overlap = len(aa & bb) / min(len(aa), len(bb))
+            sequence = SequenceMatcher(None, a, b, autojunk=False).ratio()
+            return max(sequence, overlap)
+
         alternatives = []
-        for raw in result.get("questions") or []:
-            q = views._normalise_combined_question(raw)
-            if not q or not isinstance(raw, dict) or normalized_text(q) in existing_texts:
-                continue
-            if not q["why"] or not q["listen_for"]:
-                continue
-            if area == "personality" and set(q["traits"]) != set(old["traits"]):
-                continue
-            alternatives.append(raw)
+        # Retry once with the same explicit diversity guidance if the model
+        # produces only close paraphrases or invalid focus labels.
+        for attempt in range(2):
+            result = getattr(module, f"create_empty_{area}_questions")(owner, language_code=language)
+            with question_refresh_context(old, reference):
+                for event in stream(owner=owner, language_code=language, **{f"{area}_results": results}):
+                    if event.get("type") == "error":
+                        raise ValueError("Question generation failed")
+                    result = apply_event(result, event)
+
+            for raw in result.get("questions") or []:
+                q = views._normalise_combined_question(raw)
+                if not q or not isinstance(raw, dict):
+                    continue
+                if not q["why"] or not q["listen_for"]:
+                    continue
+                if area == "personality" and set(q["traits"]) != set(old["traits"]):
+                    continue
+                score = max(
+                    (similarity(q["question"], previous["question"]) for previous in reference),
+                    default=0.0,
+                )
+                if score >= 0.72:
+                    continue
+                alternatives.append((score, raw))
+            if alternatives:
+                break
+
         if not alternatives:
-            return error("Ingen lämplig alternativ fråga hittades. Försök igen.", "No suitable alternative question was found. Try again.")
-        replacement = alternatives[0]
+            return error("Ingen tillräckligt varierad fråga hittades. Originalfrågan har behållits.", "No sufficiently different question was found. The original question was kept.")
+        replacement = min(alternatives, key=lambda item: item[0])[1]
 
         # A concurrent update must not overwrite a newer set. Only the JSON
         # question field is written; notes, status and set metadata are retained.
