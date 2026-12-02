@@ -745,9 +745,10 @@
   let scheduled = false;
   function syncPersonalityActions(root) {
     const isQuestions = root.matches("[data-combined-questions-root]");
-    const refreshSelector = isQuestions ? "[data-pre-interview-questions-regenerate]" : root.matches("[data-cognitive-interpretation-root]") ? "[data-cognitive-interpretation-regenerate]" : root.matches("[data-motivation-ai-root]") ? "[data-motivation-ai-regenerate]" : "[data-personality-ai-regenerate]";
+    const isOverall = root.matches("[data-overall-picture-structured-card]");
+    const refreshSelector = isOverall ? "[data-overall-picture-generate]" : isQuestions ? "[data-pre-interview-questions-regenerate]" : root.matches("[data-cognitive-interpretation-root]") ? "[data-cognitive-interpretation-regenerate]" : root.matches("[data-motivation-ai-root]") ? "[data-motivation-ai-regenerate]" : "[data-personality-ai-regenerate]";
     const refresh = root.querySelector(refreshSelector);
-    const headerActions = isQuestions ? root.querySelector(".pre-interview-question-actions") : null;
+    const headerActions = isOverall ? root.querySelector(".after-interview-tab-card__header") : isQuestions ? root.querySelector(".pre-interview-question-actions") : null;
     if (!refresh && (!headerActions || !headerActions.querySelector("[data-candidate-pdf-toolbar] button"))) return;
     let menu = root.querySelector("[data-personality-actions]");
     if (!menu) {
@@ -777,8 +778,8 @@
     const sv = isSwedish();
     // Keep the intended ordering even if the PDF toolbar or sources mount later.
     const actions = [
-      ["refresh", refreshSelector, isQuestions ? (sv ? "Uppdatera alla frågor" : "Regenerate all questions") : (sv ? "Uppdatera tolkning" : "Update interpretation"), '<path d="M20 7v5h-5M4 17v-5h5M5.5 8a7 7 0 0 1 11.6-2L20 12M4 12l2.9 6A7 7 0 0 0 18.5 16"/>'],
-      ["sources", "[data-overview-sources-control]", sv ? "Visa underlag" : "View sources", '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'],
+      ["refresh", refreshSelector, isOverall ? (sv ? "Generera / uppdatera Helhetsbild" : "Generate / update Overall picture") : isQuestions ? (sv ? "Uppdatera alla frågor" : "Regenerate all questions") : (sv ? "Uppdatera tolkning" : "Update interpretation"), '<path d="M20 7v5h-5M4 17v-5h5M5.5 8a7 7 0 0 1 11.6-2L20 12M4 12l2.9 6A7 7 0 0 0 18.5 16"/>'],
+      ["sources", isOverall ? "[data-overall-picture-sources]" : "[data-overview-sources-control]", sv ? "Visa underlag" : "View sources", '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'],
       ["pdf", "[data-candidate-pdf-toolbar] button", sv ? "Ladda ner PDF" : "Download PDF", '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 12v6m-3-3 3 3 3-3"/>'],
     ];
     for (const [key, selector, label, iconPath] of actions) {
@@ -934,6 +935,7 @@
       const output = card.querySelector(".personality-question-card__text");
       if (output) { attachOverviewSources(card, true, output); syncQuestionActions(card); }
     });
+    document.querySelectorAll("[data-overall-picture-structured-card]").forEach(syncPersonalityActions);
     markRichTextHeadings();
     markManagerReportBlocks();
   }
@@ -950,6 +952,16 @@
   function start() {
     const styles = document.createElement("style");
     styles.textContent = `
+      [data-overall-picture-structured-card] .talena-personality-native-action { display:none!important; }
+      [data-overall-picture-structured-card] .after-interview-tab-card__header > [data-personality-actions] { position:relative; top:auto; right:auto; flex:0 0 auto; margin-left:auto; }
+      [data-overall-picture-structured-card] .talena-personality-actions > summary { width:42px;height:42px;border-radius:12px; }
+      [data-overall-picture-structured-card] .talena-overview-actions__items { top:48px; }
+      [data-overall-picture-structured-card] .talena-overview-actions__item { display:flex;align-items:center;gap:10px;width:100%;min-height:36px;border:0;background:#fff;color:#423936;text-align:left;font:inherit;font-size:.78rem;padding:8px 10px;border-radius:6px;cursor:pointer; }
+      [data-overall-picture-structured-card] .talena-overview-actions__item:hover:not(:disabled) { background:#fff2ef;color:#a84940; }
+      [data-overall-picture-structured-card] .talena-overview-actions__item[hidden] {display:none!important;}
+      [data-overall-picture-structured-card] .after-interview-tab-card__header > .talena-candidate-report-button-pair:has([data-overall-picture-generate]:not([aria-busy="true"])) {gap:0;}
+      [data-overall-picture-structured-card] [data-overall-picture-generate][aria-busy="true"] {display:inline-flex!important;}
+
       [data-combined-questions-root] .pre-interview-question-actions > [data-personality-actions] { order:99; }
 
       [data-interview-source-area] .talena-question-native-action { display:none!important; }
