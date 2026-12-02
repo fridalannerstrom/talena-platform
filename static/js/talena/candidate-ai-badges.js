@@ -157,7 +157,8 @@
     const isOverview = card.matches("[data-overview-interpretation-card]");
     const personalityRoot = card.matches(".personality-interpretation__overall") ? card.closest("[data-personality-ai-root]") : null;
     const motivationRoot = output.matches("[data-motivation-ai-interpretation]") ? card.closest("[data-motivation-ai-root]") : null;
-    const areaRoot = personalityRoot || motivationRoot;
+    const cognitiveRoot = output.matches("[data-cognitive-ai-interpretation]") ? card.closest("[data-cognitive-interpretation-root]") : null;
+    const areaRoot = personalityRoot || motivationRoot || cognitiveRoot;
     if ((!isOverview && !areaRoot) || !badge) return;
     const host = areaRoot || card;
     let control = host.querySelector("[data-overview-sources-control]");
@@ -169,7 +170,7 @@
       control.textContent = isSwedish() ? "ⓘ  Visa underlag" : "ⓘ  View sources";
       control.setAttribute("aria-haspopup", "dialog");
       if (areaRoot) {
-        const refresh = areaRoot.querySelector("[data-personality-ai-regenerate], [data-motivation-ai-regenerate]");
+        const refresh = areaRoot.querySelector("[data-personality-ai-regenerate], [data-motivation-ai-regenerate], [data-cognitive-interpretation-regenerate]");
         control.classList.add("talena-personality-source-control");
         if (refresh) refresh.before(control);
         else output.after(control);
@@ -196,6 +197,7 @@
       subtitle.textContent = personalityRoot
         ? (isSwedish() ? "Personlighet · Samtliga AI-insikter" : "Personality · All AI insights")
         : motivationRoot ? (isSwedish() ? "Motivation · Samtliga AI-insikter" : "Motivation · All AI insights")
+        : cognitiveRoot ? (isSwedish() ? "Färdighet · Samtliga AI-insikter" : "Skills · All AI insights")
         : (card.querySelector("[data-overview-interpretation-title]")?.textContent.trim() || "");
       titles.append(kicker, title, subtitle);
       const close = document.createElement("button");
@@ -230,7 +232,7 @@
         panel.textContent = sv ? "Hämtar underlag…" : "Loading sources…";
         try {
           const endpoint = new URL(url, window.location.origin);
-          endpoint.searchParams.set("overview_sources", personalityRoot ? "personality" : motivationRoot ? "motivation" : card.dataset.overviewInterpretationCard);
+          endpoint.searchParams.set("overview_sources", personalityRoot ? "personality" : motivationRoot ? "motivation" : cognitiveRoot ? "cognitive" : card.dataset.overviewInterpretationCard);
           const response = await fetch(endpoint, {credentials: "same-origin", headers: {"X-Requested-With": "XMLHttpRequest"}});
           if (!response.ok) throw new Error("Sources unavailable");
           const data = await response.json();
@@ -385,6 +387,11 @@
             const scope = document.createElement("p");
             scope.className = "text-muted small";
             scope.textContent = sv ? "Underlaget gäller den gemensamma genereringen av motivationstolkningen och tillhörande AI-insikter." : "These sources apply to the shared generation of the motivation interpretation and related AI insights.";
+            panel.replaceChildren(scope, heading, list, date, note);
+          } else if (cognitiveRoot) {
+            const scope = document.createElement("p");
+            scope.className = "text-muted small";
+            scope.textContent = sv ? "Underlaget gäller den gemensamma genereringen av den praktiska tolkningen och relevanta aspekter att beakta." : "These sources apply to the shared generation of the practical interpretation and relevant considerations.";
             panel.replaceChildren(scope, heading, list, date, note);
           } else {
             panel.replaceChildren(heading, list, date, note);
@@ -698,7 +705,7 @@
 
   let scheduled = false;
   function syncPersonalityActions(root) {
-    const refreshSelector = root.matches("[data-motivation-ai-root]") ? "[data-motivation-ai-regenerate]" : "[data-personality-ai-regenerate]";
+    const refreshSelector = root.matches("[data-cognitive-interpretation-root]") ? "[data-cognitive-interpretation-regenerate]" : root.matches("[data-motivation-ai-root]") ? "[data-motivation-ai-regenerate]" : "[data-personality-ai-regenerate]";
     const refresh = root.querySelector(refreshSelector);
     if (!refresh) return;
     let menu = root.querySelector("[data-personality-actions]");
@@ -781,7 +788,7 @@
     syncOverviewInterpretations();
     RULES.forEach((rule) => markRule(...rule));
     document.querySelectorAll("[data-candidate-insights-workspace] [data-overview-interpretation-card]").forEach(syncOverviewMenu);
-    document.querySelectorAll("[data-candidate-insights-workspace] :is([data-personality-ai-root], [data-motivation-ai-root])").forEach(syncPersonalityActions);
+    document.querySelectorAll("[data-candidate-insights-workspace] :is([data-personality-ai-root], [data-motivation-ai-root], [data-cognitive-interpretation-root])").forEach(syncPersonalityActions);
     markRichTextHeadings();
     markManagerReportBlocks();
   }
@@ -800,16 +807,19 @@
     styles.textContent = `
       [data-personality-ai-root] .talena-personality-native-action,
       [data-motivation-ai-root] .talena-personality-native-action,
+      [data-cognitive-interpretation-root] .talena-personality-native-action,
+      [data-cognitive-interpretation-root]:has([data-personality-actions]) [data-cognitive-interpretation-regenerate],
+      [data-cognitive-interpretation-root]:has([data-personality-actions]) [data-candidate-pdf-toolbar] > button,
       [data-motivation-ai-root]:has([data-personality-actions]) [data-motivation-ai-regenerate],
       [data-motivation-ai-root]:has([data-personality-actions]) [data-candidate-pdf-toolbar] > button { display:none!important; }
-      :is([data-personality-ai-root], [data-motivation-ai-root]) .talena-personality-actions { position:relative; top:auto; right:auto; flex:0 0 auto; align-self:center; }
-      :is([data-personality-ai-root], [data-motivation-ai-root]) .talena-personality-actions > summary { width:42px; height:42px; border-radius:12px; }
-      :is([data-personality-ai-root], [data-motivation-ai-root]) .talena-personality-actions .talena-overview-actions__items { top:48px; }
-      :is([data-personality-ai-root], [data-motivation-ai-root]) .talena-personality-actions > summary:hover { background:#fff2ef; color:#a84940; }
+      :is([data-personality-ai-root], [data-motivation-ai-root], [data-cognitive-interpretation-root]) .talena-personality-actions { position:relative; top:auto; right:auto; flex:0 0 auto; align-self:center; }
+      :is([data-personality-ai-root], [data-motivation-ai-root], [data-cognitive-interpretation-root]) .talena-personality-actions > summary { width:42px; height:42px; border-radius:12px; }
+      :is([data-personality-ai-root], [data-motivation-ai-root], [data-cognitive-interpretation-root]) .talena-personality-actions .talena-overview-actions__items { top:48px; }
+      :is([data-personality-ai-root], [data-motivation-ai-root], [data-cognitive-interpretation-root]) .talena-personality-actions > summary:hover { background:#fff2ef; color:#a84940; }
 
-      :is([data-personality-ai-root], [data-motivation-ai-root]) .talena-personality-source-control { margin:0!important; align-self:center!important; min-height:36px; white-space:nowrap; }
-      :is([data-personality-ai-root], [data-motivation-ai-root]) .talena-personality-source-control[hidden] { display:none!important; }
-      :is([data-personality-ai-root], [data-motivation-ai-root]) .talena-personality-source-control:hover { background:#fff2ef!important; border-color:#e7bab3!important; }
+      :is([data-personality-ai-root], [data-motivation-ai-root], [data-cognitive-interpretation-root]) .talena-personality-source-control { margin:0!important; align-self:center!important; min-height:36px; white-space:nowrap; }
+      :is([data-personality-ai-root], [data-motivation-ai-root], [data-cognitive-interpretation-root]) .talena-personality-source-control[hidden] { display:none!important; }
+      :is([data-personality-ai-root], [data-motivation-ai-root], [data-cognitive-interpretation-root]) .talena-personality-source-control:hover { background:#fff2ef!important; border-color:#e7bab3!important; }
 
       .talena-overview-confirm { width:min(440px,calc(100vw - 32px)); max-height:85dvh; overflow:auto; border:1px solid #e6dfda; border-radius:18px; padding:26px; background:#fff; color:#25211f; font-family:inherit; box-shadow:0 24px 80px #29201c33; }
       .talena-overview-confirm::backdrop { background:rgba(35,29,26,.42); }
@@ -838,9 +848,9 @@
       .talena-overview-actions > summary { list-style:none; display:grid; place-items:center; width:30px; height:30px; border:1px solid #e6dfda; border-radius:8px; background:#fff; color:#615b56; cursor:pointer; font-size:22px; line-height:1; }
       .talena-overview-actions > summary::-webkit-details-marker { display:none; }
       .talena-overview-actions__items { position:absolute; right:0; top:36px; width:214px; max-width:calc(100vw - 48px); padding:5px; background:#fff; border:1px solid #e6dfda; border-radius:11px; box-shadow:0 6px 22px #29201c16; }
-      :is([data-overview-interpretation-card], [data-personality-ai-root], [data-motivation-ai-root]) .talena-overview-actions__items > .talena-overview-actions__item { display:flex; align-items:center; justify-content:flex-start; gap:10px; width:100%; min-height:36px; box-sizing:border-box; text-align:left; padding:8px 10px; margin:0; border:0; background:transparent; color:#423936; font:inherit; font-size:.78rem; font-weight:500; line-height:1.35; text-decoration:none; border-radius:6px; cursor:pointer; box-shadow:none; }
+      :is([data-overview-interpretation-card], [data-personality-ai-root], [data-motivation-ai-root], [data-cognitive-interpretation-root]) .talena-overview-actions__items > .talena-overview-actions__item { display:flex; align-items:center; justify-content:flex-start; gap:10px; width:100%; min-height:36px; box-sizing:border-box; text-align:left; padding:8px 10px; margin:0; border:0; background:transparent; color:#423936; font:inherit; font-size:.78rem; font-weight:500; line-height:1.35; text-decoration:none; border-radius:6px; cursor:pointer; box-shadow:none; }
       .talena-overview-actions__icon { width:16px; height:16px; flex:0 0 16px; color:#a84940; }
-      :is([data-overview-interpretation-card], [data-personality-ai-root], [data-motivation-ai-root]) .talena-overview-actions__items > .talena-overview-actions__item:hover:not(:disabled) { background:#fff2ef; color:#a84940; }
+      :is([data-overview-interpretation-card], [data-personality-ai-root], [data-motivation-ai-root], [data-cognitive-interpretation-root]) .talena-overview-actions__items > .talena-overview-actions__item:hover:not(:disabled) { background:#fff2ef; color:#a84940; }
       .talena-overview-actions__item:focus-visible, .talena-overview-actions > summary:focus-visible { outline:2px solid #a84940; outline-offset:1px; }
       .talena-overview-actions__items .talena-overview-actions__item:disabled { opacity:.5; cursor:wait; }
       .talena-overview-actions__items [hidden], .talena-overview-refresh-progress[hidden] { display:none!important; }
