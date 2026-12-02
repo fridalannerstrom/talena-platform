@@ -95,6 +95,7 @@ def regenerate_single_question(request, owner):
             return (sequence + overlap) / 2
 
         alternatives = []
+        source_attr = "_question_source_" + area + "_questions"
         fallback = []
         # Retry once with the same explicit diversity guidance if the model
         # produces only close paraphrases or invalid focus labels.
@@ -106,6 +107,7 @@ def regenerate_single_question(request, owner):
                         raise ValueError("Question generation failed")
                     result = apply_event(result, event)
 
+            snapshot = getattr(owner, source_attr, None)
             for raw in result.get("questions") or []:
                 q = views._normalise_combined_question(raw)
                 if not q or not isinstance(raw, dict):
@@ -135,9 +137,9 @@ def regenerate_single_question(request, owner):
                     continue
                 guidance_score = max(similarity(q[key], old[key]) for key in ("why", "listen_for"))
                 rank = score * 0.7 + guidance_score * 0.3
-                fallback.append((rank, raw))
+                fallback.append((rank, raw, snapshot))
                 if score < 0.72 and guidance_score < 0.90:
-                    alternatives.append((rank, raw))
+                    alternatives.append((rank, raw, snapshot))
             if alternatives:
                 break
 
@@ -145,7 +147,7 @@ def regenerate_single_question(request, owner):
             alternatives = fallback
         if not alternatives:
             return error("Ingen tillräckligt varierad fråga med ny vägledning hittades. Originalfrågan har behållits.", "No sufficiently different question with new guidance was found. The original question was kept.", 422)
-        replacement = min(alternatives, key=lambda item: item[0])[1]
+        _, replacement, replacement_sources = min(alternatives, key=lambda item: item[0])
 
         # A concurrent update must not overwrite a newer set. Only the JSON
         # question field is written; notes, status and set metadata are retained.
@@ -155,6 +157,11 @@ def regenerate_single_question(request, owner):
                 return error("Frågorna har ändrats. Ladda om sidan.", "Questions have changed. Reload the page.")
             updated = copy.deepcopy(original)
             updated["questions"][index] = replacement
+            snapshots = updated.get("_question_sources")
+            if not isinstance(snapshots, list) or len(snapshots) != len(questions):
+                snapshots = [None] * len(questions)
+            snapshots[index] = replacement_sources
+            updated["_question_sources"] = snapshots
             setattr(locked, field, updated)
             locked.save(update_fields=[field])
         return JsonResponse({"ok": True})
