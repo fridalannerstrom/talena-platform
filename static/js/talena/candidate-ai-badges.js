@@ -411,6 +411,50 @@
   // #431 / #401: the Overview mirrors each area tab's own current AI text.
   // The area streams can finish after Overview was first rendered; mirror the
   // DOM source without an extra request or a second interpretation lifecycle.
+  function syncOverviewRefresh(card, sourceRoot, key, content, workspace) {
+    const selectors = {
+      personality: "[data-personality-ai-regenerate]",
+      motivation: "[data-motivation-ai-regenerate]",
+      cognitive: "[data-cognitive-interpretation-regenerate]",
+    };
+    const source = sourceRoot?.querySelector(selectors[key]);
+    let button = card.querySelector("[data-overview-refresh]");
+    if (!source || !sourceRoot.dataset.regenerateUrl) {
+      if (button) button.hidden = true;
+      return;
+    }
+    const sv = isSwedish();
+    if (!button) {
+      button = document.createElement("button");
+      button.type = "button";
+      button.dataset.overviewRefresh = "";
+      button.className = "btn btn-sm btn-light";
+      button.style.cssText = "display:inline-flex;align-items:center;gap:.45rem;margin:.5rem 0 .1rem;padding:.45rem .7rem;border:1px solid #e6dfda;border-radius:8px;background:#fff;color:var(--talena-coral-strong,#a84940);font:inherit;font-size:.78rem;font-weight:600;align-self:flex-start;";
+      const icon = document.createElement("span");
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = "↻";
+      const label = document.createElement("span");
+      label.dataset.overviewRefreshLabel = "";
+      button.append(icon, label);
+      card.append(button);
+      button.addEventListener("click", () => {
+        const currentRoot = workspace.querySelector(sourceRoot.matches("[data-personality-ai-root]") ? "[data-personality-ai-root]" : sourceRoot.matches("[data-motivation-ai-root]") ? "[data-motivation-ai-root]" : "[data-cognitive-interpretation-root]");
+        const trigger = currentRoot?.querySelector(selectors[key]);
+        if (!trigger || trigger.disabled) return;
+        if (!window.confirm(sv ? "Vill du uppdatera denna AI-tolkning? Den befintliga tolkningen ersätts." : "Update this AI interpretation? The existing interpretation will be replaced.")) return;
+        trigger.click();
+        schedule();
+      });
+    }
+    button.hidden = false;
+    const busy = source.disabled || sourceRoot.dataset.status === "generating" || Boolean(workspace.closest("[data-admin-candidate-mirror]")?.dataset.aiInsightGenerating === "true");
+    if (button.disabled !== busy) button.disabled = busy;
+    const label = button.querySelector("[data-overview-refresh-label]");
+    const next = busy ? (sv ? "Talena arbetar…" : "Talena is working…") : content?.textContent.trim() ? (sv ? "Uppdatera tolkning" : "Update interpretation") : (sv ? "Generera tolkning" : "Generate interpretation");
+    if (label.textContent !== next) label.textContent = next;
+    if (button.getAttribute("aria-busy") !== String(busy)) button.setAttribute("aria-busy", String(busy));
+  }
+
   function syncOverviewInterpretations() {
     const definitions = [
       ["cognitive", "[data-cognitive-interpretation-root]", "[data-cognitive-ai-interpretation]"],
@@ -425,6 +469,7 @@
         const empty = card.querySelector("[data-overview-interpretation-empty]");
         const message = card.querySelector("[data-overview-interpretation-empty-text]");
         const sourceRoot = workspace.querySelector(rootSelector);
+        syncOverviewRefresh(card, sourceRoot, key, content, workspace);
         const sourceText = sourceRoot?.querySelector(textSelector)?.textContent.trim() || "";
         const outdated = sourceRoot?.dataset.status === "outdated";
         const current = sourceRoot?.dataset.hasResult === "true" &&
@@ -538,14 +583,14 @@
         change.type === "characterData" ||
         change.type === "childList" ||
         (change.type === "attributes" &&
-          ["class", "hidden", "data-has-result", "data-status", "data-manager-report-ai-text"].includes(change.attributeName))
+          ["class", "hidden", "data-has-result", "data-status", "data-manager-report-ai-text", "disabled"].includes(change.attributeName))
       )) {
         schedule();
       }
     });
     observer.observe(document.body, {
       subtree: true, childList: true, characterData: true,
-      attributes: true, attributeFilter: ["class", "hidden", "data-has-result", "data-status", "data-manager-report-ai-text"]
+      attributes: true, attributeFilter: ["class", "hidden", "data-has-result", "data-status", "data-manager-report-ai-text", "disabled"]
     });
   }
   if (document.readyState === "loading") {
