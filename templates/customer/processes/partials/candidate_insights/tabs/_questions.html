@@ -5,6 +5,31 @@
 {# Talena candidate i18n batch 1 #}
 
 <style>
+  .process-page [data-combined-questions-root] .combined-questions-main-header {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start !important;
+    gap: 1rem 1.5rem !important;
+    margin-bottom: 1rem !important;
+  }
+  .process-page [data-combined-questions-root] .combined-questions-main-header > div:first-child {
+    min-width: 0;
+  }
+  .process-page [data-combined-questions-root] .pre-interview-question-actions {
+    align-self: start;
+    justify-content: flex-end !important;
+    margin-top: .2rem;
+  }
+  .process-page [data-combined-questions-root] .combined-question-sections {
+    margin-top: 1rem !important;
+  }
+  @media (max-width: 700px) {
+    .process-page [data-combined-questions-root] .combined-questions-main-header {
+      grid-template-columns: minmax(0, 1fr);
+      gap: .75rem !important;
+    }
+  }
+
   /* The shared candidate-insight-page shell owns the outer border and radius.
      Match the inner spacing used by the Personality subworkspace. */
   .process-page #candidate-insights-panel-prepare-interview .pre-interview-content-card {
@@ -318,7 +343,7 @@
 >
 
   <!-- HEADER -->
-  <div class="personality-questions-header">
+  <div class="personality-questions-header combined-questions-main-header">
 
     <div>
 
