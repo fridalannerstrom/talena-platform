@@ -26,6 +26,25 @@ def capture_overview_sources(owner, feature, messages):
             return text
         return text[:limit].rsplit(" ", 1)[0] + "…"
 
+    def note_sections(text):
+        sections = []
+        heading = ""
+        lines = []
+        def flush():
+            value = " ".join(lines).strip()
+            if value:
+                sections.append({"heading": heading, "text": excerpt(value, 220)})
+        for line in text.splitlines():
+            match = re.match(r"^\s*#{1,6}\s+(.+)$", line)
+            if match:
+                flush()
+                heading = excerpt(match.group(1), 100)
+                lines = []
+            elif line.strip():
+                lines.append(line.strip())
+        flush()
+        return sections[:4]
+
     # Free-text snapshots remain opt-in for production until retention and
     # access review is completed. Local development can exercise the UI.
     allow_free_text = getattr(settings, "AI_OVERVIEW_FREE_TEXT_EXCERPTS", settings.DEBUG)
@@ -71,13 +90,25 @@ def capture_overview_sources(owner, feature, messages):
                 groups.append({"key": "personality_indicators", "count": count, "excerpts": samples[:2]})
         notes = block("GENERAL INTERVIEW NOTES", "QUESTION-SPECIFIC INTERVIEW EVIDENCE")
         if notes and notes != "No general interview notes were provided.":
-            groups.append({"key": "general_notes", **({"excerpt": excerpt(notes)} if allow_free_text else {})})
+            groups.append({"key": "general_notes", **({"sections": note_sections(notes)} if allow_free_text else {})})
         match = re.search(r"^Question-specific interview evidence: AVAILABLE \((\d+) saved answer/note record\(s\)\)", evidence, re.M)
         if match:
             group = {"key": "question_notes", "count": int(match.group(1))}
             question_notes = block("QUESTION-SPECIFIC INTERVIEW EVIDENCE", "INTERVIEW EVIDENCE BOUNDARIES")
             if allow_free_text and question_notes and "\nTALENA SHARED PERSONALITY AI INPUT" not in question_notes:
-                group["excerpt"] = excerpt(question_notes)
+                try:
+                    records = json.loads(question_notes)
+                except (ValueError, TypeError):
+                    records = []
+                if isinstance(records, list):
+                    group["records"] = [
+                        {"source": record.get("source") if record.get("source") in ("personality", "motivation", "cognitive") else "",
+                         "question": excerpt(record.get("question"), 240),
+                         "answer": excerpt(record.get("saved_answer_or_note"), 220)}
+                        for record in records[:2] if isinstance(record, dict)
+                        and isinstance(record.get("question"), str)
+                        and isinstance(record.get("saved_answer_or_note"), str)
+                    ]
             groups.append(group)
     if feature in ("personality_interpretation", "motivation_interpretation"):
         # Only persist recognized factor labels and the exact displayed input score.
