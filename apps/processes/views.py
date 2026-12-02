@@ -5607,6 +5607,27 @@ def process_candidate_combined_questions(
             candidate_id=candidate_id,
         )
 
+    if request.method == "GET" and "manager_sources" in request.GET:
+        from apps.core.ai.manager_report_interview_comments import visible_manager_report_comments
+        personality = getattr(invitation, "ai_manager_report_personality", None) or {}
+        comments = getattr(invitation, "ai_manager_report_interview_comments", None) or {}
+        report = getattr(invitation, "ai_post_interview_decision_support", None) or {}
+        sections = {}
+        snapshot = personality.get("_sources") or {}
+        for part in ("testbild", "candidate_describes"):
+            if any(isinstance(value, dict) and value.get(part) for key, value in personality.items() if key != "_sources"):
+                sections[part] = (snapshot.get("parts") or {}).get(part) if snapshot.get("version") == 1 else None
+        for category in ("skills", "motivation"):
+            entry = comments.get(category) or {}
+            if entry.get("text") and visible_manager_report_comments(invitation, entry.get("language") or "sv").get(category):
+                metadata = entry.get("_sources") or {}
+                sections[category] = metadata.get("groups") if metadata.get("version") == 1 else None
+        if (report.get("content_blocks") or {}).get("wellbeing_tips"):
+            metadata = report.get("_wellbeing_sources") or {}
+            sections["wellbeing"] = metadata.get("groups") if metadata.get("version") == 1 else None
+        allowed = {"personality_indicators", "notes", "answers", "purpose", "context", "motivation"}
+        return JsonResponse({"sections": {key: [group for group in value if group in allowed] if isinstance(value, list) else None for key, value in sections.items()}})
+
     if request.method == "GET" and "question_sources" in request.GET:
         area = request.GET.get("question_sources")
         if area not in ("personality", "motivation", "cognitive"):
