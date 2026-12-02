@@ -90,11 +90,12 @@ def regenerate_single_question(request, owner):
             if not a or not b:
                 return 0.0
             aa, bb = set(a), set(b)
-            overlap = len(aa & bb) / min(len(aa), len(bb))
+            overlap = len(aa & bb) / len(aa | bb)
             sequence = SequenceMatcher(None, a, b, autojunk=False).ratio()
-            return max(sequence, overlap)
+            return (sequence + overlap) / 2
 
         alternatives = []
+        fallback = []
         # Retry once with the same explicit diversity guidance if the model
         # produces only close paraphrases or invalid focus labels.
         for attempt in range(2):
@@ -117,14 +118,21 @@ def regenerate_single_question(request, owner):
                     (similarity(q["question"], previous["question"]) for previous in reference),
                     default=0.0,
                 )
-                if score >= 0.72:
+                # Exact normalized duplicates are never valid replacements.
+                if any(tokens(q["question"]) == tokens(previous["question"]) for previous in reference):
                     continue
-                alternatives.append((score, raw))
+                if score >= 0.90:
+                    continue
+                fallback.append((score, raw))
+                if score < 0.72:
+                    alternatives.append((score, raw))
             if alternatives:
                 break
 
         if not alternatives:
-            return error("Ingen tillräckligt varierad fråga hittades. Originalfrågan har behållits.", "No sufficiently different question was found. The original question was kept.")
+            alternatives = fallback
+        if not alternatives:
+            return error("Ingen tillräckligt varierad fråga hittades. Originalfrågan har behållits.", "No sufficiently different question was found. The original question was kept.", 422)
         replacement = min(alternatives, key=lambda item: item[0])[1]
 
         # A concurrent update must not overwrite a newer set. Only the JSON
