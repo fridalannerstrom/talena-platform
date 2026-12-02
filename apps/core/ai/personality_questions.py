@@ -1230,6 +1230,8 @@ def stream_personality_questions(
         personality_results=personality_results,
     )
 
+    from .question_refresh_context import add_question_refresh_guidance
+    prompt = add_question_refresh_guidance(prompt)
     prompt = redact_candidate_name(prompt, owner.candidate)
 
     stream = client.chat.completions.create(
