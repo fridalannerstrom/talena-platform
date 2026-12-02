@@ -217,7 +217,7 @@ def build_candidate_team_style_profile(candidate_id, process_ids=None):
         competencies = _collect_live_competencies(invitation)
         if not competencies:
             continue
-        profile = build_team_style_profile(competencies)
+        profile = build_team_style_profile(competencies, svg_id_prefix=f"team-style-wheel-member-{candidate_id}")
         if profile["available"]:
             return profile
 
@@ -226,7 +226,7 @@ def build_candidate_team_style_profile(candidate_id, process_ids=None):
         scores = candidate_profile.get("team_style_scores") or []
         if not scores:
             continue
-        profile = build_team_style_profile(scores)
+        profile = build_team_style_profile(scores, svg_id_prefix=f"team-style-wheel-member-{candidate_id}")
         if profile["available"]:
             return profile
 
