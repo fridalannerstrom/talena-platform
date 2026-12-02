@@ -2246,36 +2246,48 @@
       __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__header {border:0!important;padding:0!important;margin:0 0 16px!important;}
       __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-tab-card__title {font-size:1.75rem!important;letter-spacing:-.025em;line-height:1.2;}
       __PANEL__ .after-interview-manager-report__pdf-layout :is(.after-interview-manager-report__skills,.after-interview-manager-report__motivation,.after-interview-manager-report__personality,.after-interview-manager-report__wellbeing) {
-        border:0!important;padding-top:0!important;margin-top:1.65rem!important;
+        border:0!important;border-top:1px solid #ded9d4!important;padding-top:1rem!important;margin-top:1.45rem!important;
       }
       __PANEL__ .after-interview-manager-report__pdf-layout :is(.after-interview-manager-report__guide,.after-interview-manager-report__guide-level,.after-interview-manager-report__personality-theme,.after-interview-manager-report__interview-comments,.after-interview-manager-report__motivator,.after-interview-manager-report__motivator-practical-box) {
-        border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;
+        border:1px solid #e3ded9!important;border-radius:8px!important;background:#fff!important;box-shadow:none!important;padding:.8rem .95rem!important;
       }
       __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__guide {margin-top:1.2rem!important;}
       __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__guide-summary {cursor:default;font-size:1rem!important;}
       __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__guide-summary::after {display:none!important;content:none!important;}
-      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__guide-levels {gap:1rem 1.4rem!important;}
-      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__guide-caveat {border:0!important;padding-top:0!important;}
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__guide-levels {gap:.65rem!important;}
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__guide-caveat {border:0!important;border-top:1px solid #e3ded9!important;padding-top:.65rem!important;}
       __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__levels {gap:.55rem!important;}
       __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__level {
-        min-height:0!important;padding:.65rem .8rem!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;
-        border-left:2px solid #e5dfd8!important;
+        min-height:0!important;padding:.7rem .85rem!important;border:1px solid #e3ded9!important;border-radius:7px!important;box-shadow:none!important;background:#fff!important;
       }
       __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__level::before {display:none!important;}
       __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__level--selected {
-        background:var(--talena-coral-soft,#fff0ed)!important;border-left-color:var(--talena-coral,#ff6f61)!important;
+        background:var(--talena-coral-soft,#fff0ed)!important;border-color:var(--talena-coral,#ff6f61)!important;
       }
       __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__level-check {width:17px!important;height:17px!important;font-size:.67rem!important;}
       __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__level-title {font-size:.84rem!important;}
       __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__personality-theme {margin:0 0 1.35rem!important;}
       __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__personality-parts {gap:1.3rem!important;}
       __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__personality-part + .after-interview-manager-report__personality-part {
-        border:0!important;padding-left:0!important;
+        border:0!important;border-left:1px solid #e3ded9!important;padding-left:1rem!important;
       }
       __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__personality-part-text {border:0!important;border-radius:0!important;background:transparent!important;padding:0!important;}
       __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__motivator-practical {border:0!important;padding-top:.45rem!important;}
       __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__interview-comments {margin-top:1.25rem!important;}
       __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__section-intro {margin-bottom:.85rem!important;}
+            __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__skill {
+        border:1px solid #e3ded9!important;border-radius:8px!important;padding:.85rem .95rem!important;margin-bottom:1rem!important;
+      }
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__guide-level {
+        background:#faf9f7!important;padding:.65rem .75rem!important;
+      }
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__interview-comments {
+        background:#faf9f7!important;
+      }
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__motivator-practical-box {
+        background:#faf9f7!important;
+      }
+      __PANEL__ .after-interview-manager-report__pdf-layout .after-interview-manager-report__personality-theme {margin-bottom:1rem!important;}
       /* Live manager report: a clear hierarchy, calm reading rhythm and
          full-width text. Scoped outside the cloned A4 PDF layout. */
       __PANEL__ .after-interview-manager-report:not(.after-interview-manager-report__pdf-layout) {
