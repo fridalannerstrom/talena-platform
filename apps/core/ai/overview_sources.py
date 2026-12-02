@@ -7,7 +7,12 @@ from django.utils import timezone
 FEATURES = {"personality_interpretation", "motivation_interpretation", "cognitive_interpretation"}
 
 def capture_overview_sources(owner, feature, messages):
-    if owner is None or feature not in FEATURES:
+    if owner is None:
+        return
+    if feature in ("personality_questions", "motivation_questions", "cognitive_questions"):
+        capture_question_sources(owner, feature, messages)
+        return
+    if feature not in FEATURES:
         return
     # Called only after sanitization. Only inspect the input section, not
     # administrator instructions or system messages.
@@ -157,3 +162,75 @@ def attach_overview_sources(owner, feature, result):
     if snapshot is not None:
         result["_overview_sources"] = snapshot
         delattr(owner, attr)
+
+
+def capture_question_sources(owner, feature, messages):
+    """Keep only recognized input metadata from the sanitized provider request."""
+    from .shared_context import PURPOSE_LABELS, NO_CONTEXT_TEXT
+    from apps.reports.libraries.personality.content import TRAIT_PROFILE_CONTENT
+    attr = "_question_source_" + feature
+    setattr(owner, attr, None)
+    prompt = next((m.get("content") for m in messages if isinstance(m, dict)
+                   and m.get("role") == "user" and isinstance(m.get("content"), str)), "")
+    evidence = prompt.split("\nADMINISTRATOR AI GUIDANCE\n", 1)[0].split("\nPERSONALITY TRAIT SELECTION GUIDANCE\n", 1)[0]
+    def block(start, end):
+        marker = "\n" + start + "\n"
+        if marker not in evidence:
+            return ""
+        return evidence.split(marker, 1)[1].split("\n" + end + "\n", 1)[0].strip()
+    area = feature.removesuffix("_questions")
+    heading = {"personality": "PERSONALITY ASSESSMENT DATA",
+               "motivation": "MOTIVATION ASSESSMENT DATA",
+               "cognitive": "COGNITIVE ASSESSMENT DATA"}[area]
+    if "\n" + heading + "\n" not in evidence:
+        return
+    groups = []
+    assessment = evidence.split("\n" + heading + "\n", 1)[1]
+    if area == "personality":
+        assessment = assessment.split("\nAVAILABLE TECHNICAL TRAIT NAMES\n", 1)[0].split("\nSELECTED TRAITS\n", 1)[0]
+        scores = re.findall(r"^- ([^\n:]+): STEN (\d+) of 10[ \t]*$", assessment, re.M)
+        if scores:
+            groups.append({"key": "personality_scores", "count": len(scores)})
+        selected = block("EXPLICIT USER-SELECTED TRAITS", "PERSONALITY TRAIT SELECTION GUIDANCE") or block("SELECTED TRAITS", "ADMINISTRATOR AI GUIDANCE")
+        lookup = {}
+        for key, entry in TRAIT_PROFILE_CONTENT.items():
+            for name in (key, entry.get("label_sv"), entry.get("label_en")):
+                if name:
+                    lookup[name.casefold()] = entry
+        labels = []
+        for line in selected.splitlines():
+            entry = lookup.get(line.removeprefix("- ").strip().casefold())
+            if entry:
+                labels.append({"sv": entry["label_sv"], "en": entry["label_en"]})
+        if labels:
+            groups.append({"key": "selected_traits", "labels": labels, "count": len(labels)})
+    elif area == "motivation":
+        scores = re.findall(r"^- [^\n:]+: STIVE ([0-5](?:\.\d+)?) of 5[ \t]*$", assessment, re.M)
+        if scores:
+            groups.append({"key": "motivation", "count": len(scores),
+                           "question_input": True, "has_definitions": bool(re.search(r"^  Meaning: .+", assessment, re.M))})
+    else:
+        rows = [{"key": label.split()[0].lower(), "value": int(score)}
+                for label, score in re.findall(r"^- (Logical reasoning|Numerical reasoning|Verbal reasoning): percentile (\d{1,3})[ \t]*$", assessment, re.M)
+                if 0 <= int(score) <= 100]
+        if rows:
+            groups.append({"key": "cognitive", "rows": rows})
+    if not groups:
+        return
+    context = block("PROCESS CONTEXT", heading)
+    if context and context not in (NO_CONTEXT_TEXT, "No additional process context supplied.", "This is a historical profile. No original process context is available."):
+        groups.append({"key": "context"})
+    purpose = block("SELECTED PROCESS PURPOSE", "PROCESS CONTEXT").removeprefix("Purpose: ").strip()
+    if purpose in PURPOSE_LABELS.values():
+        groups.append({"key": "purpose", "detail": purpose,
+                       "detail_sv": {"Recruitment": "Rekrytering", "Team Development": "Teamutveckling", "Leadership Development": "Ledarutveckling", "Flexible Process": "Flexibel process"}.get(purpose, purpose)})
+    setattr(owner, attr, {"version": 1, "captured_at": timezone.now().isoformat(), "groups": groups})
+
+
+def attach_question_sources(owner, feature, result):
+    attr = "_question_source_" + feature
+    snapshot = getattr(owner, attr, None)
+    setattr(owner, attr, None)
+    result.pop("_question_sources", None)
+    if snapshot:
+        result["_question_sources"] = [snapshot for _ in result.get("questions", [])]
