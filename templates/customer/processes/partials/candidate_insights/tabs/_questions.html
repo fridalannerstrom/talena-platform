@@ -490,6 +490,31 @@
     .interview-area-tabs {display:none!important;}
     .process-page [data-combined-questions-root] [data-interview-question-source].interview-area-inactive {display:block!important;}
   }
+
+  /* Reuse the personality profile switcher; frame only the active workspace. */
+  .process-page [data-combined-questions-root] .interview-area-tabs {
+    display:inline-flex; gap:.2rem; padding:.25rem; max-width:100%;
+    border:1px solid var(--talena-border); border-radius:11px;
+    background:var(--talena-surface-soft); margin:.5rem 0 1rem;
+  }
+  .process-page [data-combined-questions-root] .interview-area-tab {
+    min-height:33px; gap:.38rem; flex-shrink:0;
+    border:1px solid transparent!important; border-radius:8px!important;
+    padding:.45rem .65rem!important; font-size:.7rem!important;
+  }
+  .process-page [data-combined-questions-root] .interview-area-tab[aria-pressed="true"] {
+    background:#fff!important; border-color:var(--talena-border)!important;
+    color:var(--talena-coral-strong)!important;
+  }
+  .process-page [data-combined-questions-root] .interview-area-tab svg {width:12px;height:12px;}
+  .process-page [data-combined-questions-root] .combined-question-sections {
+    border:1px solid var(--talena-border); border-radius:14px; padding:1.25rem;
+    background:#fff;
+  }
+  #layoutSidenav_content main .process-page [data-combined-questions-root] .personality-question-card:last-child {border-bottom:0!important;padding-bottom:0!important;}
+  @media(max-width:620px) {
+    .process-page [data-combined-questions-root] .combined-question-sections {padding:.85rem;}
+  }
 </style>
 
 <section
@@ -621,9 +646,9 @@
   {% if displayed_interview_sections %}
 
     <!-- QUESTION SECTIONS -->
-    <div class="interview-area-tabs" role="group" aria-label="{% if LANGUAGE_CODE|slice:':2' == 'sv' %}Testområden{% else %}Assessment areas{% endif %}">
+    <div class="interview-area-tabs personality-view-tabs" role="group" aria-label="{% if LANGUAGE_CODE|slice:':2' == 'sv' %}Testområden{% else %}Assessment areas{% endif %}">
       {% for section in displayed_interview_sections %}
-        <button type="button" class="interview-area-tab" data-interview-area-tab="{{ section.key }}" aria-pressed="false">
+        <button type="button" class="interview-area-tab personality-view-tab" data-interview-area-tab="{{ section.key }}" aria-pressed="false">
           {% if section.key == "personality" %}<i data-feather="user" aria-hidden="true"></i>
           {% elif section.key == "motivation" %}<i data-feather="zap" aria-hidden="true"></i>
           {% else %}<i data-feather="bar-chart-2" aria-hidden="true"></i>{% endif %}
