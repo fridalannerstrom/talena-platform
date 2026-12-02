@@ -3,6 +3,7 @@ from datetime import timedelta
 import hashlib
 import secrets
 
+from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -289,3 +290,16 @@ class CandidateTestExperienceFeedback(models.Model):
 
     def __str__(self):
         return f"Test experience feedback #{self.pk}"
+
+
+class CandidateCommentRead(models.Model):
+    """Per-user receipt for a submitted comment revision, not a copy of it."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    snapshot = models.ForeignKey(CandidateResultSnapshot, on_delete=models.CASCADE)
+    area = models.CharField(max_length=32)
+    seen_updated_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "snapshot", "area"], name="candidate_comment_read_unique"),
+        ]
