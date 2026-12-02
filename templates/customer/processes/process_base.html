@@ -1573,6 +1573,19 @@ await runCandidateInit(
   () => initCandidateSheetInteractions(sheetBody)
 );
 
+// Source links open the existing candidate sheet in a new browser tab.
+const sourceParams = new URLSearchParams(window.location.search);
+if (sourceParams.get("open_candidate") === String(link.dataset.candidateId)) {
+  const target = sourceParams.get("source_tab");
+  if (["personality", "motivation", "cognitive", "prepare-interview", "after-interview"].includes(target)) {
+    const workspace = sheetBody.querySelector("[data-candidate-insights-workspace]");
+    workspace?.querySelector('.candidate-profile-tabs [data-insights-tab="' + target + '"]')?.click();
+    const panel = workspace?.querySelector('[data-insights-panel="' + target + '"]');
+    panel?.querySelector('[data-insights-subtab="results"]')?.click();
+  }
+}
+
+
 await runCandidateInit(
   "Global email modal",
   () => initGlobalEmailModal(sheetBody)
