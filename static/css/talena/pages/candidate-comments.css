@@ -26,3 +26,39 @@
 .comment-inbox-empty h3{font-size:1.05rem;color:#302d2b}
 .comment-inbox-pagination{display:flex;align-items:center;justify-content:center;gap:16px;padding:18px}
 @media(max-width:640px){.comment-inbox-filters{padding:14px;gap:8px}.comment-inbox-switch{width:100%}.comment-inbox-filters select{max-width:100%;flex:1}.comment-inbox-row{padding:16px 12px;gap:9px}.comment-inbox-avatar{width:32px;height:32px;flex-basis:32px}.comment-inbox-stats{gap:8px}}
+
+
+/* Compact inbox layout: identity and metadata first, message second. */
+.comment-inbox .comment-inbox-filters .form-control,
+.comment-inbox .comment-inbox-filters .form-select,
+.comment-inbox .comment-inbox-filters > .btn {height:44px;min-height:44px;}
+.comment-inbox .comment-inbox-row {position:relative;background:#fff;padding:19px 24px;gap:14px;}
+.comment-inbox .comment-inbox-row.is-unread {background:#fffaf8;}
+.comment-inbox .comment-inbox-row.is-unread::before {content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#df8b7f;}
+.comment-inbox .comment-inbox-row-head {align-items:center;margin-bottom:12px;gap:10px;}
+.comment-inbox .comment-inbox-avatar {width:42px;height:42px;flex-basis:42px;}
+.comment-inbox-name {display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:.95rem;color:#282522;}
+.comment-inbox-name strong {font-weight:650;}
+.comment-inbox .comment-inbox-meta {margin-top:3px;font-size:.78rem;}
+.comment-inbox .comment-inbox-unread {margin:0;font-size:.69rem;background:#fbe8e2;color:#96483f;border-radius:20px;padding:3px 8px;line-height:1.4;}
+.comment-inbox-metadata {display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.comment-inbox .comment-inbox-area {display:inline-flex;align-items:center;gap:5px;border:1px solid #e6dfda;background:#f7f5f2;color:#625b56;border-radius:6px;padding:5px 8px;font-size:.71rem;font-weight:550;line-height:1.3;}
+.comment-inbox-area svg {width:13px;height:13px;flex:0 0 13px;}
+.comment-inbox-area[data-area="personality"] {background:#f9eee9;color:#96584a;border-color:#efded5;}
+.comment-inbox-area[data-area="motivation"] {background:#f4efe4;color:#826638;border-color:#e9dfca;}
+.comment-inbox-area[data-area="skills"] {background:#edf1f7;color:#486785;border-color:#dbe4ef;}
+.comment-inbox .comment-inbox-row time {white-space:nowrap;font-variant-numeric:tabular-nums;}
+.comment-inbox-message {background:#f8f7f5;border:1px solid #ece8e4;border-radius:8px;padding:11px 14px;}
+.comment-inbox .comment-inbox-message .comment-inbox-text {margin:0;color:#36312e;font-size:.88rem;line-height:1.55;}
+.comment-inbox .comment-inbox-actions {margin-top:10px;justify-content:flex-end;gap:10px;}
+.comment-inbox .comment-inbox-link,.comment-inbox-read {display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid #e8dfd9;border-radius:7px;background:#fff;font:inherit;font-size:.74rem;line-height:1.35;cursor:pointer;color:#a84940;font-weight:550;}
+.comment-inbox-read {color:#625b56;font-weight:500;}
+.comment-inbox-read svg,.comment-inbox .comment-inbox-link svg {width:14px;height:14px;flex:0 0 14px;}
+.comment-inbox .comment-inbox-link:hover,.comment-inbox-read:hover {background:#fdf0eb;border-color:#e9cbc3;color:#963e35;}
+@media(max-width:640px){
+ .comment-inbox .comment-inbox-row {padding:15px 12px;gap:9px;}
+ .comment-inbox .comment-inbox-avatar {width:32px;height:32px;flex-basis:32px;}
+ .comment-inbox-metadata {gap:8px;}
+ .comment-inbox .comment-inbox-actions {justify-content:flex-start;}
+ .comment-inbox .comment-inbox-filters .form-select {max-width:100%;}
+}
