@@ -60,8 +60,13 @@
       ? (trigger.dataset.preInterviewSingleRegenerate ? "Talena skapar en ny fråga…" : "Talena skapar nya frågor…")
       : (trigger.dataset.preInterviewSingleRegenerate ? "Talena is creating a new question…" : "Talena is creating new questions…");
     indicator.append(spinner, label);
+    const previousDisplay = trigger.style.display;
+    trigger.style.display = "none";
     trigger.insertAdjacentElement("afterend", indicator);
-    return () => indicator.remove();
+    return () => {
+      indicator.remove();
+      trigger.style.display = previousDisplay;
+    };
   }
 
   function renderState(workspace, busy, message, error) {
