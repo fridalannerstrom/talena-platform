@@ -432,6 +432,64 @@
   .process-page [data-combined-questions-root] .combined-question-section__header {
     margin-bottom:.8rem!important;
   }
+
+  /* Workspace layout: no nested cards around the interview itself. */
+  .process-page [data-combined-questions-root] .interview-area-tabs {
+    display:flex; gap:1.25rem; overflow-x:auto; border-bottom:1px solid var(--talena-border); margin:0 0 1.4rem;
+  }
+  .process-page [data-combined-questions-root] .interview-area-tab {
+    display:flex; align-items:center; gap:.5rem; border:0; border-bottom:2px solid transparent;
+    border-radius:0; background:transparent; color:var(--talena-text-muted); padding:.85rem .3rem;
+    font:inherit; font-size:.85rem; font-weight:550; white-space:nowrap; cursor:pointer;
+  }
+  .process-page [data-combined-questions-root] .interview-area-tab[aria-pressed="true"] {color:var(--talena-coral-strong);border-bottom-color:var(--talena-coral-strong);}
+  .process-page [data-combined-questions-root] .interview-area-tab:focus-visible {outline:2px solid var(--talena-coral-strong);outline-offset:-2px;}
+  .process-page [data-combined-questions-root] .interview-area-tab svg {width:16px;height:16px;}
+  .process-page [data-combined-questions-root] .interview-area-tab-count {font-size:.72rem;color:var(--talena-text-muted);}
+  .process-page [data-combined-questions-root] .combined-questions-main-header {border-bottom:0;padding-bottom:.35rem;}
+  .process-page [data-combined-questions-root] .combined-question-sections {display:block!important;margin-top:0!important;}
+  .process-page [data-combined-questions-root] [data-interview-question-source] + [data-interview-question-source] {padding-top:0;border-top:0;}
+  .process-page [data-combined-questions-root] [data-interview-question-source].interview-area-inactive {display:none!important;}
+  .process-page [data-combined-questions-root] .combined-question-section__header {border:0!important;border-radius:0;padding:0!important;margin-bottom:.75rem!important;}
+  .process-page [data-combined-questions-root] .combined-question-section__heading p {padding-left:0;}
+  .process-page [data-combined-questions-root] .combined-question-section__title .interview-area-icon {display:none;}
+  .process-page [data-combined-questions-root] .interview-guidance-disclosure {border:0;background:transparent;margin-bottom:1.15rem;}
+  .process-page [data-combined-questions-root] .interview-guidance-disclosure > summary {padding:.25rem 0;color:var(--talena-coral-strong);width:fit-content;}
+  .process-page [data-combined-questions-root] .interview-guidance-chevron {margin-left:.3rem;}
+  .process-page [data-combined-questions-root] .interview-guidance-disclosure .interview-section-guidance {margin-top:.65rem!important;border:0!important;border-radius:8px!important;}
+  .process-page [data-combined-questions-root] .interview-static-questions {border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;padding:0!important;}
+  .process-page [data-combined-questions-root] .interview-static-questions__header {padding:0 0 .45rem!important;background:transparent!important;border:0!important;}
+  .process-page [data-combined-questions-root] .interview-static-questions__icon {display:none!important;}
+  .process-page [data-combined-questions-root] .interview-static-questions__item {border:0!important;padding:.35rem 0!important;background:transparent!important;gap:.65rem;}
+  .process-page [data-combined-questions-root] .interview-static-questions__number {background:transparent!important;border:0!important;width:22px!important;min-width:22px!important;}
+  .process-page [data-combined-questions-root] .interview-ai-question-heading {border-top:1px solid var(--talena-border);padding-top:1.2rem;margin-top:1.4rem!important;}
+  #layoutSidenav_content main .process-page [data-combined-questions-root] .personality-question-list {gap:0!important;}
+  #layoutSidenav_content main .process-page [data-combined-questions-root] .personality-question-card {
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;overflow:visible!important;
+    border:0!important;border-bottom:1px solid var(--talena-border)!important;border-radius:0!important;
+    padding:1.15rem 0 1.4rem!important;gap:.9rem!important;
+  }
+  #layoutSidenav_content main .process-page [data-combined-questions-root] .personality-question-card__header {padding:0!important;grid-template-columns:minmax(0,1fr)!important;gap:.5rem!important;}
+  #layoutSidenav_content main .process-page [data-combined-questions-root] .personality-question-card__number {
+    width:auto!important;min-width:0!important;height:auto!important;justify-self:start;background:transparent!important;border:0!important;
+    font-size:.72rem!important;letter-spacing:.06em;text-transform:uppercase;
+  }
+  #layoutSidenav_content main .process-page [data-combined-questions-root] .personality-question-card__text {max-width:none!important;font-size:1.15rem!important;}
+  #layoutSidenav_content main .process-page [data-combined-questions-root] .personality-question-card__details {
+    border:0!important;border-radius:10px!important;background:#f8f7f5!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem!important;padding:.45rem!important;
+  }
+  #layoutSidenav_content main .process-page [data-combined-questions-root] .personality-question-card__detail {padding:.65rem!important;}
+  #layoutSidenav_content main .process-page [data-combined-questions-root] .personality-question-card__detail + .personality-question-card__detail {border:0!important;}
+  .process-page [data-combined-questions-root] .interview-question-note,
+  .process-page [data-combined-questions-root] [data-interview-question-note-field] {background:transparent!important;border:0!important;padding:0!important;}
+  @media(max-width:700px) {
+    #layoutSidenav_content main .process-page [data-combined-questions-root] .personality-question-card__details {grid-template-columns:minmax(0,1fr);}
+    .process-page [data-combined-questions-root] .interview-area-tabs {gap:.8rem;}
+  }
+  @media print {
+    .interview-area-tabs {display:none!important;}
+    .process-page [data-combined-questions-root] [data-interview-question-source].interview-area-inactive {display:block!important;}
+  }
 </style>
 
 <section
@@ -563,6 +621,17 @@
   {% if displayed_interview_sections %}
 
     <!-- QUESTION SECTIONS -->
+    <div class="interview-area-tabs" role="group" aria-label="{% if LANGUAGE_CODE|slice:':2' == 'sv' %}Testområden{% else %}Assessment areas{% endif %}">
+      {% for section in displayed_interview_sections %}
+        <button type="button" class="interview-area-tab" data-interview-area-tab="{{ section.key }}" aria-pressed="false">
+          {% if section.key == "personality" %}<i data-feather="user" aria-hidden="true"></i>
+          {% elif section.key == "motivation" %}<i data-feather="zap" aria-hidden="true"></i>
+          {% else %}<i data-feather="bar-chart-2" aria-hidden="true"></i>{% endif %}
+          <span>{{ section.title }}</span>
+          <span class="interview-area-tab-count">{{ section.question_count|default:0 }}</span>
+        </button>
+      {% endfor %}
+    </div>
     <div class="combined-question-sections mt-4">
 
       {% for section in displayed_interview_sections %}
@@ -652,7 +721,7 @@
                 <div class="personality-question-card__header">
 
                   <div class="personality-question-card__number">
-                    {{ forloop.counter }}
+                    {% if LANGUAGE_CODE|slice:":2" == "sv" %}Fråga{% else %}Question{% endif %} {{ forloop.counter|stringformat:"02d" }} / {{ section.questions|length|stringformat:"02d" }}
                   </div>
 
                   <div class="personality-question-card__heading">
