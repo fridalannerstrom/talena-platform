@@ -5617,6 +5617,20 @@ def process_candidate_combined_questions(
         if status != "completed" or not result.get("interpretation"):
             return JsonResponse({"available": False})
         snapshot = result.get("_overview_sources")
+        from apps.core.ai.shared_context import get_process_purpose_label, PURPOSE_LABELS
+        saved_purpose = getattr(invitation, field + "_purpose", None)
+        recorded_purpose = PURPOSE_LABELS.get(saved_purpose) if isinstance(saved_purpose, str) else None
+        current_purpose = get_process_purpose_label(process)
+        purpose_label = recorded_purpose or current_purpose
+        purpose_sv = {"Recruitment": "Rekrytering", "Team Development": "Teamutveckling", "Leadership Development": "Ledarutveckling", "Flexible Process": "Flexibel process"}.get(purpose_label, purpose_label)
+        if isinstance(snapshot, dict) and snapshot.get("version") == 1:
+            snapshot = {**snapshot, "groups": [
+                {**group, "detail": purpose_label, "detail_sv": purpose_sv,
+                 "current_purpose_only": not bool(recorded_purpose)}
+                if group.get("key") == "purpose" and not group.get("detail")
+                else group
+                for group in snapshot.get("groups", [])
+            ]}
         return JsonResponse({
             "available": True,
             "interpretation": result["interpretation"],
