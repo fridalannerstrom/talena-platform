@@ -195,7 +195,7 @@
       panel.setAttribute("role", "status");
       dialog.append(header, panel);
       card.append(dialog);
-      dialog.addEventListener("close", () => { if (control.isConnected) control.focus({preventScroll:true}); });
+      dialog.addEventListener("close", () => { if (control.isConnected) (card.querySelector("[data-overview-actions] > summary") || control).focus({preventScroll:true}); });
       dialog.addEventListener("click", event => {
         if (event.target !== dialog) return;
         const bounds = dialog.getBoundingClientRect();
@@ -411,6 +411,46 @@
   // #431 / #401: the Overview mirrors each area tab's own current AI text.
   // The area streams can finish after Overview was first rendered; mirror the
   // DOM source without an extra request or a second interpretation lifecycle.
+  function syncOverviewMenu(card) {
+    let menu = card.querySelector("[data-overview-actions]");
+    if (!menu) {
+      menu = document.createElement("details");
+      menu.dataset.overviewActions = "";
+      menu.className = "talena-overview-actions";
+      const trigger = document.createElement("summary");
+      trigger.setAttribute("aria-label", isSwedish() ? "Alternativ för tolkningen" : "Interpretation options");
+      trigger.title = trigger.getAttribute("aria-label");
+      trigger.textContent = "⋯";
+      const items = document.createElement("div");
+      items.className = "talena-overview-actions__items";
+      menu.append(trigger, items);
+      card.append(menu);
+      menu.addEventListener("click", event => {
+        if (event.target.closest("button, a")) {
+          // Let existing handlers run before closing the disclosure.
+          queueMicrotask(() => { menu.open = false; });
+        }
+      });
+      menu.addEventListener("keydown", event => {
+        if (event.key === "Escape" && menu.open) {
+          event.stopPropagation();
+          menu.open = false;
+          trigger.focus();
+        }
+      });
+    }
+    const items = menu.querySelector(".talena-overview-actions__items");
+    for (const selector of ["[data-overview-refresh]", "[data-overview-sources-control]", ".talena-overview-interpretations__cta"]) {
+      const action = card.querySelector(selector);
+      if (action && action.parentElement !== items) {
+        action.style.cssText = "";
+        action.classList.add("talena-overview-actions__item");
+        items.append(action);
+      }
+    }
+    return menu;
+  }
+
   function syncOverviewRefresh(card, sourceRoot, key, content, workspace) {
     const selectors = {
       personality: "[data-personality-ai-regenerate]",
@@ -446,13 +486,26 @@
         schedule();
       });
     }
-    button.hidden = false;
+    if (button.hidden) button.hidden = false;
     const busy = source.disabled || sourceRoot.dataset.status === "generating" || Boolean(workspace.closest("[data-admin-candidate-mirror]")?.dataset.aiInsightGenerating === "true");
     if (button.disabled !== busy) button.disabled = busy;
     const label = button.querySelector("[data-overview-refresh-label]");
     const next = busy ? (sv ? "Talena arbetar…" : "Talena is working…") : content?.textContent.trim() ? (sv ? "Uppdatera tolkning" : "Update interpretation") : (sv ? "Generera tolkning" : "Generate interpretation");
     if (label.textContent !== next) label.textContent = next;
     if (button.getAttribute("aria-busy") !== String(busy)) button.setAttribute("aria-busy", String(busy));
+    let progress = card.querySelector("[data-overview-refresh-progress]");
+    if (!progress) {
+      progress = document.createElement("div");
+      progress.dataset.overviewRefreshProgress = "";
+      progress.className = "talena-overview-refresh-progress";
+      progress.setAttribute("role", "status");
+      const spinner = document.createElement("span");
+      spinner.className = "talena-overview-refresh-spinner";
+      spinner.setAttribute("aria-hidden", "true");
+      progress.append(spinner, document.createTextNode(sv ? "Talena arbetar…" : "Talena is working…"));
+      card.append(progress);
+    }
+    if (progress.hidden === busy) progress.hidden = !busy;
   }
 
   function syncOverviewInterpretations() {
@@ -563,6 +616,7 @@
     document.querySelectorAll("[data-candidate-insights-workspace]").forEach(removeLegacyKickers);
     syncOverviewInterpretations();
     RULES.forEach((rule) => markRule(...rule));
+    document.querySelectorAll("[data-candidate-insights-workspace] [data-overview-interpretation-card]").forEach(syncOverviewMenu);
     markRichTextHeadings();
     markManagerReportBlocks();
   }
@@ -577,6 +631,30 @@
   }
 
   function start() {
+    const styles = document.createElement("style");
+    styles.textContent = `
+      [data-overview-interpretation-card] { position:relative; }
+      [data-overview-interpretation-card] .talena-ai-title-row { padding-right:34px; flex-wrap:wrap; }
+      .talena-overview-actions { position:absolute; top:12px; right:12px; z-index:2; }
+      .talena-overview-actions[open] { z-index:20; }
+      .talena-overview-actions > summary { list-style:none; display:grid; place-items:center; width:30px; height:30px; border:1px solid #e6dfda; border-radius:8px; background:#fff; color:#615b56; cursor:pointer; font-size:22px; line-height:1; }
+      .talena-overview-actions > summary::-webkit-details-marker { display:none; }
+      .talena-overview-actions__items { position:absolute; right:0; top:36px; width:max-content; max-width:calc(100vw - 48px); min-width:190px; padding:5px; background:#fff; border:1px solid #e6dfda; border-radius:10px; box-shadow:0 8px 26px #29201c20; }
+      .talena-overview-actions__items .talena-overview-actions__item { display:flex; align-items:center; gap:8px; width:100%; text-align:left; padding:9px 10px; margin:0; border:0; background:transparent; color:#423936; font:inherit; font-size:.78rem; font-weight:500; text-decoration:none; border-radius:6px; cursor:pointer; }
+      .talena-overview-actions__items .talena-overview-actions__item:hover:not(:disabled) { background:#fff2ef; color:#a84940; }
+      .talena-overview-actions__items .talena-overview-actions__item:disabled { opacity:.5; cursor:wait; }
+      .talena-overview-actions__items [hidden], .talena-overview-refresh-progress[hidden] { display:none!important; }
+      .talena-overview-refresh-progress { display:flex; align-items:center; gap:9px; margin-top:14px; padding:10px 12px; border:1px solid #f1d3ce; border-radius:9px; background:#fff5f3; color:#a84940; font-size:.78rem; font-weight:600; }
+      .talena-overview-refresh-spinner { width:16px; height:16px; flex:0 0 16px; border:2px solid #edc5bf; border-top-color:#a84940; border-radius:50%; animation:talena-overview-spin .8s linear infinite; }
+      @keyframes talena-overview-spin { to { transform:rotate(360deg); } }
+      @media (prefers-reduced-motion:reduce) { .talena-overview-refresh-spinner { animation:none; } }
+    `;
+    document.head.append(styles);
+    document.addEventListener("click", event => {
+      document.querySelectorAll("[data-overview-actions][open]").forEach(menu => {
+        if (!menu.contains(event.target)) menu.open = false;
+      });
+    });
     scan();
     const observer = new MutationObserver((changes) => {
       if (changes.some((change) =>
