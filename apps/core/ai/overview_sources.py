@@ -123,11 +123,11 @@ def capture_overview_sources(owner, feature, messages):
             groups.append({"key": "motivation", "count": len(scores), "rows": rows})
     if feature == "cognitive_interpretation":
         rows = []
-        for label, score in re.findall(r"^- (Logical reasoning|Numerical reasoning|Verbal reasoning): percentile (\d{1,3})\s*$", evidence, re.M):
+        for label, score, interpretation in re.findall(r"^- (Logical reasoning|Numerical reasoning|Verbal reasoning): percentile (\d{1,3})(?:\. ([^\n]+))?[ \t]*$", evidence, re.M):
             if 0 <= int(score) <= 100:
-                rows.append({"key": label.split()[0].lower(), "value": int(score)})
+                rows.append({"key": label.split()[0].lower(), "value": int(score), "has_interpretation": bool(interpretation.strip())})
         if rows:
-            groups.append({"key": "cognitive", "rows": rows})
+            groups.append({"key": "cognitive", "rows": rows, "has_interpretations": all(row["has_interpretation"] for row in rows), "has_percentile_guide": "\nPERCENTILE GUIDE (general, approximate interpretation context)\n" in evidence})
     context = block("PROCESS CONTEXT", {
         "personality_interpretation": "PERSONALITY ASSESSMENT DATA",
         "motivation_interpretation": "MOTIVATION ASSESSMENT DATA",
