@@ -156,8 +156,10 @@
   function attachOverviewSources(card, badge, output) {
     const isOverview = card.matches("[data-overview-interpretation-card]");
     const personalityRoot = card.matches(".personality-interpretation__overall") ? card.closest("[data-personality-ai-root]") : null;
-    if ((!isOverview && !personalityRoot) || !badge) return;
-    const host = personalityRoot || card;
+    const motivationRoot = card.closest("[data-motivation-ai-root]");
+    const areaRoot = personalityRoot || motivationRoot;
+    if ((!isOverview && !areaRoot) || !badge) return;
+    const host = areaRoot || card;
     let control = host.querySelector("[data-overview-sources-control]");
     if (!control) {
       control = document.createElement("button");
@@ -166,8 +168,8 @@
       control.style.cssText = "display:inline-flex;align-items:center;gap:.45rem;align-self:flex-start;margin:.75rem 0;padding:.45rem .7rem;border:1px solid #e6dfda;border-radius:8px;background:#fff;color:var(--talena-coral-strong,#a84940);font:inherit;font-size:.78rem;font-weight:600;cursor:pointer;";
       control.textContent = isSwedish() ? "ⓘ  Visa underlag" : "ⓘ  View sources";
       control.setAttribute("aria-haspopup", "dialog");
-      if (personalityRoot) {
-        const refresh = personalityRoot.querySelector("[data-personality-ai-regenerate]");
+      if (areaRoot) {
+        const refresh = areaRoot.querySelector("[data-personality-ai-regenerate], [data-motivation-ai-regenerate]");
         control.classList.add("talena-personality-source-control");
         if (refresh) refresh.before(control);
         else output.after(control);
@@ -193,6 +195,7 @@
       subtitle.style.cssText = "font-size:.8rem;color:#756e69;margin-top:.35rem;";
       subtitle.textContent = personalityRoot
         ? (isSwedish() ? "Personlighet · Samtliga AI-insikter" : "Personality · All AI insights")
+        : motivationRoot ? (isSwedish() ? "Motivation · Samtliga AI-insikter" : "Motivation · All AI insights")
         : (card.querySelector("[data-overview-interpretation-title]")?.textContent.trim() || "");
       titles.append(kicker, title, subtitle);
       const close = document.createElement("button");
@@ -227,7 +230,7 @@
         panel.textContent = sv ? "Hämtar underlag…" : "Loading sources…";
         try {
           const endpoint = new URL(url, window.location.origin);
-          endpoint.searchParams.set("overview_sources", personalityRoot ? "personality" : card.dataset.overviewInterpretationCard);
+          endpoint.searchParams.set("overview_sources", personalityRoot ? "personality" : motivationRoot ? "motivation" : card.dataset.overviewInterpretationCard);
           const response = await fetch(endpoint, {credentials: "same-origin", headers: {"X-Requested-With": "XMLHttpRequest"}});
           if (!response.ok) throw new Error("Sources unavailable");
           const data = await response.json();
@@ -287,7 +290,7 @@
             const description = document.createElement("div");
             description.style.cssText = "font-weight:400;font-size:.76rem;color:#756e69;line-height:1.55;margin-top:.25rem;";
             const descriptions = sv ? {
-              personality_summary: "Resultatsammanfattningar per drag, inte råa STEN-värden.",
+              personality_summary: "Kandidatspecifika resultatsammanfattningar för personlighetsdragen.",
               personality_indicators: "Tolkningar av indikatorresultat från testet.",
               general_notes: "Det allmänna intervjuunderlaget ingick.",
               question_notes: "Sparade svar med tillhörande intervjufrågor ingick.",
@@ -296,7 +299,7 @@
               motivation: "Resultatvärden för samtliga motivationsfaktorer samt beskrivningar och definitioner av de tre högst och tre lägst rankade faktorerna.",
               cognitive: "De percentilvärden som ingick i anropet.",
             } : {
-              personality_summary: "Result summaries per trait, not raw STEN scores.",
+              personality_summary: "Candidate-specific summaries of personality trait results.",
               personality_indicators: "Interpretations of assessment indicator results.",
               general_notes: "General interview notes were included.",
               question_notes: "Saved answers and their corresponding questions were included.",
@@ -378,6 +381,11 @@
               ? "Detta underlag gäller den gemensamma genereringen av övergripande tolkning, kombinerade drag, samspel med motivation samt potentiella styrkor och utvecklingsområden. Källorna är inte kopplade till enskilda slutsatser."
               : "These sources apply to the shared generation of the overall interpretation, combined traits, interaction with motivation, and potential strengths and development areas. Sources are not attributed to individual conclusions.";
             panel.replaceChildren(scope, heading, list, date, note);
+          } else if (motivationRoot) {
+            const scope = document.createElement("p");
+            scope.className = "text-muted small";
+            scope.textContent = sv ? "Underlaget gäller den gemensamma genereringen av motivationstolkningen och tillhörande AI-insikter." : "These sources apply to the shared generation of the motivation interpretation and related AI insights.";
+            panel.replaceChildren(scope, heading, list, date, note);
           } else {
             panel.replaceChildren(heading, list, date, note);
           }
@@ -386,7 +394,7 @@
         }
       });
     }
-    const visible = hasGeneratedText(output) && (!personalityRoot || personalityRoot.dataset.status === "completed");
+    const visible = hasGeneratedText(output) && (!areaRoot || areaRoot.dataset.status === "completed");
     if (control.hidden === visible) control.hidden = !visible;
     const version = output.textContent.trim();
     if (control.dataset.outputVersion !== version) {
@@ -690,7 +698,8 @@
 
   let scheduled = false;
   function syncPersonalityActions(root) {
-    const refresh = root.querySelector("[data-personality-ai-regenerate]");
+    const refreshSelector = root.matches("[data-motivation-ai-root]") ? "[data-motivation-ai-regenerate]" : "[data-personality-ai-regenerate]";
+    const refresh = root.querySelector(refreshSelector);
     if (!refresh) return;
     let menu = root.querySelector("[data-personality-actions]");
     if (!menu) {
@@ -718,7 +727,7 @@
     const items = menu.querySelector(".talena-overview-actions__items");
     const sv = isSwedish();
     const actions = [
-      ["refresh", "[data-personality-ai-regenerate]", sv ? "Uppdatera tolkning" : "Update interpretation", '<path d="M20 7v5h-5M4 17v-5h5M5.5 8a7 7 0 0 1 11.6-2L20 12M4 12l2.9 6A7 7 0 0 0 18.5 16"/>'],
+      ["refresh", refreshSelector, sv ? "Uppdatera tolkning" : "Update interpretation", '<path d="M20 7v5h-5M4 17v-5h5M5.5 8a7 7 0 0 1 11.6-2L20 12M4 12l2.9 6A7 7 0 0 0 18.5 16"/>'],
       ["sources", "[data-overview-sources-control]", sv ? "Visa underlag" : "View sources", '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'],
       ["pdf", "[data-candidate-pdf-toolbar] button", sv ? "Ladda ner PDF" : "Download PDF", '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 12v6m-3-3 3 3 3-3"/>'],
     ];
@@ -767,7 +776,7 @@
     syncOverviewInterpretations();
     RULES.forEach((rule) => markRule(...rule));
     document.querySelectorAll("[data-candidate-insights-workspace] [data-overview-interpretation-card]").forEach(syncOverviewMenu);
-    document.querySelectorAll("[data-candidate-insights-workspace] [data-personality-ai-root]").forEach(syncPersonalityActions);
+    document.querySelectorAll("[data-candidate-insights-workspace] :is([data-personality-ai-root], [data-motivation-ai-root])").forEach(syncPersonalityActions);
     markRichTextHeadings();
     markManagerReportBlocks();
   }
@@ -784,15 +793,15 @@
   function start() {
     const styles = document.createElement("style");
     styles.textContent = `
-      [data-personality-ai-root] .talena-personality-native-action { display:none!important; }
-      [data-personality-ai-root] .talena-personality-actions { position:relative; top:auto; right:auto; flex:0 0 auto; align-self:center; }
-      [data-personality-ai-root] .talena-personality-actions > summary { width:42px; height:42px; border-radius:12px; }
-      [data-personality-ai-root] .talena-personality-actions .talena-overview-actions__items { top:48px; }
-      [data-personality-ai-root] .talena-personality-actions > summary:hover { background:#fff2ef; color:#a84940; }
+      :is([data-personality-ai-root], [data-motivation-ai-root]) .talena-personality-native-action { display:none!important; }
+      :is([data-personality-ai-root], [data-motivation-ai-root]) .talena-personality-actions { position:relative; top:auto; right:auto; flex:0 0 auto; align-self:center; }
+      :is([data-personality-ai-root], [data-motivation-ai-root]) .talena-personality-actions > summary { width:42px; height:42px; border-radius:12px; }
+      :is([data-personality-ai-root], [data-motivation-ai-root]) .talena-personality-actions .talena-overview-actions__items { top:48px; }
+      :is([data-personality-ai-root], [data-motivation-ai-root]) .talena-personality-actions > summary:hover { background:#fff2ef; color:#a84940; }
 
-      [data-personality-ai-root] .talena-personality-source-control { margin:0!important; align-self:center!important; min-height:36px; white-space:nowrap; }
-      [data-personality-ai-root] .talena-personality-source-control[hidden] { display:none!important; }
-      [data-personality-ai-root] .talena-personality-source-control:hover { background:#fff2ef!important; border-color:#e7bab3!important; }
+      :is([data-personality-ai-root], [data-motivation-ai-root]) .talena-personality-source-control { margin:0!important; align-self:center!important; min-height:36px; white-space:nowrap; }
+      :is([data-personality-ai-root], [data-motivation-ai-root]) .talena-personality-source-control[hidden] { display:none!important; }
+      :is([data-personality-ai-root], [data-motivation-ai-root]) .talena-personality-source-control:hover { background:#fff2ef!important; border-color:#e7bab3!important; }
 
       .talena-overview-confirm { width:min(440px,calc(100vw - 32px)); max-height:85dvh; overflow:auto; border:1px solid #e6dfda; border-radius:18px; padding:26px; background:#fff; color:#25211f; font-family:inherit; box-shadow:0 24px 80px #29201c33; }
       .talena-overview-confirm::backdrop { background:rgba(35,29,26,.42); }
@@ -821,9 +830,9 @@
       .talena-overview-actions > summary { list-style:none; display:grid; place-items:center; width:30px; height:30px; border:1px solid #e6dfda; border-radius:8px; background:#fff; color:#615b56; cursor:pointer; font-size:22px; line-height:1; }
       .talena-overview-actions > summary::-webkit-details-marker { display:none; }
       .talena-overview-actions__items { position:absolute; right:0; top:36px; width:214px; max-width:calc(100vw - 48px); padding:5px; background:#fff; border:1px solid #e6dfda; border-radius:11px; box-shadow:0 6px 22px #29201c16; }
-      :is([data-overview-interpretation-card], [data-personality-ai-root]) .talena-overview-actions__items > .talena-overview-actions__item { display:flex; align-items:center; justify-content:flex-start; gap:10px; width:100%; min-height:36px; box-sizing:border-box; text-align:left; padding:8px 10px; margin:0; border:0; background:transparent; color:#423936; font:inherit; font-size:.78rem; font-weight:500; line-height:1.35; text-decoration:none; border-radius:6px; cursor:pointer; box-shadow:none; }
+      :is([data-overview-interpretation-card], [data-personality-ai-root], [data-motivation-ai-root]) .talena-overview-actions__items > .talena-overview-actions__item { display:flex; align-items:center; justify-content:flex-start; gap:10px; width:100%; min-height:36px; box-sizing:border-box; text-align:left; padding:8px 10px; margin:0; border:0; background:transparent; color:#423936; font:inherit; font-size:.78rem; font-weight:500; line-height:1.35; text-decoration:none; border-radius:6px; cursor:pointer; box-shadow:none; }
       .talena-overview-actions__icon { width:16px; height:16px; flex:0 0 16px; color:#a84940; }
-      :is([data-overview-interpretation-card], [data-personality-ai-root]) .talena-overview-actions__items > .talena-overview-actions__item:hover:not(:disabled) { background:#fff2ef; color:#a84940; }
+      :is([data-overview-interpretation-card], [data-personality-ai-root], [data-motivation-ai-root]) .talena-overview-actions__items > .talena-overview-actions__item:hover:not(:disabled) { background:#fff2ef; color:#a84940; }
       .talena-overview-actions__item:focus-visible, .talena-overview-actions > summary:focus-visible { outline:2px solid #a84940; outline-offset:1px; }
       .talena-overview-actions__items .talena-overview-actions__item:disabled { opacity:.5; cursor:wait; }
       .talena-overview-actions__items [hidden], .talena-overview-refresh-progress[hidden] { display:none!important; }
