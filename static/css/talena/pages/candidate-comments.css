@@ -1,64 +1,60 @@
 .comment-inbox{max-width:1180px;margin:0 auto}
-.comment-inbox-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 24px}
-.comment-inbox-accent{color:#b45f55}
-.comment-inbox-panel{padding:0;overflow:hidden}
-.comment-inbox-filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:20px;border-bottom:1px solid #e8e3df}
-.comment-inbox-switch{display:flex;background:#f6f4f1;border:1px solid #e8e3df;padding:4px;border-radius:10px;gap:3px}
-.comment-inbox-switch button{border:1px solid transparent;background:transparent;padding:7px 12px;border-radius:7px;font:inherit;font-size:.8rem;color:#615b55;cursor:pointer}
-.comment-inbox-switch button.active{background:#fff;border-color:#e8e3df;color:#a84940;font-weight:600}
-.comment-inbox-filters input{flex:1;min-width:145px;width:auto}
-.comment-inbox-filters select{max-width:240px;width:auto}
-.comment-inbox-row{display:flex;gap:14px;padding:22px;border-bottom:1px solid #eeeae7}
-.comment-inbox-row.is-unread{background:#fffcfb}
-.comment-inbox-avatar{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:50%;background:#faeae5;color:#a84940;font-weight:600;font-size:.8rem}
-.comment-inbox-content{min-width:0;flex:1}
-.comment-inbox-row-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px;flex-wrap:wrap}
-.comment-inbox-meta,.comment-inbox-row time{font-size:.76rem;color:#756e69}
-.comment-inbox-unread{display:inline-block;margin-left:8px;font-size:.68rem;color:#a84940;font-weight:600}
-.comment-inbox-unread:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff8074;margin-right:5px}
-.comment-inbox-area{display:inline-block;background:#f5f2ef;border:1px solid #e8e3df;border-radius:20px;padding:3px 9px;font-size:.72rem;color:#625b56}
-.comment-inbox-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin:10px 0 14px}
-.comment-inbox-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.comment-inbox-link{padding:0;background:transparent;border:0;color:#a84940;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer}
-.comment-inbox-link svg{width:14px;height:14px}
-.comment-inbox-empty{text-align:center;padding:56px 24px;color:#756e69}
-.comment-inbox-empty svg{width:36px;height:36px;margin-bottom:14px;color:#a84940}
-.comment-inbox-empty h3{font-size:1.05rem;color:#302d2b}
-.comment-inbox-pagination{display:flex;align-items:center;justify-content:center;gap:16px;padding:18px}
-@media(max-width:640px){.comment-inbox-filters{padding:14px;gap:8px}.comment-inbox-switch{width:100%}.comment-inbox-filters select{max-width:100%;flex:1}.comment-inbox-row{padding:16px 12px;gap:9px}.comment-inbox-avatar{width:32px;height:32px;flex-basis:32px}.comment-inbox-stats{gap:8px}}
+.comment-inbox .dashboard-hero{margin-bottom:28px}
+.comment-inbox .comment-inbox-panel{padding:0;background:#fff;border:1px solid #e6e1dc;border-radius:15px;overflow:hidden;box-shadow:0 3px 12px #29201c05}
+.comment-inbox .comment-inbox-filters{display:flex;align-items:center;gap:12px;padding:17px 20px;border-bottom:1px solid #eae6e2;flex-wrap:wrap}
+.comment-inbox-switch{display:flex;gap:3px;padding:4px;background:#f5f3f0;border:1px solid #e9e4df;border-radius:9px}
+.comment-inbox-switch button{border:1px solid transparent;background:none;color:#69625d;border-radius:6px;padding:8px 11px;font:inherit;font-size:.78rem;white-space:nowrap;cursor:pointer}
+.comment-inbox-switch button.active{background:#fff;border-color:#e8e2dd;color:#a34c43;font-weight:600}
+.comment-inbox-count{margin-left:4px;font-variant-numeric:tabular-nums}
+.comment-inbox .comment-inbox-filters input{flex:1;min-width:170px;width:auto}
+.comment-inbox .comment-inbox-filters select{max-width:240px;width:auto}
+.comment-inbox .comment-inbox-filters :is(.form-control,.form-select,.btn){height:42px;min-height:42px}
+.comment-inbox-split{display:grid;grid-template-columns:minmax(290px,38%) minmax(0,1fr);min-height:520px}
+.comment-inbox-list{border-right:1px solid #eae6e2;max-height:640px;overflow:auto;min-width:0}
+.comment-inbox-listhead{padding:14px 20px;color:#827a74;font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid #eeeae7}
+.comment-inbox .comment-inbox-entry{width:100%;border:0;border-bottom:1px solid #eeeae7;background:#fff;text-align:left;display:grid;grid-template-columns:34px minmax(0,1fr);gap:11px;padding:15px 18px;position:relative;color:#282522;text-decoration:none}
+.comment-inbox .comment-inbox-entry:hover{background:#faf9f7;text-decoration:none}
+.comment-inbox .comment-inbox-entry.selected{background:#fcf1ed;box-shadow:inset 3px 0 #c66d60}
+.comment-inbox-avatar{background:#f8e9e3;color:#a65348;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:700;flex:none}
+.comment-inbox-entry-content{min-width:0}
+.comment-inbox-entry-line{display:flex;align-items:center;gap:8px}
+.comment-inbox-entry-line strong{font-size:.86rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.comment-inbox-entry.is-unread strong{font-weight:750}
+.comment-inbox-entry-line time{margin-left:auto;font-size:.68rem;color:#817870;white-space:nowrap;font-variant-numeric:tabular-nums}
+.comment-inbox-dot{display:inline-block;width:7px;height:7px;background:#d47869;border-radius:50%;flex:none}
+.comment-inbox-project{font-size:.72rem;color:#80766e;margin:4px 0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.comment-inbox-preview{font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#5d5752;margin-top:8px}
+.comment-inbox-area{display:inline-flex;align-items:center;gap:5px;font-size:.68rem;font-weight:600;padding:3px 7px;border-radius:5px;background:#f1efec;color:#6b625a;line-height:1.4}
+.comment-inbox-area[data-area="personality"]{background:#f8eae5;color:#9d584a}
+.comment-inbox-area[data-area="motivation"]{background:#f4efe2;color:#8c713e}
+.comment-inbox-area[data-area="skills"]{background:#eaf0f6;color:#4b6a87}
+.comment-inbox-detail{padding:30px 34px;min-width:0;max-height:640px;overflow:auto}
+.comment-inbox-detail-head{display:flex;align-items:center;gap:12px}
+.comment-inbox-detail-head .comment-inbox-avatar{width:46px;height:46px;font-size:.9rem}
+.comment-inbox-detail-identity{flex:1;min-width:0;overflow-wrap:anywhere}
+.comment-inbox-detail-identity h2{font-size:1.2rem;font-weight:700;letter-spacing:-.02em;margin:0 0 3px}
+.comment-inbox-meta,.comment-inbox-detail-meta time{color:#79736f;font-size:.78rem}
+.comment-inbox-menu{position:relative;flex:none}
+.comment-inbox-menu summary{list-style:none;border:1px solid #e6e1dc;border-radius:9px;width:38px;height:38px;display:grid;place-items:center;font-size:21px;cursor:pointer}
+.comment-inbox-menu summary::-webkit-details-marker{display:none}
+.comment-inbox-menu summary::marker{content:""}
+.comment-inbox-menu-items{position:absolute;right:0;top:44px;min-width:185px;background:#fff;border:1px solid #e6e1dc;border-radius:9px;box-shadow:0 5px 20px #0001;padding:5px;z-index:2}
+.comment-inbox-menu-items button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px;border-radius:5px;font:inherit;font-size:.78rem;color:#423936;cursor:pointer}
+.comment-inbox-menu-items button:hover{background:#fcf1ed}
+.comment-inbox-detail-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0;padding-bottom:20px;border-bottom:1px solid #eae6e2}
+.comment-inbox-bodylabel{font-size:.7rem;letter-spacing:.05em;color:#857c75;text-transform:uppercase;font-weight:600}
+.comment-inbox-bodytext{font-size:.97rem;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 28px;color:#282522}
+.comment-inbox-primary{background:#ad5a4f;color:white;border:0;border-radius:8px;padding:11px 15px;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer}
+.comment-inbox-primary:hover{background:#984b40}
+.comment-inbox-hint{margin-top:22px;padding-top:16px;border-top:1px solid #eeeae7;color:#817870;font-size:.72rem}
+.comment-inbox-empty{text-align:center;padding:35px 20px;color:#827a74;font-size:.85rem}
+.comment-inbox-empty svg{width:30px;height:30px;margin-bottom:12px;color:#a84940}
+.comment-inbox-empty h3{font-size:1rem}
+.comment-inbox-back{display:none}
+.comment-inbox-pagination{display:flex;align-items:center;justify-content:center;gap:16px;padding:14px;border-top:1px solid #eeeae7}
+.comment-inbox :is(a,button,summary):focus-visible{outline:2px solid #b65f53;outline-offset:-2px}
+@media(max-width:900px){.comment-inbox-split{grid-template-columns:minmax(260px,42%) minmax(0,1fr)}.comment-inbox-detail{padding:24px}}
+@media(max-width:720px){.comment-inbox-split{grid-template-columns:1fr;min-height:320px}.comment-inbox-list{border-right:0;max-height:none}.comment-inbox-detail{display:none;max-height:none;padding:22px}.comment-inbox-split.show-detail .comment-inbox-list{display:none}.comment-inbox-split.show-detail .comment-inbox-detail{display:block}.comment-inbox-back{display:inline-block;color:#a65348;margin-bottom:20px;font-size:.8rem}.comment-inbox .comment-inbox-filters{padding:12px;gap:8px}.comment-inbox .comment-inbox-filters input{flex-basis:100%}.comment-inbox .comment-inbox-filters select{max-width:100%;flex:1}.comment-inbox-entry-line time{font-size:.68rem}}
 
-
-/* Compact inbox layout: identity and metadata first, message second. */
-.comment-inbox .comment-inbox-filters .form-control,
-.comment-inbox .comment-inbox-filters .form-select,
-.comment-inbox .comment-inbox-filters > .btn {height:44px;min-height:44px;}
-.comment-inbox .comment-inbox-row {position:relative;background:#fff;padding:19px 24px;gap:14px;}
-.comment-inbox .comment-inbox-row.is-unread {background:#fffaf8;}
-.comment-inbox .comment-inbox-row.is-unread::before {content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#df8b7f;}
-.comment-inbox .comment-inbox-row-head {align-items:center;margin-bottom:12px;gap:10px;}
-.comment-inbox .comment-inbox-avatar {width:42px;height:42px;flex-basis:42px;}
-.comment-inbox-name {display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:.95rem;color:#282522;}
-.comment-inbox-name strong {font-weight:650;}
-.comment-inbox .comment-inbox-meta {margin-top:3px;font-size:.78rem;}
-.comment-inbox .comment-inbox-unread {margin:0;font-size:.69rem;background:#fbe8e2;color:#96483f;border-radius:20px;padding:3px 8px;line-height:1.4;}
-.comment-inbox-metadata {display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
-.comment-inbox .comment-inbox-area {display:inline-flex;align-items:center;gap:5px;border:1px solid #e6dfda;background:#f7f5f2;color:#625b56;border-radius:6px;padding:5px 8px;font-size:.71rem;font-weight:550;line-height:1.3;}
-.comment-inbox-area svg {width:13px;height:13px;flex:0 0 13px;}
-.comment-inbox-area[data-area="personality"] {background:#f9eee9;color:#96584a;border-color:#efded5;}
-.comment-inbox-area[data-area="motivation"] {background:#f4efe4;color:#826638;border-color:#e9dfca;}
-.comment-inbox-area[data-area="skills"] {background:#edf1f7;color:#486785;border-color:#dbe4ef;}
-.comment-inbox .comment-inbox-row time {white-space:nowrap;font-variant-numeric:tabular-nums;}
-.comment-inbox-message {background:#f8f7f5;border:1px solid #ece8e4;border-radius:8px;padding:11px 14px;}
-.comment-inbox .comment-inbox-message .comment-inbox-text {margin:0;color:#36312e;font-size:.88rem;line-height:1.55;}
-.comment-inbox .comment-inbox-actions {margin-top:10px;justify-content:flex-end;gap:10px;}
-.comment-inbox .comment-inbox-link,.comment-inbox-read {display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid #e8dfd9;border-radius:7px;background:#fff;font:inherit;font-size:.74rem;line-height:1.35;cursor:pointer;color:#a84940;font-weight:550;}
-.comment-inbox-read {color:#625b56;font-weight:500;}
-.comment-inbox-read svg,.comment-inbox .comment-inbox-link svg {width:14px;height:14px;flex:0 0 14px;}
-.comment-inbox .comment-inbox-link:hover,.comment-inbox-read:hover {background:#fdf0eb;border-color:#e9cbc3;color:#963e35;}
-@media(max-width:640px){
- .comment-inbox .comment-inbox-row {padding:15px 12px;gap:9px;}
- .comment-inbox .comment-inbox-avatar {width:32px;height:32px;flex-basis:32px;}
- .comment-inbox-metadata {gap:8px;}
- .comment-inbox .comment-inbox-actions {justify-content:flex-start;}
- .comment-inbox .comment-inbox-filters .form-select {max-width:100%;}
-}
+.comment-inbox-entry-form{margin:0;padding:0}
+.comment-inbox .comment-inbox-entry{font:inherit;cursor:pointer;border-radius:0}

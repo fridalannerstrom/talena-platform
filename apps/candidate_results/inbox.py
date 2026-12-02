@@ -34,7 +34,7 @@ def unread_comment_count(user):
 def candidate_comments(request):
     queries = comment_queries(request.user)
     if request.method == "POST":
-        if request.POST.get("action") not in {"read", "open"}:
+        if request.POST.get("action") not in {"read", "unread", "open", "select"}:
             raise Http404
         area = request.POST.get("area")
         if area not in {"personality", "skills", "motivation", "experience"}:
@@ -48,11 +48,13 @@ def candidate_comments(request):
         row = queries[area == "experience"].filter(snapshot_id=snapshot_id, area=area).select_related("snapshot").first()
         if row is None:
             raise Http404
-        # A concurrent candidate edit must remain unread.
-        CandidateCommentRead.objects.update_or_create(
-            user=request.user, snapshot_id=snapshot_id, area=area,
-            defaults={"seen_updated_at": row.updated_at},
-        )
+        if request.POST.get("action") == "unread":
+            CandidateCommentRead.objects.filter(user=request.user, snapshot_id=snapshot_id, area=area).delete()
+        else:
+            CandidateCommentRead.objects.update_or_create(
+                user=request.user, snapshot_id=snapshot_id, area=area,
+                defaults={"seen_updated_at": row.updated_at},
+            )
         if request.POST.get("action") == "open":
             params = {"open_candidate": row.snapshot.candidate_id, "comment_area": area}
             return redirect(reverse("processes:process_detail", args=[row.snapshot.process_id]) + "?" + urlencode(params))
@@ -61,6 +63,7 @@ def candidate_comments(request):
             "project": request.POST.get("project", ""),
             "q": request.POST.get("q", ""),
             "page": request.POST.get("page", "1"),
+            "message": f"{snapshot_id}-{area}",
         }))
 
     total = sum(q.count() for q in queries)
@@ -78,24 +81,44 @@ def candidate_comments(request):
               "snapshot__candidate__first_name", "snapshot__candidate__last_name",
               "snapshot__process__name")
     selected = []
+    detail_queries = []
     for query in queries:
-        if status == "unread":
-            query = query.filter(is_read=False)
         if project:
             query = query.filter(snapshot__process_id=project)
         for token in search.split():
             query = query.filter(Q(snapshot__candidate__first_name__icontains=token) |
-                                 Q(snapshot__candidate__last_name__icontains=token))
+                                 Q(snapshot__candidate__last_name__icontains=token) |
+                                 Q(comment__icontains=token) | Q(snapshot__process__name__icontains=token))
+        detail_queries.append(query)
+        if status == "unread":
+            query = query.filter(is_read=False)
         selected.append(query.order_by().values(*fields))
     combined = selected[0].union(selected[1], all=True).order_by("-updated_at", "-snapshot_id", "area")
     page = Paginator(combined, 20).get_page(request.GET.get("page"))
     sv = (get_language() or "").startswith("sv")
     labels = dict(personality="Personlighet", skills="Färdighet", motivation="Motivation", experience="Testupplevelse") if sv else dict(personality="Personality", skills="Skills", motivation="Motivation", experience="Test experience")
-    rows = []
-    for item in page.object_list:
+    def format_row(item):
         name = " ".join(filter(None, (item["snapshot__candidate__first_name"], item["snapshot__candidate__last_name"])))
-        rows.append(dict(item, name=name, initials="".join(p[0] for p in name.split()[:2]).upper(), project_name=item["snapshot__process__name"], label=labels.get(item["area"], item["area"])))
+        return dict(item, name=name, initials="".join(p[0] for p in name.split()[:2]).upper(),
+                    project_name=item["snapshot__process__name"], label=labels.get(item["area"], item["area"]),
+                    message_key=f'{item["snapshot_id"]}-{item["area"]}')
+
+    rows = [format_row(item) for item in page.object_list]
+    requested = request.GET.get("message", "")
+    active = next((row for row in rows if row["message_key"] == requested), None)
+    if active is None and status == "unread" and requested:
+        # Keep the explicitly opened message visible even after it leaves the unread list.
+        snapshot, _, area = requested.partition("-")
+        if snapshot.isascii() and snapshot.isdecimal() and len(snapshot) <= 18 and area in labels:
+            item = detail_queries[area == "experience"].filter(
+                snapshot_id=int(snapshot), area=area
+            ).values(*fields).first()
+            if item:
+                active = format_row(item)
+    if active is None and rows:
+        active = rows[0]
     return render(request, "customer/core/candidate_comments.html", {
+        "active_message": active,
         "rows": rows, "page_obj": page, "total": total, "unread": unread,
         "status": status, "search": search, "project": project,
         "projects": project_options, "filters": urlencode({"status": status, "q": search, "project": project}),

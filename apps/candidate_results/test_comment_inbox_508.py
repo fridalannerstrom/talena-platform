@@ -51,3 +51,29 @@ class CandidateCommentInboxTests(TestCase):
         self.assertEqual(response.context["total"], 0)
         self.assertNotContains(response, "Submitted reflection")
         self.assertEqual(self.client.post(self.url, {"snapshot": self.snapshot.pk, "area": "personality", "action": "read"}).status_code, 404)
+
+
+    def test_latest_message_is_selected_without_reading(self):
+        self.client.force_login(self.user)
+        response = self.client.get(self.url)
+        self.assertEqual(response.context["active_message"]["message_key"], response.context["rows"][0]["message_key"])
+        self.assertEqual(unread_comment_count(self.user), 2)
+
+    def test_select_unread_message_keeps_detail_visible(self):
+        self.client.force_login(self.user)
+        response = self.client.post(self.url, {
+            "snapshot": self.snapshot.pk, "area": "personality",
+            "action": "select", "status": "unread",
+        }, follow=True)
+        self.assertEqual(response.context["active_message"]["area"], "personality")
+        self.assertTrue(response.context["active_message"]["is_read"])
+        self.assertEqual(len(response.context["rows"]), 1)
+        self.assertEqual(unread_comment_count(self.colleague), 2)
+        self.client.post(self.url, {"snapshot": self.snapshot.pk, "area": "personality", "action": "unread"})
+        self.assertEqual(unread_comment_count(self.user), 2)
+
+    def test_search_comment_text(self):
+        self.client.force_login(self.user)
+        response = self.client.get(self.url, {"q": "Submitted reflection"})
+        self.assertEqual(len(response.context["rows"]), 1)
+        self.assertEqual(response.context["active_message"]["area"], "personality")
