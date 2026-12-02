@@ -89,6 +89,92 @@
 
     let state = getSaved(source);
     let busy = false;
+    const sourceButton = el("button", "after-interview-overall__sources");
+    sourceButton.type = "button";
+    sourceButton.dataset.overallPictureSources = "";
+    sourceButton.textContent = tr("Visa underlag", "View sources");
+    header.append(sourceButton);
+    sourceButton.addEventListener("click", () => {
+      const dialog = el("dialog", "talena-overview-source-dialog");
+      dialog.style.cssText = "width:min(540px,calc(100vw - 32px));max-height:85dvh;overflow:auto;padding:24px;border:1px solid #e6dfda;border-radius:18px;background:#fff;color:#25211f;box-shadow:0 24px 80px #29201c33;";
+      const top = el("div", "d-flex justify-content-between align-items-start gap-3");
+      const titles = el("div");
+      const kicker = el("div", "small", "AI-TRANSPARENS");
+      kicker.style.cssText = "color:#a84940;font-weight:700;letter-spacing:.08em;font-size:.68rem;margin-bottom:.35rem;";
+      const heading = el("h2", "", tr("Underlag för AI-insikten", "Sources for the AI insight"));
+      heading.style.cssText = "font-size:1.25rem;font-weight:700;margin:0;";
+      titles.append(kicker, heading, el("p", "small text-muted", tr("Helhetsbild", "Overall picture")));
+      const close = el("button", "btn btn-light", "×");
+      close.type = "button";
+      close.setAttribute("aria-label", tr("Stäng", "Close"));
+      close.addEventListener("click", () => dialog.close());
+      top.append(titles, close);
+      dialog.append(top);
+      const sectionNames = Object.fromEntries(SECTIONS.map(([key,s,e]) => [key,tr(s,e)]));
+      const labels = {
+        skills:tr("Färdighetsresultat", "Skills results"),
+        motivation:tr("Motivationsfaktorer", "Motivation factors"),
+        personality:tr("Resultatsammanfattningar", "Result summaries"),
+        notes:tr("Intervjuunderlag", "Interview notes"),
+        answers:tr("Sparade intervjusvar och anteckningar", "Saved interview answers and notes"),
+        purpose:tr("Projektets syfte", "Project purpose"),
+      };
+      const descriptions = {
+        skills:tr("Testbeskrivningar och resultatens tillhörande tolkningstexter.", "Assessment descriptions and corresponding result interpretations."),
+        motivation:tr("Namn och definitioner för de högst rankade motivationsfaktorerna.", "Names and definitions of the highest-ranked motivation factors."),
+        personality:tr("Kandidatspecifika resultatsammanfattningar och indikatorbeskrivningar för aktuella personlighetsdrag.", "Candidate-specific summaries and indicator descriptions for relevant traits."),
+        notes:tr("Intervjuanteckningar för det aktuella testområdet.", "Interview notes for this assessment area."),
+        answers:tr("Sparade svar tillsammans med tillhörande frågor inom testområdet.", "Saved answers with their associated questions in this assessment area."),
+      };
+      const tabKeys = {skills:"cognitive",motivation:"motivation",personality:"personality",notes:"after-interview",answers:"prepare-interview"};
+      const purposeLabels = {"Recruitment":"Rekrytering","Team Development":"Teamutveckling","Leadership Development":"Ledarutveckling","Flexible Process":"Flexibel process"};
+      const candidateMatch = (root?.dataset.postInterviewRegenerateUrl || "").match(/\/candidates\/(\d+)\//);
+      let found = false;
+      for (const [key] of SECTIONS) {
+        const section = state.sections?.[key];
+        if (!section) continue;
+        const units = key === "synthesis" ? (section.text ? [section] : []) : (section.items || []).filter(item => item.testbild || item.intervjun);
+        if (!units.length) continue;
+        found = true;
+        const groupTitle = el("h3", "", sectionNames[key]);
+        groupTitle.style.cssText = "font-size:.9rem;font-weight:700;margin:18px 0 8px;";
+        dialog.append(groupTitle);
+        const tracked = units.filter(unit => unit._sources?.version === 1);
+        const groups = new Map();
+        for (const unit of tracked) {
+          for (const group of unit._sources.groups || []) {
+            const id = group.key + ":" + (group.detail || "");
+            if (!groups.has(id)) groups.set(id, group);
+          }
+        }
+        for (const group of groups.values()) {
+          const box = el("div");
+          box.style.cssText = "padding:13px 15px;border:1px solid #e6dfda;border-radius:11px;background:#faf9f7;margin-bottom:8px;";
+          const label = key === "synthesis" ? sectionNames[group.key] : labels[group.key];
+          box.append(el("strong", "", label || group.key));
+          const desc = key === "synthesis" ? tr("Tidigare genererade deltexter: Testbild och Intervjun.", "Previously generated section texts: assessment picture and interview.") : descriptions[group.key];
+          if (desc) box.append(el("div", "small text-muted mt-1", desc));
+          if (group.key === "purpose" && group.detail) box.append(el("div", "small mt-1", sv() ? (purposeLabels[group.detail] || group.detail) : group.detail));
+          if (key !== "synthesis" && tabKeys[group.key] && candidateMatch && document.querySelector(".js-open-candidate[data-candidate-id]")) {
+            const url = new URL(location.href);
+            url.searchParams.delete("focus_candidate");
+            url.searchParams.set("open_candidate", candidateMatch[1]);
+            url.searchParams.set("source_tab", tabKeys[group.key]);
+            url.hash = group.key === "personality" ? "#personality-view-descriptions" : "";
+            const link = el("a", "talena-overview-source-link", tr("Öppna källa ↗", "Open source ↗"));
+            link.href = url.href; link.target = "_blank"; link.rel = "noopener noreferrer";
+            box.append(link);
+          }
+          dialog.append(box);
+        }
+        if (tracked.length !== units.length) dialog.append(el("p", "small text-muted", tr("Underlag saknas för en eller flera tidigare genererade delar. Uppdatera Helhetsbilden för att registrera det.", "Sources were not recorded for one or more earlier sections. Regenerate the Overall picture to record them.")));
+      }
+      if (!found) dialog.append(el("p", "small text-muted", tr("Underlag är inte registrerat för denna version. Generera Helhetsbilden för att registrera det.", "Sources were not recorded for this version. Generate the Overall picture to record them.")));
+      dialog.append(el("p", "small text-muted mt-3 mb-0", tr("Visar registrerade typer av underlag, inte vilka slutsatser modellen drog från varje källa. Länkar öppnar aktuellt underlag, som kan ha ändrats sedan genereringen.", "Shows recorded input categories, not the conclusions drawn from individual sources. Links open current material, which may have changed since generation.")));
+      document.body.append(dialog);
+      dialog.addEventListener("close", () => dialog.remove(), {once:true});
+      dialog.showModal();
+    });
     const statusText = {
       generating: tr("Genereras…", "Generating…"),
       completed: tr("Klar", "Ready"),
