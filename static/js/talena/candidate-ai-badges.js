@@ -446,6 +446,62 @@
     return menu;
   }
 
+  function confirmOverviewRefresh(card, key, hasResult) {
+    const sv = isSwedish();
+    const area = ({personality:sv?"Personlighet":"Personality",motivation:"Motivation",cognitive:sv?"Färdighet":"Skills"})[key];
+    return new Promise(resolve => {
+      const dialog = document.createElement("dialog");
+      dialog.className = "talena-overview-confirm";
+      const form = document.createElement("form");
+      form.method = "dialog";
+      const icon = document.createElement("div");
+      icon.className = "talena-overview-confirm__icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 8a7 7 0 0 1 11.6-2L20 12M4 12l2.9 6A7 7 0 0 0 18.5 16"/></svg>';
+      const eyebrow = document.createElement("div");
+      eyebrow.className = "talena-overview-confirm__eyebrow";
+      eyebrow.textContent = area;
+      const title = document.createElement("h2");
+      title.id = "talena-overview-confirm-" + (++personalityHelpSequence);
+      title.textContent = hasResult ? (sv ? "Uppdatera AI-tolkning?" : "Update AI interpretation?") : (sv ? "Generera AI-tolkning?" : "Generate AI interpretation?");
+      dialog.setAttribute("aria-labelledby", title.id);
+      const description = document.createElement("p");
+      description.id = title.id + "-description";
+      description.textContent = hasResult
+        ? (sv ? "Talena skapar en ny tolkning utifrån det aktuella underlaget. Den befintliga tolkningen ersätts." : "Talena will create a new interpretation using the current evidence. The existing interpretation will be replaced.")
+        : (sv ? "Talena skapar en tolkning utifrån det aktuella underlaget." : "Talena will create an interpretation using the current evidence.");
+      dialog.setAttribute("aria-describedby", description.id);
+      const actions = document.createElement("div");
+      actions.className = "talena-overview-confirm__actions";
+      const cancel = document.createElement("button");
+      cancel.type = "submit";
+      cancel.value = "cancel";
+      cancel.autofocus = true;
+      cancel.textContent = sv ? "Avbryt" : "Cancel";
+      const confirm = document.createElement("button");
+      confirm.type = "submit";
+      confirm.value = "confirm";
+      confirm.className = "talena-overview-confirm__primary";
+      confirm.textContent = hasResult ? (sv ? "Uppdatera tolkning" : "Update interpretation") : (sv ? "Generera tolkning" : "Generate interpretation");
+      actions.append(cancel, confirm);
+      form.append(icon, eyebrow, title, description, actions);
+      dialog.append(form);
+      document.body.append(dialog);
+      dialog.addEventListener("close", () => {
+        const accepted = dialog.returnValue === "confirm";
+        dialog.remove();
+        card.querySelector("[data-overview-actions] > summary")?.focus({preventScroll:true});
+        resolve(accepted);
+      }, {once:true});
+      dialog.addEventListener("click", event => {
+        if (event.target !== dialog) return;
+        const bounds = dialog.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close("cancel");
+      });
+      dialog.showModal();
+    });
+  }
+
   function syncOverviewRefresh(card, sourceRoot, key, content, workspace) {
     const selectors = {
       personality: "[data-personality-ai-regenerate]",
@@ -472,11 +528,12 @@
       label.dataset.overviewRefreshLabel = "";
       button.append(icon, label);
       card.append(button);
-      button.addEventListener("click", () => {
+      button.addEventListener("click", async () => {
         const currentRoot = workspace.querySelector(sourceRoot.matches("[data-personality-ai-root]") ? "[data-personality-ai-root]" : sourceRoot.matches("[data-motivation-ai-root]") ? "[data-motivation-ai-root]" : "[data-cognitive-interpretation-root]");
         const trigger = currentRoot?.querySelector(selectors[key]);
         if (!trigger || trigger.disabled) return;
-        if (!window.confirm(sv ? "Vill du uppdatera denna AI-tolkning? Den befintliga tolkningen ersätts." : "Update this AI interpretation? The existing interpretation will be replaced.")) return;
+        if (!await confirmOverviewRefresh(card, key, Boolean(content?.textContent.trim()))) return;
+        if (!trigger.isConnected || trigger.disabled) return;
         trigger.click();
         schedule();
       });
@@ -628,6 +685,20 @@
   function start() {
     const styles = document.createElement("style");
     styles.textContent = `
+      .talena-overview-confirm { width:min(440px,calc(100vw - 32px)); max-height:85dvh; overflow:auto; border:1px solid #e6dfda; border-radius:18px; padding:26px; background:#fff; color:#25211f; font-family:inherit; box-shadow:0 24px 80px #29201c33; }
+      .talena-overview-confirm::backdrop { background:rgba(35,29,26,.42); }
+      .talena-overview-confirm__icon { display:grid; place-items:center; width:44px; height:44px; border-radius:12px; background:#faeae5; color:#a84940; margin-bottom:16px; }
+      .talena-overview-confirm__icon svg { width:22px; height:22px; }
+      .talena-overview-confirm__eyebrow { font-size:.7rem; font-weight:700; color:#a84940; text-transform:uppercase; letter-spacing:.08em; margin-bottom:5px; }
+      .talena-overview-confirm h2 { font-size:1.25rem; font-weight:700; margin:0 0 10px; }
+      .talena-overview-confirm p { color:#756e69; font-size:.85rem; line-height:1.65; margin:0; }
+      .talena-overview-confirm__actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:9px; margin-top:24px; }
+      .talena-overview-confirm__actions button { border:1px solid #e6dfda; border-radius:9px; background:#fff; color:#423936; padding:10px 15px; font:inherit; font-size:.8rem; font-weight:600; cursor:pointer; }
+      .talena-overview-confirm__actions button:hover { background:#faf5f2; }
+      .talena-overview-confirm__actions .talena-overview-confirm__primary { background:#a84940; color:#fff; border-color:#a84940; }
+      .talena-overview-confirm__actions .talena-overview-confirm__primary:hover { background:#903e36; }
+      .talena-overview-confirm__actions button:focus-visible { outline:2px solid #a84940; outline-offset:3px; }
+
       .talena-overview-source-dialog .talena-overview-source-link { display:inline-flex; align-items:center; justify-content:center; gap:7px; margin-top:9px; padding:6px 10px; min-height:30px; border:1px solid #e6dfda; border-radius:7px; background:#fff; color:#a84940; font-size:.75rem; font-weight:600; line-height:1.35; text-decoration:none; transition:background-color .15s,border-color .15s,color .15s; }
       .talena-overview-source-dialog .talena-overview-source-link svg { width:13px; height:13px; flex:0 0 13px; }
       .talena-overview-source-dialog .talena-overview-source-link:hover { background:#fff2ef; border-color:#e7bab3; color:#934239; text-decoration:none; }
