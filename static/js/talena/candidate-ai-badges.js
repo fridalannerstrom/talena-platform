@@ -207,7 +207,7 @@
       panel.setAttribute("role", "status");
       dialog.append(header, panel);
       host.append(dialog);
-      dialog.addEventListener("close", () => { if (control.isConnected) (card.querySelector("[data-overview-actions] > summary") || control).focus({preventScroll:true}); });
+      dialog.addEventListener("close", () => { if (control.isConnected) (host.querySelector("[data-overview-actions] > summary") || control).focus({preventScroll:true}); });
       dialog.addEventListener("click", event => {
         if (event.target !== dialog) return;
         const bounds = dialog.getBoundingClientRect();
@@ -689,12 +689,85 @@
   }
 
   let scheduled = false;
+  function syncPersonalityActions(root) {
+    const refresh = root.querySelector("[data-personality-ai-regenerate]");
+    if (!refresh) return;
+    let menu = root.querySelector("[data-personality-actions]");
+    if (!menu) {
+      menu = document.createElement("details");
+      menu.dataset.personalityActions = "";
+      menu.dataset.overviewActions = "";
+      menu.className = "talena-overview-actions talena-personality-actions";
+      const summary = document.createElement("summary");
+      summary.textContent = "⋯";
+      summary.setAttribute("aria-label", isSwedish() ? "Alternativ för tolkningen" : "Interpretation options");
+      const items = document.createElement("div");
+      items.className = "talena-overview-actions__items";
+      menu.append(summary, items);
+      // Leave native controls and PDF toolbar in place for their lifecycle.
+      const pair = refresh.closest(".talena-candidate-report-button-pair");
+      (pair || refresh).after(menu);
+      menu.addEventListener("keydown", event => {
+        if (event.key === "Escape" && menu.open) {
+          event.stopPropagation();
+          menu.open = false;
+          summary.focus();
+        }
+      });
+    }
+    const items = menu.querySelector(".talena-overview-actions__items");
+    const sv = isSwedish();
+    const actions = [
+      ["refresh", "[data-personality-ai-regenerate]", sv ? "Uppdatera tolkning" : "Update interpretation", '<path d="M20 7v5h-5M4 17v-5h5M5.5 8a7 7 0 0 1 11.6-2L20 12M4 12l2.9 6A7 7 0 0 0 18.5 16"/>'],
+      ["sources", "[data-overview-sources-control]", sv ? "Visa underlag" : "View sources", '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'],
+      ["pdf", "[data-candidate-pdf-toolbar] button", sv ? "Ladda ner PDF" : "Download PDF", '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 12v6m-3-3 3 3 3-3"/>'],
+    ];
+    for (const [key, selector, label, iconPath] of actions) {
+      const native = root.querySelector(selector);
+      let action = items.querySelector('[data-personality-action="' + key + '"]');
+      if (!native) {
+        if (action && !action.hidden) action.hidden = true;
+        continue;
+      }
+      if (!action) {
+        action = document.createElement("button");
+        action.type = "button";
+        action.dataset.personalityAction = key;
+        action.className = "talena-overview-actions__item";
+        const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        icon.setAttribute("viewBox", "0 0 24 24");
+        icon.setAttribute("fill", "none");
+        icon.setAttribute("stroke", "currentColor");
+        icon.setAttribute("stroke-width", "1.7");
+        icon.setAttribute("stroke-linecap", "round");
+        icon.setAttribute("stroke-linejoin", "round");
+        icon.setAttribute("aria-hidden", "true");
+        icon.classList.add("talena-overview-actions__icon");
+        icon.innerHTML = iconPath;
+        action.append(icon, document.createTextNode(label));
+        items.append(action);
+        action.addEventListener("click", () => {
+          const target = root.querySelector(selector);
+          if (!target || target.disabled || target.hidden || target.classList.contains("d-none")) return;
+          menu.open = false;
+          menu.querySelector("summary").focus({preventScroll:true});
+          target.click();
+        });
+      }
+      const hidden = native.hidden || native.classList.contains("d-none");
+      if (action.hidden !== hidden) action.hidden = hidden;
+      if (action.disabled !== native.disabled) action.disabled = native.disabled;
+      if (!native.classList.contains("talena-personality-native-action")) native.classList.add("talena-personality-native-action");
+    }
+  }
+
   function scan() {
     if (!document.querySelector("[data-candidate-insights-workspace]")) return;
     document.querySelectorAll("[data-candidate-insights-workspace]").forEach(removeLegacyKickers);
     syncOverviewInterpretations();
     RULES.forEach((rule) => markRule(...rule));
     document.querySelectorAll("[data-candidate-insights-workspace] [data-overview-interpretation-card]").forEach(syncOverviewMenu);
+    document.querySelectorAll("[data-candidate-insights-workspace] [data-personality-ai-root]").forEach(syncPersonalityActions);
     markRichTextHeadings();
     markManagerReportBlocks();
   }
@@ -711,6 +784,12 @@
   function start() {
     const styles = document.createElement("style");
     styles.textContent = `
+      [data-personality-ai-root] .talena-personality-native-action { display:none!important; }
+      [data-personality-ai-root] .talena-personality-actions { position:relative; top:auto; right:auto; flex:0 0 auto; align-self:center; }
+      [data-personality-ai-root] .talena-personality-actions > summary { width:42px; height:42px; border-radius:12px; }
+      [data-personality-ai-root] .talena-personality-actions .talena-overview-actions__items { top:48px; }
+      [data-personality-ai-root] .talena-personality-actions > summary:hover { background:#fff2ef; color:#a84940; }
+
       [data-personality-ai-root] .talena-personality-source-control { margin:0!important; align-self:center!important; min-height:36px; white-space:nowrap; }
       [data-personality-ai-root] .talena-personality-source-control[hidden] { display:none!important; }
       [data-personality-ai-root] .talena-personality-source-control:hover { background:#fff2ef!important; border-color:#e7bab3!important; }
@@ -742,9 +821,9 @@
       .talena-overview-actions > summary { list-style:none; display:grid; place-items:center; width:30px; height:30px; border:1px solid #e6dfda; border-radius:8px; background:#fff; color:#615b56; cursor:pointer; font-size:22px; line-height:1; }
       .talena-overview-actions > summary::-webkit-details-marker { display:none; }
       .talena-overview-actions__items { position:absolute; right:0; top:36px; width:214px; max-width:calc(100vw - 48px); padding:5px; background:#fff; border:1px solid #e6dfda; border-radius:11px; box-shadow:0 6px 22px #29201c16; }
-      [data-overview-interpretation-card] .talena-overview-actions__items > .talena-overview-actions__item { display:flex; align-items:center; justify-content:flex-start; gap:10px; width:100%; min-height:36px; box-sizing:border-box; text-align:left; padding:8px 10px; margin:0; border:0; background:transparent; color:#423936; font:inherit; font-size:.78rem; font-weight:500; line-height:1.35; text-decoration:none; border-radius:6px; cursor:pointer; box-shadow:none; }
+      :is([data-overview-interpretation-card], [data-personality-ai-root]) .talena-overview-actions__items > .talena-overview-actions__item { display:flex; align-items:center; justify-content:flex-start; gap:10px; width:100%; min-height:36px; box-sizing:border-box; text-align:left; padding:8px 10px; margin:0; border:0; background:transparent; color:#423936; font:inherit; font-size:.78rem; font-weight:500; line-height:1.35; text-decoration:none; border-radius:6px; cursor:pointer; box-shadow:none; }
       .talena-overview-actions__icon { width:16px; height:16px; flex:0 0 16px; color:#a84940; }
-      [data-overview-interpretation-card] .talena-overview-actions__items > .talena-overview-actions__item:hover:not(:disabled) { background:#fff2ef; color:#a84940; }
+      :is([data-overview-interpretation-card], [data-personality-ai-root]) .talena-overview-actions__items > .talena-overview-actions__item:hover:not(:disabled) { background:#fff2ef; color:#a84940; }
       .talena-overview-actions__item:focus-visible, .talena-overview-actions > summary:focus-visible { outline:2px solid #a84940; outline-offset:1px; }
       .talena-overview-actions__items .talena-overview-actions__item:disabled { opacity:.5; cursor:wait; }
       .talena-overview-actions__items [hidden], .talena-overview-refresh-progress[hidden] { display:none!important; }
