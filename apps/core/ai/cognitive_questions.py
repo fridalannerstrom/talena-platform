@@ -911,6 +911,8 @@ def save_cognitive_questions(
         or ""
     ).strip()
 
+    from .overview_sources import attach_question_sources
+    attach_question_sources(owner, "cognitive_questions", result)
     owner.ai_cognitive_questions = result
 
     owner.ai_cognitive_questions_status = (
