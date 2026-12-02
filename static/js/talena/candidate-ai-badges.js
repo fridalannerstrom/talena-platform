@@ -155,11 +155,12 @@
 
   function attachOverviewSources(card, badge, output) {
     const isOverview = card.matches("[data-overview-interpretation-card]");
+    const isQuestion = card.hasAttribute("data-interview-source-area");
     const personalityRoot = card.matches(".personality-interpretation__overall") ? card.closest("[data-personality-ai-root]") : null;
     const motivationRoot = output.matches("[data-motivation-ai-interpretation]") ? card.closest("[data-motivation-ai-root]") : null;
     const cognitiveRoot = output.matches("[data-cognitive-ai-interpretation]") ? card.closest("[data-cognitive-interpretation-root]") : null;
     const areaRoot = personalityRoot || motivationRoot || cognitiveRoot;
-    if ((!isOverview && !areaRoot) || !badge) return;
+    if ((!isOverview && !areaRoot && !isQuestion) || !badge) return;
     const host = areaRoot || card;
     let control = host.querySelector("[data-overview-sources-control]");
     if (!control) {
@@ -189,12 +190,12 @@
       kicker.textContent = isSwedish() ? "AI-transparens" : "AI transparency";
       const title = document.createElement("h2");
       title.style.cssText = "font-size:1.25rem;font-weight:700;margin:0;";
-      title.textContent = isSwedish() ? "Underlag för AI-insikten" : "Sources for the AI insight";
+      title.textContent = isQuestion ? (isSwedish() ? "Underlag för intervjufrågan" : "Sources for the interview question") : (isSwedish() ? "Underlag för AI-insikten" : "Sources for the AI insight");
       title.id = "talena-overview-sources-" + (++personalityHelpSequence);
       dialog.setAttribute("aria-labelledby", title.id);
       const subtitle = document.createElement("div");
       subtitle.style.cssText = "font-size:.8rem;color:#756e69;margin-top:.35rem;";
-      subtitle.textContent = personalityRoot
+      subtitle.textContent = isQuestion ? (isSwedish() ? "Inför intervju · AI-genererad fråga" : "Prepare for interview · AI-generated question") : personalityRoot
         ? (isSwedish() ? "Personlighet · Samtliga AI-insikter" : "Personality · All AI insights")
         : motivationRoot ? (isSwedish() ? "Motivation · Samtliga AI-insikter" : "Motivation · All AI insights")
         : cognitiveRoot ? (isSwedish() ? "Färdighet · Samtliga AI-insikter" : "Skills · All AI insights")
@@ -222,7 +223,7 @@
         if (dialog.open) return;
         dialog.showModal();
         const sv = isSwedish();
-        const unavailable = sv
+        const unavailable = isQuestion ? (sv ? "Underlag för denna fråga är inte fullständigt registrerat. Uppdatera frågan för att registrera nytt underlag." : "Sources for this question were not fully recorded. Regenerate the question to record new sources.") : sv
           ? "Underlag för denna generering är inte fullständigt registrerat. Uppdatera tolkningen för att registrera nytt underlag."
           : "Sources for this generation were not fully recorded. Regenerate the interpretation to record new sources.";
         const workspace = card.closest("[data-candidate-insights-workspace]");
@@ -232,18 +233,23 @@
         panel.textContent = sv ? "Hämtar underlag…" : "Loading sources…";
         try {
           const endpoint = new URL(url, window.location.origin);
-          endpoint.searchParams.set("overview_sources", personalityRoot ? "personality" : motivationRoot ? "motivation" : cognitiveRoot ? "cognitive" : card.dataset.overviewInterpretationCard);
+          if (isQuestion) {
+            endpoint.searchParams.set("question_sources", card.dataset.interviewSourceArea);
+            endpoint.searchParams.set("index", card.dataset.interviewSourceIndex);
+          } else endpoint.searchParams.set("overview_sources", personalityRoot ? "personality" : motivationRoot ? "motivation" : cognitiveRoot ? "cognitive" : card.dataset.overviewInterpretationCard);
           const response = await fetch(endpoint, {credentials: "same-origin", headers: {"X-Requested-With": "XMLHttpRequest"}});
           if (!response.ok) throw new Error("Sources unavailable");
           const data = await response.json();
           if (!data.available || !data.sources?.groups?.length ||
-              data.interpretation?.trim() !== output.textContent.trim()) {
+              data.interpretation?.trim() !== output.textContent.trim() ||
+              (isQuestion && (data.why?.trim() !== (card.querySelector(".personality-question-card__detail--why .personality-question-card__detail-text")?.textContent.trim() || "") || data.listen_for?.trim() !== (card.querySelector(".personality-question-card__detail--listen .personality-question-card__detail-text")?.textContent.trim() || "")))) {
             panel.textContent = unavailable;
             return;
           }
           const labels = sv ? {
             personality_summary: "Resultatsammanfattning",
             personality_scores: "Personlighet: testresultat",
+            selected_traits: "Valda personlighetsdrag",
             personality_indicators: "Personlighetsindikatorer",
             general_notes: "Allmänna intervjuanteckningar",
             question_notes: "Sparade intervjusvar och anteckningar",
@@ -255,6 +261,7 @@
           } : {
             personality_summary: "Results summary",
             personality_scores: "Personality: assessment results",
+            selected_traits: "Selected personality traits",
             personality_indicators: "Personality indicators",
             general_notes: "General interview notes",
             question_notes: "Saved interview answers and notes",
@@ -311,6 +318,9 @@
               cognitive: "Percentile values included in the request.",
             };
             description.textContent = descriptions[group.key] || "";
+            if (group.key === "selected_traits") description.textContent = (group.labels || []).map(label => sv ? label.sv : label.en).join(", ");
+            if (group.key === "personality_scores") description.textContent = sv ? "Kandidatens resultat för personlighetsdragen." : "The candidate’s personality trait results.";
+            if (group.key === "motivation" && group.question_input) description.textContent = sv ? "Resultatvärden för motivationsfaktorerna" + (group.has_definitions ? " samt tillhörande faktorbeskrivningar." : ".") : "Motivation factor scores" + (group.has_definitions ? " and accompanying factor descriptions." : ".");
             if (group.key === "purpose" && group.current_purpose_only) {
               description.textContent = sv
                 ? "Projektets aktuella syfte. Syftet vid genereringen finns inte sparat."
@@ -794,6 +804,10 @@
     RULES.forEach((rule) => markRule(...rule));
     document.querySelectorAll("[data-candidate-insights-workspace] [data-overview-interpretation-card]").forEach(syncOverviewMenu);
     document.querySelectorAll("[data-candidate-insights-workspace] :is([data-personality-ai-root], [data-motivation-ai-root], [data-cognitive-interpretation-root], [data-combined-questions-root])").forEach(syncPersonalityActions);
+    document.querySelectorAll("[data-combined-questions-root] [data-interview-source-area]").forEach(card => {
+      const output = card.querySelector(".personality-question-card__text");
+      if (output) attachOverviewSources(card, true, output);
+    });
     markRichTextHeadings();
     markManagerReportBlocks();
   }
