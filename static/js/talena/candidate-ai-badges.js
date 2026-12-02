@@ -308,6 +308,7 @@
               quote.append(value);
               parent.append(quote);
             };
+            const excerptContent = document.createElement("div");
             const excerptLabel = sv ? "Utdrag ur AI-underlaget" : "Excerpt from AI input";
             if (group.key === "general_notes") {
               // Older snapshots stored flattened Markdown. Format only the
@@ -320,31 +321,40 @@
                 });
               }
               for (const section of (sections || []).slice(0,4)) {
-                appendExcerpt(body, section.text, section.heading || excerptLabel);
+                appendExcerpt(excerptContent, section.text, section.heading || excerptLabel);
               }
             } else if (group.key === "question_notes") {
               const records = Array.isArray(group.records) ? group.records : [];
               if (records.length) {
                 for (const record of records.slice(0,2)) {
                   const source = ({personality:sv?"Personlighet":"Personality",motivation:"Motivation",cognitive:sv?"Färdighet":"Skills"})[record.source];
-                  appendExcerpt(body, record.question, (sv ? "Intervjufråga" : "Interview question") + (source ? " · " + source : ""));
-                  appendExcerpt(body, record.answer, sv ? "Sparat svar / anteckning" : "Saved answer / note");
+                  appendExcerpt(excerptContent, record.question, (sv ? "Intervjufråga" : "Interview question") + (source ? " · " + source : ""));
+                  appendExcerpt(excerptContent, record.answer, sv ? "Sparat svar / anteckning" : "Saved answer / note");
                 }
               } else if (group.excerpt) {
                 // A legacy excerpt can end in the middle of a JSON string.
                 // Do not display technical syntax or guess the missing answer.
-                appendExcerpt(body, sv ? "Uppdatera tolkningen för att visa frågan och svaret i läsbart format." : "Regenerate the interpretation to display the question and answer in a readable format.", excerptLabel);
+                appendExcerpt(excerptContent, sv ? "Uppdatera tolkningen för att visa frågan och svaret i läsbart format." : "Regenerate the interpretation to display the question and answer in a readable format.", excerptLabel);
               }
             } else if (group.excerpt) {
-              appendExcerpt(body, group.excerpt, excerptLabel);
+              appendExcerpt(excerptContent, group.excerpt, excerptLabel);
             }
             if (Array.isArray(group.samples)) {
               for (const sample of group.samples.slice(0,3)) {
-                appendExcerpt(body, sample.excerpt, sample[sv ? "sv" : "en"]);
+                appendExcerpt(excerptContent, sample.excerpt, sample[sv ? "sv" : "en"]);
               }
             }
             if (Array.isArray(group.excerpts)) {
-              for (const excerpt of group.excerpts.slice(0,2)) appendExcerpt(body, excerpt);
+              for (const excerpt of group.excerpts.slice(0,2)) appendExcerpt(excerptContent, excerpt);
+            }
+            if (excerptContent.childElementCount) {
+              const disclosure = document.createElement("details");
+              disclosure.style.cssText = "margin-top:.55rem;font-weight:400;font-size:.76rem;";
+              const summary = document.createElement("summary");
+              summary.style.cssText = "cursor:pointer;color:#a84940;font-weight:600;";
+              summary.textContent = sv ? "Visa utdrag" : "View excerpts";
+              disclosure.append(summary, excerptContent);
+              body.append(disclosure);
             }
             if (group.detail) {
               const detail = document.createElement("div");
