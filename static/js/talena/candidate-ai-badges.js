@@ -815,6 +815,8 @@
 
       [data-combined-questions-root] .pre-interview-question-actions:has([data-personality-actions]) [data-pre-interview-questions-regenerate],
       [data-combined-questions-root] .pre-interview-question-actions:has([data-personality-actions]) [data-candidate-pdf-toolbar] > button,
+      [data-combined-questions-root] .pre-interview-question-actions:has([data-personality-actions]) [data-pre-interview-questions-regenerate],
+      [data-combined-questions-root] .pre-interview-question-actions:has([data-personality-actions]) [data-candidate-pdf-toolbar] > button,
       [data-combined-questions-root] .pre-interview-question-actions .talena-personality-native-action,
       [data-personality-ai-root] .talena-personality-native-action,
       [data-motivation-ai-root] .talena-personality-native-action,
