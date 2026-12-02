@@ -330,6 +330,87 @@
   @media (prefers-reduced-motion: reduce) {
     [data-combined-questions-root] .question-refresh-spinner { animation: none; }
   }
+
+  /* Interview-only hierarchy: neutral section surfaces, questions in focus. */
+  .process-page [data-combined-questions-root] .combined-questions-main-header {
+    padding-bottom: 1.15rem; border-bottom: 1px solid var(--talena-border);
+    margin-bottom: 0 !important;
+  }
+  .process-page [data-combined-questions-root] .combined-question-sections {
+    display: grid; gap: 2rem; margin-top: 1.25rem !important;
+  }
+  .process-page [data-combined-questions-root] [data-interview-question-source] {
+    min-width: 0;
+  }
+  .process-page [data-combined-questions-root] [data-interview-question-source] + [data-interview-question-source] {
+    padding-top: 1.5rem; border-top: 1px solid var(--talena-border);
+  }
+  .process-page [data-combined-questions-root] .combined-question-section__header {
+    display:flex!important; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:.75rem; margin:0 0 .9rem!important;
+    padding: .9rem 1rem!important; border:1px solid var(--talena-border)!important;
+    border-radius:12px; background:#f7f6f3;
+  }
+  .process-page [data-combined-questions-root] .combined-question-section__heading {
+    flex:1 1 260px; min-width:0;
+  }
+  .process-page [data-combined-questions-root] .combined-question-section__badges {
+    justify-content:flex-end; gap:.5rem;
+  }
+  .process-page [data-combined-questions-root] .combined-question-section__badges .personality-trait-pill {
+    background:transparent!important; border:0!important; color:var(--talena-text-muted)!important;
+    padding:.25rem .4rem!important; font-weight:500!important;
+  }
+  .process-page [data-combined-questions-root] .combined-question-section__refresh-button {
+    order:3; font-weight:550; min-height:32px;
+  }
+  [data-combined-questions-root] .interview-guidance-disclosure {
+    border:1px solid var(--talena-border); border-radius:10px; background:#fff; margin:0 0 1rem;
+  }
+  [data-combined-questions-root] .interview-guidance-disclosure > summary {
+    display:flex; align-items:center; gap:.55rem; padding:.75rem .9rem;
+    color:var(--talena-text-muted); font-size:.8rem; font-weight:600; cursor:pointer; list-style:none;
+  }
+  [data-combined-questions-root] .interview-guidance-disclosure > summary::-webkit-details-marker {display:none;}
+  [data-combined-questions-root] .interview-guidance-disclosure > summary:focus-visible {outline:2px solid #a84940; outline-offset:2px;}
+  [data-combined-questions-root] .interview-guidance-disclosure > summary svg {width:15px;height:15px;color:var(--talena-coral-strong);}
+  [data-combined-questions-root] .interview-guidance-chevron {
+    margin-left:auto;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);
+  }
+  [data-combined-questions-root] .interview-guidance-disclosure[open] .interview-guidance-chevron {transform:rotate(225deg);}
+  .process-page [data-combined-questions-root] .interview-guidance-disclosure .interview-section-guidance {
+    margin:0!important; padding: .9rem!important; border:0!important; border-top:1px solid var(--talena-border)!important;
+    border-radius:0 0 10px 10px!important; background:#faf9f7!important; box-shadow:none!important;
+  }
+  [data-combined-questions-root] .interview-guidance-disclosure .interview-section-guidance > div > .personality-questions-context-note__icon,
+  [data-combined-questions-root] .interview-guidance-disclosure .interview-section-guidance .flex-grow-1 > .personality-questions-context-note__title:first-child {display:none;}
+  .process-page [data-combined-questions-root] .interview-static-questions {margin-top:0!important;}
+  .process-page [data-combined-questions-root] .interview-static-questions__header {padding:.65rem .9rem!important;background:#faf9f7!important;}
+  .process-page [data-combined-questions-root] .interview-static-questions__item {padding:.65rem .9rem!important;}
+  .process-page [data-combined-questions-root] .interview-static-questions__title,
+  .process-page [data-combined-questions-root] .interview-ai-question-heading {
+    font-size:.86rem!important;font-weight:650!important;letter-spacing:0!important;
+  }
+  .process-page [data-combined-questions-root] .interview-ai-question-heading {margin:1.35rem 0 .6rem!important;}
+  #layoutSidenav_content main .process-page [data-combined-questions-root] .personality-question-card {
+    border-radius:12px!important;box-shadow:none!important;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr)!important;
+  }
+  #layoutSidenav_content main .process-page [data-combined-questions-root] .personality-question-card:hover {transform:none!important;box-shadow:none!important;border-color:var(--talena-border)!important;}
+  #layoutSidenav_content main .process-page [data-combined-questions-root] .personality-question-card__text {
+    font-size:1.08rem!important;line-height:1.5!important;font-weight:600!important;
+  }
+  #layoutSidenav_content main .process-page [data-combined-questions-root] .personality-question-card__details {
+    background:#faf9f7;justify-content:flex-start!important;
+  }
+  #layoutSidenav_content main .process-page [data-combined-questions-root] .personality-question-card__detail-text {font-size:.77rem!important;line-height:1.6!important;}
+  #layoutSidenav_content main .process-page [data-combined-questions-root] .personality-question-card__detail-title {font-weight:650!important;}
+  @media(max-width:900px){
+    #layoutSidenav_content main .process-page [data-combined-questions-root] .personality-question-card {grid-template-columns:minmax(0,1fr)!important;}
+  }
+  @media print {
+    [data-combined-questions-root] .interview-guidance-disclosure > summary {display:none!important;}
+    [data-combined-questions-root] .interview-guidance-disclosure:not([open]) > .interview-section-guidance {display:block!important;content-visibility:visible!important;}
+  }
 </style>
 
 <section
@@ -355,7 +436,7 @@
 </h2>
 
 <p class="text-muted small mb-0">
-  {% if LANGUAGE_CODE|slice:":2" == "sv" %}Här samlas inledande frågor och sparade intervjufrågor för Personlighet, Motivation och Färdighet. Du kan uppdatera frågorna här när projektets förutsättningar ändras.{% else %}This page brings together opening questions and saved interview questions for Personality, Motivation and Skills. You can regenerate questions here when the project's requirements change.{% endif %}
+  {% if LANGUAGE_CODE|slice:":2" == "sv" %}Förbered samtalet med inledande frågor och kandidatspecifika intervjufrågor.{% else %}Prepare the conversation with opening questions and candidate-specific interview questions.{% endif %}
 </p>
 
     </div>
@@ -469,7 +550,7 @@
         <section data-interview-question-source="{{ section.key }}">
 
           <!-- SECTION HEADER -->
-          <header class="combined-question-section__header mb-1 mt-4 pt-4 border-top">
+          <header class="combined-question-section__header">
 
             <div class="combined-question-section__heading">
               <div>
@@ -518,15 +599,24 @@
 
           </header>
 
-          {% include "customer/processes/partials/candidate_insights/_interview_guidance.html" with interview_meta=section_interview_meta %}
+          {% if section_interview_meta.guidance %}
+          <details class="interview-guidance-disclosure">
+            <summary>
+              <i data-feather="info" aria-hidden="true"></i>
+              <span>{{ section_interview_meta.guidance_label }}</span>
+              <span class="interview-guidance-chevron" aria-hidden="true"></span>
+            </summary>
+            {% include "customer/processes/partials/candidate_insights/_interview_guidance.html" with interview_meta=section_interview_meta %}
+          </details>
+          {% endif %}
           {% include "customer/processes/partials/candidate_insights/_interview_static_questions.html" with interview_meta=section_interview_meta %}
 
           {% if section.questions %}
-            <h4 class="personality-questions-section-title mt-4 mb-3">
+            <h4 class="personality-questions-section-title interview-ai-question-heading">
               {{ section_interview_meta.questions_label }}
             </h4>
           <!-- AI QUESTIONS -->
-          <div class="personality-question-list mt-3">
+          <div class="personality-question-list mt-2">
 
             {% for item in section.questions %}
 
