@@ -267,7 +267,11 @@
           <div class="team-ranked-overview__row" role="listitem">
             <span class="team-ranked-overview__position">{{ forloop.counter }}</span>
             <div class="team-ranked-overview__label"><span class="fw-semibold">{% trans row.style %}</span><span class="text-muted">{% trans row.quadrant %}</span></div>
-            <div class="team-ranked-overview__bar" aria-hidden="true"><span style="width: {{ row.average_percent }}%"></span></div>
+            <div class="team-ranked-overview__bar" aria-hidden="true" style="--rank-percent: {% if row.average is not None %}{{ row.average_percent|stringformat:'s' }}{% else %}0{% endif %}%">
+              {% for segment in "01234" %}
+                <span style="--dot-fill: clamp(0%, calc(var(--rank-percent) * 5 - {{ forloop.counter0 }} * 100%), 100%)"></span>
+              {% endfor %}
+            </div>
             <span class="team-ranked-overview__score">{% if row.average is not None %}{{ row.average }} / 5{% else %}—{% endif %}</span>
           </div>
         {% endfor %}
