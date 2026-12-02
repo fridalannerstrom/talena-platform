@@ -1,6 +1,7 @@
 """Version-bound overview input metadata. Never persist full prompts or notes."""
 import re
 import json
+from django.conf import settings
 from django.utils import timezone
 
 FEATURES = {"personality_interpretation", "motivation_interpretation", "cognitive_interpretation"}
@@ -19,6 +20,16 @@ def capture_overview_sources(owner, feature, messages):
         if marker not in evidence:
             return ""
         return evidence.split(marker, 1)[1].split("\n" + end + "\n", 1)[0].strip()
+    def excerpt(text, limit=280):
+        text = " ".join(str(text or "").split())
+        if len(text) <= limit:
+            return text
+        return text[:limit].rsplit(" ", 1)[0] + "…"
+
+    # Free-text snapshots remain opt-in for production until retention and
+    # access review is completed. Local development can exercise the UI.
+    allow_free_text = getattr(settings, "AI_OVERVIEW_FREE_TEXT_EXCERPTS", settings.DEBUG)
+
     from apps.reports.libraries.personality.content import TRAIT_PROFILE_CONTENT
     from .motivation_interpretation import MOTIVATION_DEFINITIONS, MOTIVATION_FACTOR_NAMES_SV, _motivation_definition_key
     from .shared_context import PURPOSE_LABELS, NO_CONTEXT_TEXT
@@ -37,7 +48,12 @@ def capture_overview_sources(owner, feature, messages):
                 label = trait_labels.get(trait.split(" / ")[0].strip().casefold())
                 if label and label not in rows:
                     rows.append(label)
-            groups.append({"key": "personality_summary", "count": len(traits), "labels": rows})
+            samples = []
+            for match in re.finditer(r"^PERSONALITY TRAIT: ([^\n]+)\n(?:KANDIDATENS RESULTATSAMMANFATTNING|CANDIDATE-SPECIFIC RESULT SUMMARY):\n([\s\S]*?)(?=\n\n|\Z)", evidence, re.M):
+                label = trait_labels.get(match.group(1).split(" / ")[0].strip().casefold())
+                if label and match.group(2).strip():
+                    samples.append({**label, "excerpt": excerpt(match.group(2), 220)})
+            groups.append({"key": "personality_summary", "count": len(traits), "labels": rows, "samples": samples[:3]})
         elif re.search(r"^- .+: STEN ", evidence, re.M):
             groups.append({"key": "personality_scores"})
         indicators = block("PERSONALITY INDICATOR INTERPRETATIONS BY THEME", "INTERVIEW EVIDENCE STATUS")
@@ -49,13 +65,20 @@ def capture_overview_sources(owner, feature, messages):
             count = sum(len(re.findall(r"^- ", value, re.M))
                         for value in indicator_data.values() if isinstance(value, str))
             if count:
-                groups.append({"key": "personality_indicators", "count": count})
+                samples = [excerpt(line.removeprefix("- "), 200)
+                           for value in indicator_data.values() if isinstance(value, str)
+                           for line in value.splitlines() if line.startswith("- ")]
+                groups.append({"key": "personality_indicators", "count": count, "excerpts": samples[:2]})
         notes = block("GENERAL INTERVIEW NOTES", "QUESTION-SPECIFIC INTERVIEW EVIDENCE")
         if notes and notes != "No general interview notes were provided.":
-            groups.append({"key": "general_notes"})
+            groups.append({"key": "general_notes", **({"excerpt": excerpt(notes)} if allow_free_text else {})})
         match = re.search(r"^Question-specific interview evidence: AVAILABLE \((\d+) saved answer/note record\(s\)\)", evidence, re.M)
         if match:
-            groups.append({"key": "question_notes", "count": int(match.group(1))})
+            group = {"key": "question_notes", "count": int(match.group(1))}
+            question_notes = block("QUESTION-SPECIFIC INTERVIEW EVIDENCE", "INTERVIEW EVIDENCE BOUNDARIES")
+            if allow_free_text and question_notes and "\nTALENA SHARED PERSONALITY AI INPUT" not in question_notes:
+                group["excerpt"] = excerpt(question_notes)
+            groups.append(group)
     if feature in ("personality_interpretation", "motivation_interpretation"):
         # Only persist recognized factor labels and the exact displayed input score.
         scores = re.findall(r"^- ([^\n:]+): STIVE ([0-5](?:\.\d+)?) of 5\s*$", evidence, re.M)
@@ -80,13 +103,14 @@ def capture_overview_sources(owner, feature, messages):
         "cognitive_interpretation": "COGNITIVE ASSESSMENT DATA",
     }[feature])
     if context and context not in (NO_CONTEXT_TEXT, "No additional process context supplied.", "This is a historical profile. No original process context is available."):
-        groups.append({"key": "context"})
+        groups.append({"key": "context", **({"excerpt": excerpt(context)} if allow_free_text else {})})
     if "\nSELECTED PROCESS PURPOSE\n" in evidence:
         purpose = block("SELECTED PROCESS PURPOSE", "PROCESS CONTEXT")
         value = purpose.removeprefix("Purpose: ").strip()
         group = {"key": "purpose"}
         if value in PURPOSE_LABELS.values():
             group["detail"] = value
+            group["detail_sv"] = {"Recruitment": "Rekrytering", "Team Development": "Teamutveckling", "Leadership Development": "Ledarutveckling", "Flexible Process": "Flexibel process"}.get(value, value)
         groups.append(group)
     setattr(owner, "_overview_source_" + feature, {
         "version": 1, "captured_at": timezone.now().isoformat(),
