@@ -374,6 +374,14 @@
             </div>
 
             <div class="combined-question-section__badges">
+              {% if can_manage_candidate_results and not is_historical %}
+                <button type="button" class="btn btn-sm btn-light text-nowrap"
+                        data-pre-interview-area-regenerate="{{ section.key }}">
+                  <i data-feather="refresh-cw" aria-hidden="true"></i>
+                  {% if LANGUAGE_CODE|slice:":2" == "sv" %}Uppdatera frågor{% else %}Regenerate questions{% endif %}
+                </button>
+              {% endif %}
+
 
               {% if section.question_count %}
                 <span class="personality-trait-pill text-nowrap">
