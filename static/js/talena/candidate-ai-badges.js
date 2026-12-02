@@ -294,6 +294,12 @@
               cognitive: "Percentile values included in the request.",
             };
             description.textContent = descriptions[group.key] || "";
+            if (group.key === "cognitive") {
+              const parts = [sv ? "Kandidatens percentilvärden i de genomförda färdighetstesterna." : "The candidate's percentiles in the completed cognitive assessments."];
+              if (group.has_interpretations) parts.push(sv ? "Talenas resultattolkningar för respektive test, som beskriver resultatet i relation till referensgruppen." : "Talena's result interpretations for each assessment, describing the result relative to the reference group.");
+              if (group.has_percentile_guide) parts.push(sv ? "Percentilguidens vägledning kring uppgifters komplexitet." : "The percentile guide's guidance on task complexity.");
+              description.textContent = parts.join(" ");
+            }
             if (description.textContent) body.append(description);
             const tabs = {personality_summary:"personality",personality_scores:"personality",personality_indicators:"personality",motivation:"motivation",cognitive:"cognitive",general_notes:"after-interview",question_notes:"prepare-interview"};
             let destination = null;
