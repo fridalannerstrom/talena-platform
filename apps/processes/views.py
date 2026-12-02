@@ -5607,6 +5607,22 @@ def process_candidate_combined_questions(
             candidate_id=candidate_id,
         )
 
+    if request.method == "GET" and "overview_sources" in request.GET:
+        area = request.GET.get("overview_sources")
+        if area not in ("personality", "motivation", "cognitive"):
+            return JsonResponse({"error": "Invalid area"}, status=400)
+        field = f"ai_{area}_interpretation"
+        result = getattr(invitation, field, None) or {}
+        status = getattr(invitation, field + "_status", "")
+        if status != "completed" or not result.get("interpretation"):
+            return JsonResponse({"available": False})
+        snapshot = result.get("_overview_sources")
+        return JsonResponse({
+            "available": True,
+            "interpretation": result["interpretation"],
+            "sources": snapshot if isinstance(snapshot, dict) and snapshot.get("version") == 1 else None,
+        })
+
     if request.method == "POST":
         if process.is_historical or not user_can_edit_process(request.user, process.company, process):
             return HttpResponseForbidden("You cannot edit these questions.")
