@@ -953,6 +953,10 @@
     const styles = document.createElement("style");
     styles.textContent = `
       [data-overall-picture-structured-card] .talena-personality-native-action { display:none!important; }
+      [data-overall-picture-structured-card]:has([data-personality-actions] [data-personality-action="refresh"]) [data-overall-picture-generate]:not([aria-busy="true"]),
+      [data-overall-picture-structured-card]:has([data-personality-actions] [data-personality-action="pdf"]) [data-candidate-pdf-toolbar] { display:none!important; }
+      [data-overall-picture-structured-card] .talena-candidate-report-button-pair:has([data-overall-picture-generate]:not([aria-busy="true"])):has(.talena-personality-native-action) { gap:0!important; }
+
       [data-overall-picture-structured-card] .after-interview-tab-card__header > [data-personality-actions] { position:relative; top:auto; right:auto; flex:0 0 auto; margin-left:auto; }
       [data-overall-picture-structured-card] .talena-personality-actions > summary { width:42px;height:42px;border-radius:12px; }
       [data-overall-picture-structured-card] .talena-overview-actions__items { top:48px; }
