@@ -947,17 +947,18 @@
 .talena-team-page .team-ranked-overview__label .text-muted { font-size: 0.59rem; }
 
 .talena-team-page .team-ranked-overview__bar {
-  height: 7px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: #eeeae7;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  min-width: 0;
+  align-items: center;
 }
 
 .talena-team-page .team-ranked-overview__bar span {
   display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #f3b0a9 0%, var(--talena-coral) 100%);
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--talena-coral, #ff6f61) var(--dot-fill), #eeeae7 var(--dot-fill));
 }
 
 .talena-team-page .team-ranked-overview__score {
