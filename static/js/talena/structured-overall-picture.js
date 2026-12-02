@@ -131,6 +131,7 @@
       const candidateMatch = (root?.dataset.postInterviewRegenerateUrl || "").match(/\/candidates\/(\d+)\//);
       let found = false;
       for (const [key] of SECTIONS) {
+        if (key === "synthesis") continue;
         const section = state.sections?.[key];
         if (!section) continue;
         const units = key === "synthesis" ? (section.text ? [section] : []) : (section.items || []).filter(item => item.testbild || item.intervjun);
@@ -161,7 +162,20 @@
             url.searchParams.set("open_candidate", candidateMatch[1]);
             url.searchParams.set("source_tab", tabKeys[group.key]);
             url.hash = group.key === "personality" ? "#personality-view-descriptions" : "";
-            const link = el("a", "talena-overview-source-link", tr("Öppna källa ↗", "Open source ↗"));
+            const link = el("a", "talena-overview-source-link");
+            link.append(el("span", "", tr("Öppna källa", "Open source")));
+            const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            icon.setAttribute("viewBox", "0 0 24 24");
+            icon.setAttribute("width", "12");
+            icon.setAttribute("height", "12");
+            icon.setAttribute("fill", "none");
+            icon.setAttribute("stroke", "currentColor");
+            icon.setAttribute("stroke-width", "1.7");
+            icon.setAttribute("stroke-linecap", "round");
+            icon.setAttribute("stroke-linejoin", "round");
+            icon.setAttribute("aria-hidden", "true");
+            icon.innerHTML = '<path d="M13 5h6v6M19 5l-9 9"/><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>';
+            link.append(icon);
             link.href = url.href; link.target = "_blank"; link.rel = "noopener noreferrer";
             box.append(link);
           }
