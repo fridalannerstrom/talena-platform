@@ -5634,6 +5634,7 @@ def process_candidate_combined_questions(
         return JsonResponse({
             "available": True,
             "interpretation": result["interpretation"],
+            "overview_rationale": result.get("overview_rationale", "") if isinstance(result.get("overview_rationale"), str) else "",
             "sources": snapshot if isinstance(snapshot, dict) and snapshot.get("version") == 1 else None,
         })
 
