@@ -294,6 +294,11 @@
               cognitive: "Percentile values included in the request.",
             };
             description.textContent = descriptions[group.key] || "";
+            if (group.key === "purpose" && group.current_purpose_only) {
+              description.textContent = sv
+                ? "Projektets aktuella syfte. Syftet vid genereringen finns inte sparat."
+                : "The project's current purpose. The purpose at generation was not recorded.";
+            }
             if (group.key === "cognitive") {
               const parts = [sv ? "Kandidatens percentilvärden i de genomförda färdighetstesterna." : "The candidate's percentiles in the completed cognitive assessments."];
               if (group.has_interpretations) parts.push(sv ? "Talenas resultattolkningar för respektive test, som beskriver resultatet i relation till referensgruppen." : "Talena's result interpretations for each assessment, describing the result relative to the reference group.");
