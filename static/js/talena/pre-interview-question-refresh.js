@@ -44,6 +44,26 @@
     return button.closest("[data-candidate-insights-workspace]");
   }
 
+  function showLocalProgress(trigger) {
+    const host = trigger.closest(".personality-question-card__heading")
+      || trigger.closest(".combined-question-section__header")
+      || trigger.parentElement;
+    if (!host) return () => {};
+    const indicator = document.createElement("span");
+    indicator.dataset.questionRefreshProgress = "";
+    indicator.setAttribute("role", "status");
+    const spinner = document.createElement("span");
+    spinner.className = "question-refresh-spinner";
+    spinner.setAttribute("aria-hidden", "true");
+    const label = document.createElement("span");
+    label.textContent = swedish()
+      ? (trigger.dataset.preInterviewSingleRegenerate ? "Talena skapar en ny fråga…" : "Talena skapar nya frågor…")
+      : (trigger.dataset.preInterviewSingleRegenerate ? "Talena is creating a new question…" : "Talena is creating new questions…");
+    indicator.append(spinner, label);
+    trigger.insertAdjacentElement("afterend", indicator);
+    return () => indicator.remove();
+  }
+
   function renderState(workspace, busy, message, error) {
     const root = workspace.querySelector("[data-combined-questions-root]");
     if (!root) return;
@@ -197,6 +217,7 @@
       const observer = new MutationObserver(() => renderState(workspace, true, progress, false));
       observer.observe(workspace, { childList: true, subtree: true });
       renderState(workspace, true, progress, false);
+      const clearProgress = showLocalProgress(trigger);
       let message = sv ? "Frågan har uppdaterats." : "Question updated.";
       let failed = false;
       try {
@@ -230,6 +251,7 @@
         failed = true;
         message = error.message || (sv ? "Frågan kunde inte uppdateras." : "Could not update question.");
       } finally {
+        clearProgress();
         observer.disconnect();
         delete workspace.dataset.preInterviewQuestionsUpdating;
         renderState(workspace, false, message, failed);
@@ -258,6 +280,7 @@
     });
     observer.observe(workspace, { childList: true, subtree: true });
     renderState(workspace, true, label, false);
+    const clearProgress = showLocalProgress(trigger);
 
     const failed = [];
     try {
@@ -281,6 +304,7 @@
       error = true;
       label = copy.partial;
     } finally {
+      clearProgress();
       observer.disconnect();
       delete workspace.dataset.preInterviewQuestionsUpdating;
       renderState(workspace, false, label, error);
