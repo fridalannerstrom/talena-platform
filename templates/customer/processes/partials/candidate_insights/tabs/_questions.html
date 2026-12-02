@@ -276,6 +276,35 @@
     }
   }
 
+
+  [data-combined-questions-root] [data-question-refresh-progress] {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    color: var(--talena-coral-strong, #b54d43);
+    background: #fff5f3;
+    border: 1px solid #f1d3ce;
+    border-radius: 9px;
+    padding: .5rem .75rem;
+    font-size: .75rem;
+    font-weight: 600;
+    margin-top: .5rem;
+  }
+  [data-combined-questions-root] .question-refresh-spinner {
+    width: 15px;
+    height: 15px;
+    border: 2px solid #edc5bf;
+    border-top-color: var(--talena-coral-strong, #b54d43);
+    border-radius: 50%;
+    flex-shrink: 0;
+    animation: talena-question-refresh-spin .8s linear infinite;
+  }
+  @keyframes talena-question-refresh-spin {
+    to { transform: rotate(360deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-combined-questions-root] .question-refresh-spinner { animation: none; }
+  }
 </style>
 
 <section
@@ -412,7 +441,7 @@
       {% for section in displayed_interview_sections %}
         {% interview_section_meta section.key as section_interview_meta %}
 
-        <section>
+        <section data-interview-question-source="{{ section.key }}">
 
           <!-- SECTION HEADER -->
           <header class="combined-question-section__header mb-1 mt-4 pt-4 border-top">
