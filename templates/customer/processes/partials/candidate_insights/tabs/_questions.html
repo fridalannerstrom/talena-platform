@@ -490,6 +490,17 @@
                     <div class="personality-question-card__text">
                       {{ item.question }}
                     </div>
+                    {% if can_manage_candidate_results and not is_historical and item.can_refresh %}
+                      <button type="button" class="combined-question-section__refresh-button mt-2"
+                              data-pre-interview-single-regenerate="{{ section.key }}"
+                              data-question-index="{{ item.refresh_index }}"
+                              data-question-text="{{ item.question }}"
+                              title="{% if LANGUAGE_CODE|slice:':2' == 'sv' %}Uppdatera endast denna fråga{% else %}Regenerate only this question{% endif %}">
+                        <i data-feather="refresh-cw" aria-hidden="true"></i>
+                        <span>{% if LANGUAGE_CODE|slice:":2" == "sv" %}Uppdatera fråga{% else %}Regenerate question{% endif %}</span>
+                      </button>
+                    {% endif %}
+
 
                     {# Same construct labels as Personality > Interview questions. #}
                     {% if section.key == "personality" and item.traits %}
