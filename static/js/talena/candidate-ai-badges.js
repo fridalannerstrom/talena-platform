@@ -225,7 +225,7 @@
             return;
           }
           const labels = sv ? {
-            personality_summary: "Personlighet: kandidatspecifik resultatsammanfattning",
+            personality_summary: "Resultatsammanfattning",
             personality_scores: "Personlighet: testresultat",
             personality_indicators: "Personlighetsindikatorer",
             general_notes: "Allmänna intervjuanteckningar",
@@ -236,7 +236,7 @@
             purpose: "Projektets syfte",
             verbal: "Verbalt", logical: "Logiskt", numerical: "Numeriskt",
           } : {
-            personality_summary: "Personality: candidate-specific result summary",
+            personality_summary: "Results summary",
             personality_scores: "Personality: assessment results",
             personality_indicators: "Personality indicators",
             general_notes: "General interview notes",
@@ -253,6 +253,8 @@
           const list = document.createElement("ul");
           list.style.cssText = "list-style:none;padding:0;margin:0 0 1rem;display:grid;gap:.5rem;";
           for (const group of data.sources.groups) {
+            // Combine the overlapping personality sources in the popup only.
+            if (group.key === "personality_indicators" && data.sources.groups.some(source => source.key === "personality_summary")) continue;
             if (!labels[group.key]) continue;
             const item = document.createElement("li");
             item.style.cssText = "display:flex;align-items:flex-start;gap:.7rem;padding:.75rem;border:1px solid #ebe5e0;border-radius:10px;background:#faf9f7;";
