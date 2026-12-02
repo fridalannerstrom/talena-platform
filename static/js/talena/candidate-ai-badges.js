@@ -300,9 +300,6 @@
             if (group.key === "context") {
               const link = projectHeader?.querySelector('a[href*="/role-context/"]');
               if (link) destination = new URL(link.href, location.origin);
-            } else if (group.key === "purpose") {
-              const link = projectHeader?.querySelector('.process-nav__item[href]');
-              if (link) destination = new URL(link.href, location.origin);
             } else if (tabs[group.key] && candidateMatch && document.querySelector(".js-open-candidate[data-candidate-id]")) {
               destination = new URL(location.href);
               destination.searchParams.delete("focus_candidate");
@@ -315,8 +312,19 @@
               link.href = destination.href;
               link.target = "_blank";
               link.rel = "noopener noreferrer";
-              link.style.cssText = "display:inline-block;margin-top:.5rem;font-size:.76rem;font-weight:600;color:#a84940;text-decoration:none;";
-              link.textContent = sv ? "Öppna källa ↗" : "Open source ↗";
+              link.className = "talena-overview-source-link";
+              const label = document.createElement("span");
+              label.textContent = sv ? "Öppna källa" : "Open source";
+              const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+              icon.setAttribute("viewBox", "0 0 24 24");
+              icon.setAttribute("fill", "none");
+              icon.setAttribute("stroke", "currentColor");
+              icon.setAttribute("stroke-width", "1.7");
+              icon.setAttribute("stroke-linecap", "round");
+              icon.setAttribute("stroke-linejoin", "round");
+              icon.setAttribute("aria-hidden", "true");
+              icon.innerHTML = '<path d="M13 5h6v6M19 5l-9 9"/><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>';
+              link.append(label, icon);
               link.setAttribute("aria-label", (sv ? "Öppna aktuell källa i ny flik: " : "Open current source in new tab: ") + labels[group.key]);
               body.append(link);
             }
@@ -612,6 +620,12 @@
   function start() {
     const styles = document.createElement("style");
     styles.textContent = `
+      .talena-overview-source-dialog .talena-overview-source-link { display:inline-flex; align-items:center; justify-content:center; gap:7px; margin-top:9px; padding:6px 10px; min-height:30px; border:1px solid #e6dfda; border-radius:7px; background:#fff; color:#a84940; font-size:.75rem; font-weight:600; line-height:1.35; text-decoration:none; transition:background-color .15s,border-color .15s,color .15s; }
+      .talena-overview-source-dialog .talena-overview-source-link svg { width:13px; height:13px; flex:0 0 13px; }
+      .talena-overview-source-dialog .talena-overview-source-link:hover { background:#fff2ef; border-color:#e7bab3; color:#934239; text-decoration:none; }
+      .talena-overview-source-dialog .talena-overview-source-link:focus-visible { outline:2px solid #a84940; outline-offset:2px; }
+      @media (prefers-reduced-motion:reduce) { .talena-overview-source-dialog .talena-overview-source-link { transition:none; } }
+
       [data-overview-interpretation-card] { position:relative; }
       [data-overview-interpretation-card] .talena-ai-title-row { padding-right:34px; flex-wrap:wrap; }
       .talena-overview-actions { position:absolute; top:12px; right:12px; z-index:2; }
