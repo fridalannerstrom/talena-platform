@@ -234,3 +234,11 @@ def attach_question_sources(owner, feature, result):
     result.pop("_question_sources", None)
     if snapshot:
         result["_question_sources"] = [snapshot for _ in result.get("questions", [])]
+
+
+def normalise_question_basis(value):
+    """Optional model-authored evidence summary, not verified provenance."""
+    if not isinstance(value, list):
+        return []
+    return [" ".join(item.split())[:240] for item in value[:4]
+            if isinstance(item, str) and item.strip()]
