@@ -15,25 +15,67 @@ ACTIVE_COGNITIVE_ACTIVITIES = {
     "Sova Logical Reasoning Assessment": "logical",
     "Sova Numerical Reasoning Assessment": "numerical",
     "Sova Verbal Reasoning Assessment": "verbal",
+    "TQ Logical Reasoning": "logical",
+    "TQ Numerical Reasoning": "numerical",
+    "TQ Verbal Reasoning": "verbal",
 }
 
 
 def active_candidate_cognitive_percentiles(invitation) -> dict[str, Any]:
-    """Return the first competency's stored percentile for each exact Sova test."""
+    """Read persisted percentiles from recognized Sova/TQ reasoning tests."""
+    import math
+    import re
+
+    def normalized_name(value):
+        return " ".join(re.sub(r"[_-]+", " ", str(value or "").casefold()).split())
+
+    aliases = {normalized_name(name): key for name, key in ACTIVE_COGNITIVE_ACTIVITIES.items()}
+    for key in ("logical", "numerical", "verbal"):
+        for prefix in ("", "TQ ", "Sova "):
+            for suffix in ("", " Assessment", " Test"):
+                aliases[normalized_name(f"{prefix}{key} Reasoning{suffix}")] = key
     values: dict[str, Any] = {}
-    for activity in getattr(invitation, "sova_activities", None) or []:
-        if not isinstance(activity, dict):
+    payload = getattr(invitation, "sova_payload", None) or {}
+    if not isinstance(payload, dict):
+        payload = {}
+    # Prefer the stored activity list; use saved callback/phase evidence only
+    # to fill missing scores. Never read an unrelated competency or AI value.
+    sources = [
+        getattr(invitation, "sova_activities", None) or [],
+        payload.get("activities") or [],
+    ]
+    for phases in (getattr(invitation, "sova_phases", None), payload.get("phases")):
+        if isinstance(phases, list):
+            sources.append([
+                activity for phase in phases if isinstance(phase, dict)
+                for activity in (phase.get("activities") or [])
+                if isinstance(activity, dict)
+            ])
+    for activities in sources:
+        if not isinstance(activities, list):
             continue
-        key = ACTIVE_COGNITIVE_ACTIVITIES.get(activity.get("activity"))
-        if key is None:
-            continue
-        competencies = activity.get("competencies") or []
-        first = competencies[0] if isinstance(competencies, list) and competencies else {}
-        if not isinstance(first, dict):
-            continue
-        percentile = first.get("percentile")
-        if percentile is not None:
-            values[key] = percentile
+        for activity in activities:
+            if not isinstance(activity, dict):
+                continue
+            key = aliases.get(normalized_name(
+                activity.get("activity") or activity.get("name")
+                or activity.get("activity_name") or activity.get("activityName")
+            ))
+            if key is None or key in values:
+                continue
+            competencies = activity.get("competencies") or []
+            first = competencies[0] if isinstance(competencies, list) and competencies else {}
+            if not isinstance(first, dict):
+                continue
+            percentile = first.get("percentile")
+            if percentile is None or isinstance(percentile, bool):
+                continue
+            try:
+                number = float(percentile)
+            except (TypeError, ValueError, OverflowError):
+                continue
+            if math.isfinite(number) and 0 <= number <= 100:
+                values[key] = percentile
     return values
 
 
