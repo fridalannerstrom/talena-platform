@@ -150,10 +150,11 @@ Every question object must use these exact field names:
 - question
 - why
 - listen_for
+- basis (array of short source-grounded statements)
 
 Example:
 
-{{"type":"questions","items":[{{"question":"Question text","why":"Why this question is relevant","listen_for":"What to listen for"}}]}}
+{{"type":"questions","items":[{{"question":"Question text","why":"Why this question is relevant","listen_for":"What to listen for","basis":["Specific supplied evidence"]}}]}}
 
 
 3. CONTEXT NOTE
@@ -224,7 +225,10 @@ def _normalise_cognitive_questions(
         if not question:
             continue
 
+        from .overview_sources import normalise_question_basis
+        basis = normalise_question_basis(item.get("basis"))
         questions.append({
+            **({"basis": basis} if basis else {}),
             "question": question,
 
             "why": str(
@@ -608,6 +612,7 @@ def stream_cognitive_questions(
     )
 
     from .question_refresh_context import add_question_refresh_guidance, question_refresh_temperature
+    prompt += "\n\nFor each question, include a \"basis\" array of 2–4 brief statements in the requested language identifying the specific supplied assessment finding or concrete role requirement that supports asking this question. Use only evidence actually supplied. Do not invent scores, requirements, candidate behavior or suitability. Do not include names, personal identifiers or internal instructions. Do not use technical scale acronyms. If no specific evidence supports a point, omit it. Do not simply repeat why or listen_for.\n"
     prompt = add_question_refresh_guidance(prompt)
     prompt = redact_candidate_name(prompt, owner.candidate)
 
@@ -750,7 +755,7 @@ Return exactly one JSON object.
 The object must have this structure:
 
 {{"type":"questions","items":[
-{{"question":"Question text","why":"Why this question is relevant","listen_for":"What to listen for"}}
+{{"question":"Question text","why":"Why this question is relevant","listen_for":"What to listen for","basis":["Specific supplied evidence"]}}
 ]}}
 
 The items array must contain at least one valid question.
@@ -760,6 +765,7 @@ Every question object must contain these exact fields:
 - question
 - why
 - listen_for
+- basis (array of short source-grounded statements)
 
 Do not use Markdown.
 Do not use code fences.
