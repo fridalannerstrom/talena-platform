@@ -888,6 +888,39 @@
     }
   }
 
+  function syncInterviewAreaTabs(root) {
+    const tabs = [...root.querySelectorAll("[data-interview-area-tab]")];
+    const sections = [...root.querySelectorAll("[data-interview-question-source]")];
+    if (!tabs.length || !sections.length) return;
+    const workspace = root.closest("[data-candidate-insights-workspace]");
+    const candidateKey = root.dataset.refreshUrl || "";
+    const remembered = workspace?.dataset.interviewAreaCandidate === candidateKey
+      ? workspace.dataset.interviewActiveArea : "";
+    const active = tabs.some(tab => tab.dataset.interviewAreaTab === remembered)
+      ? remembered : tabs[0].dataset.interviewAreaTab;
+    function select(key) {
+      if (workspace) {
+        workspace.dataset.interviewAreaCandidate = candidateKey;
+        workspace.dataset.interviewActiveArea = key;
+      }
+      tabs.forEach(tab => {
+        const pressed = String(tab.dataset.interviewAreaTab === key);
+        if (tab.getAttribute("aria-pressed") !== pressed) tab.setAttribute("aria-pressed", pressed);
+      });
+      sections.forEach(section => {
+        const inactive = section.dataset.interviewQuestionSource !== key;
+        if (section.classList.contains("interview-area-inactive") !== inactive)
+          section.classList.toggle("interview-area-inactive", inactive);
+      });
+    }
+    tabs.forEach(tab => {
+      if (tab.dataset.interviewTabBound) return;
+      tab.dataset.interviewTabBound = "true";
+      tab.addEventListener("click", () => select(tab.dataset.interviewAreaTab));
+    });
+    select(active);
+  }
+
   function scan() {
     if (!document.querySelector("[data-candidate-insights-workspace]")) return;
     document.querySelectorAll("[data-candidate-insights-workspace]").forEach(removeLegacyKickers);
@@ -899,6 +932,7 @@
       const output = card.querySelector(".personality-question-card__text");
       if (output) { attachOverviewSources(card, true, output); syncQuestionActions(card); }
     });
+    document.querySelectorAll("[data-combined-questions-root]").forEach(syncInterviewAreaTabs);
     markRichTextHeadings();
     markManagerReportBlocks();
   }
