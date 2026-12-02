@@ -615,6 +615,9 @@ def save_cognitive_interpretation(
         or ""
     ).strip()
 
+    from .overview_sources import attach_overview_sources
+    attach_overview_sources(owner, "cognitive_interpretation", interpretation)
+
     owner.ai_cognitive_interpretation = (
         interpretation
     )
