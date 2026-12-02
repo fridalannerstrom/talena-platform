@@ -1924,6 +1924,7 @@
         max-width: 900px; margin: -.35rem 0 1.15rem; font-size: .8rem;
         line-height: 1.65; color: #625b56; break-inside: avoid;
       }
+      __PANEL__ .after-interview-overall .after-interview-tab-card__title,
       __PANEL__ .after-interview-manager-report .after-interview-tab-card__title {
         font-size: clamp(1.15rem, 1.8vw, 1.55rem);
       }
@@ -1940,6 +1941,7 @@
       __PANEL__ .after-interview-manager-report__guide-level ul { font-size: .70rem; }
       __PANEL__ .after-interview-manager-report__guide-caveat { font-size: .70rem; }
       __PANEL__ .after-interview-manager-report__skills-empty { font-size: .76rem; }
+      __PANEL__ .talena-manager-menu-native-generate:not([aria-busy="true"]) {display:none!important;}
       __PANEL__ .after-interview-manager-report__actions .btn { font-size: .84rem; }
       /* Chefsrapport: clear section > topic > evidence hierarchy in Talena. */
       __PANEL__ .after-interview-manager-report__intro {
@@ -3062,6 +3064,80 @@
     managerReportGenerateButton.append(managerReportGenerateIcon, managerReportGenerateLabel);
     // Consistent action order throughout Talena: PDF, then regenerate.
     managerReportActions.appendChild(managerReportGenerateButton);
+    const managerOptions = document.createElement("details");
+    managerOptions.className = "talena-overview-actions talena-personality-actions";
+    managerOptions.dataset.overviewActions = "";
+    managerOptions.style.cssText = "position:relative;top:auto;right:auto;";
+    const managerTrigger = document.createElement("summary");
+    managerTrigger.textContent = "⋯";
+    managerTrigger.setAttribute("aria-label", isSwedish() ? "Alternativ för chefsrapporten" : "Manager report options");
+    const managerItems = document.createElement("div");
+    managerItems.className = "talena-overview-actions__items";
+    managerOptions.append(managerTrigger, managerItems);
+    managerReportActions.append(managerOptions);
+    const addManagerAction = (label, iconPath, callback) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "talena-overview-actions__item";
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      for (const [key,value] of Object.entries({viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":"1.7","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"})) svg.setAttribute(key,value);
+      svg.classList.add("talena-overview-actions__icon");
+      svg.innerHTML = iconPath;
+      button.append(svg, document.createTextNode(label));
+      button.addEventListener("click", () => { managerOptions.open = false; managerTrigger.focus(); callback(); });
+      managerItems.append(button);
+      return button;
+    };
+    const t = (s,e) => isSwedish() ? s : e;
+    if (!readOnlyAdmin) {
+      addManagerAction(t("Generera / uppdatera chefsrapport","Generate / update manager report"), '<path d="M20 7v5h-5M4 17v-5h5M5.5 8a7 7 0 0 1 11.6-2L20 12M4 12l2.9 6A7 7 0 0 0 18.5 16"/>', () => managerReportGenerateButton.click());
+      addManagerAction(t("Ladda ner PDF","Download PDF"), '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 12v6m-3-3 3 3 3-3"/>', () => pdfButton.click());
+      pdfButton.style.display = "none";
+      managerReportGenerateButton.classList.add("talena-manager-menu-native-generate");
+    }
+    addManagerAction(t("Visa underlag","View sources"), '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>', async () => {
+      const dialog = document.createElement("dialog");
+      dialog.style.cssText = "width:min(540px,calc(100vw - 32px));max-height:85dvh;overflow:auto;padding:24px;border:1px solid #e6dfda;border-radius:18px;background:#fff;color:#25211f;";
+      const make = (tag, text, cls) => {const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node;};
+      const close = make("button","×","btn btn-light");
+      close.type="button";close.style.float="right";close.setAttribute("aria-label",t("Stäng","Close"));close.onclick=()=>dialog.close();
+      dialog.append(close,make("div","AI-TRANSPARENS","small text-muted"),make("h3",t("Underlag för AI-insikten","Sources for the AI insight")),make("p",t("Chefsrapport","Manager report"),"small text-muted"));
+      const body = make("div",t("Hämtar underlag…","Loading sources…"));
+      dialog.append(body);document.body.append(dialog);dialog.addEventListener("close",()=>dialog.remove(),{once:true});dialog.showModal();
+      try {
+        const questionRoot = outputRoot?.querySelector("[data-combined-questions-root]");
+        const base = questionRoot?.dataset.refreshUrl;
+        if (!base) throw new Error("Missing source endpoint");
+        const url = new URL(base, location.origin);url.searchParams.set("manager_sources","1");
+        const response = await fetch(url,{credentials:"same-origin",headers:{"X-Requested-With":"XMLHttpRequest"}});
+        if (!response.ok) throw new Error("Sources unavailable");
+        const data = await response.json();
+        body.replaceChildren();
+        const sections = {testbild:t("Personlighet · Testbild","Personality · Assessment picture"),candidate_describes:t("Personlighet · Kandidaten beskriver","Personality · Candidate describes"),skills:t("Färdighet · Kandidatens kommentarer","Skills · Candidate comments"),motivation:t("Motivation · Kandidatens kommentarer","Motivation · Candidate comments"),wellbeing:t("Tips för trivsel","Wellbeing tips")};
+        const labels = {personality_indicators:t("Personlighetsresultat och indikatorbeskrivningar","Personality results and indicator descriptions"),notes:t("Intervjuunderlag","Interview notes"),answers:t("Sparade intervjusvar och anteckningar","Saved interview answers and notes"),purpose:t("Projektets syfte","Project purpose"),context:t("Projektets rollkontext","Project role context"),motivation:t("Tre högst rankade motivationsfaktorer och praktisk vägledning","Three highest-ranked motivation factors and practical guidance")};
+        const groups = new Map(), missing=[];
+        for (const [section, keys] of Object.entries(data.sections || {})) {
+          if (!Array.isArray(keys)) { missing.push(sections[section] || section);continue; }
+          for (const key of keys) {if(!groups.has(key))groups.set(key,new Set());groups.get(key).add(sections[section] || section);}
+        }
+        const tabs={personality_indicators:"personality",notes:"after-interview",answers:"prepare-interview",motivation:"motivation"};
+        const candidateMatch=url.pathname.match(/\/candidates\/(\d+)\//);
+        for (const [key, areas] of groups) {
+          const box=make("div","","");
+          box.style.cssText="padding:13px 15px;border:1px solid #e6dfda;border-radius:11px;background:#faf9f7;margin-bottom:8px;";
+          box.append(make("strong",labels[key] || key),make("div",t("Gäller: ","Applies to: ")+[...areas].join(" · "),"small text-muted mt-1"));
+          let destination=null;
+          if(key==="context"){const link=document.querySelector('.process-page a[href*="/role-context/"]');if(link)destination=new URL(link.href,location.origin);}
+          else if(tabs[key] && candidateMatch && document.querySelector(".js-open-candidate[data-candidate-id]")){destination=new URL(location.href);destination.searchParams.delete("focus_candidate");destination.searchParams.set("open_candidate",candidateMatch[1]);destination.searchParams.set("source_tab",tabs[key]);destination.hash=key==="personality_indicators"?"#personality-view-descriptions":"";}
+          if(destination && destination.origin===location.origin){const link=make("a",t("Öppna källa","Open source"),"talena-overview-source-link");link.href=destination.href;link.target="_blank";link.rel="noopener noreferrer";const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.7");svg.setAttribute("aria-hidden","true");svg.innerHTML='<path d="M13 5h6v6M19 5l-9 9M19 13v5H5V5h6"/>';link.append(svg);box.append(link);}
+          body.append(box);
+        }
+        if(missing.length || !groups.size)body.append(make("p",t("Registrerat underlag saknas för äldre AI-texter. Uppdatera chefsrapporten för att registrera underlaget. ","Sources are missing for older AI text. Regenerate the manager report to record sources. ")+missing.join(", "),"small text-muted"));
+        body.append(make("p",t("Visar registrerade typer av underlag för AI-genererade texter, inte manuella ändringar eller statiska resultat. Länkarna öppnar aktuellt underlag som kan ha ändrats sedan genereringen.","Shows recorded input categories for AI-generated text, not manual edits or static results. Links open current material, which may have changed since generation."),"small text-muted"));
+      } catch (_) {body.textContent=t("Underlaget kunde inte hämtas.","Could not load sources.");}
+    });
+    managerOptions.addEventListener("keydown",event=>{if(event.key==="Escape"&&managerOptions.open){event.stopPropagation();managerOptions.open=false;managerTrigger.focus();}});
+
 
     managerReportGenerateError = document.createElement("div");
     managerReportGenerateError.className = "alert alert-danger d-none mt-3 mb-3";
