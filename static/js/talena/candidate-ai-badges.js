@@ -230,7 +230,7 @@
             personality_indicators: "Personlighetsindikatorer",
             general_notes: "Allmänna intervjuanteckningar",
             question_notes: "Sparade intervjusvar och anteckningar",
-            motivation: "Motivationsfaktorer (STIVE, 1–5)",
+            motivation: "Motivationsfaktorer",
             cognitive: "Färdighetsresultat (percentiler)",
             context: "Projektets rollkontext",
             purpose: "Projektets syfte",
@@ -241,7 +241,7 @@
             personality_indicators: "Personality indicators",
             general_notes: "General interview notes",
             question_notes: "Saved interview answers and notes",
-            motivation: "Motivation factors (STIVE, 1–5)",
+            motivation: "Motivation factors",
             cognitive: "Skills results (percentiles)",
             context: "Project role context",
             purpose: "Project purpose",
@@ -281,7 +281,7 @@
               question_notes: "Sparade svar med tillhörande intervjufrågor ingick.",
               context: "Rollkontexten som var sparad vid genereringen ingick.",
               purpose: "Syftet som var valt vid genereringen.",
-              motivation: "Faktorernas värden på den femgradiga STIVE-skalan.",
+              motivation: "Resultatvärden för samtliga motivationsfaktorer samt beskrivningar och definitioner av de tre högst och tre lägst rankade faktorerna.",
               cognitive: "De percentilvärden som ingick i anropet.",
             } : {
               personality_summary: "Result summaries per trait, not raw STEN scores.",
@@ -290,7 +290,7 @@
               question_notes: "Saved answers and their corresponding questions were included.",
               context: "The role context saved at generation was included.",
               purpose: "The purpose selected at generation.",
-              motivation: "Factor values on the five-point STIVE scale.",
+              motivation: "Scores for all motivation factors, together with descriptions and definitions of the three highest- and three lowest-ranked factors.",
               cognitive: "Percentile values included in the request.",
             };
             description.textContent = descriptions[group.key] || "";
