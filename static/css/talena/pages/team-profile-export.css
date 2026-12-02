@@ -33,10 +33,10 @@
 }
 
 .talena-team-page .team-member-report-content .team-styles-header {
-  padding: 0.3rem 0;
+  padding: 0;
 }
 
-.talena-team-page .team-member-report-content .team-style-polar-wrap {
+.talena-team-page .team-member-report-content .team-style-polar-wrap:not(.team-style-polar-wrap--svg) {
   position: relative;
   display: block;
   width: 100%;
