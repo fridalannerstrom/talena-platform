@@ -7,12 +7,17 @@ _refresh_context = ContextVar("question_refresh_context", default=None)
 
 
 @contextmanager
-def question_refresh_context(previous, existing):
-    token = _refresh_context.set({"previous": previous, "existing": existing})
+def question_refresh_context(previous, existing, attempt=0):
+    token = _refresh_context.set({"previous": previous, "existing": existing, "attempt": attempt})
     try:
         yield
     finally:
         _refresh_context.reset(token)
+
+
+def question_refresh_temperature(default):
+    context = _refresh_context.get()
+    return default if context is None else (0.65 if context["attempt"] == 0 else 0.85)
 
 
 def add_question_refresh_guidance(prompt):
@@ -20,6 +25,8 @@ def add_question_refresh_guidance(prompt):
     if context is None:
         return prompt
     return prompt + (
+        ("\nPrevious generation produced no acceptable alternative. Choose a different concrete scenario and write all three fields anew.\n" if context["attempt"] else "")
+        +
         "\n\nSINGLE QUESTION REFRESH: Generate alternative candidates for replacing "
         "the selected question. Keep the existing output schema, question count, "
         "assessment evidence, role context, and administrator instructions. "
