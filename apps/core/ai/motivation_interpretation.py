@@ -787,35 +787,9 @@ return an empty text value while preserving the technical event.
 
 6. CONTEXT NOTE
 
-Return one context_note event. Preserve its existing text field and additionally
-include an "overview_rationale" string explaining ONLY the overall interpretation
-(the interpretation_delta text), not the other output boxes. Provide an evidence
-summary for human review, not a restatement of the interpretation or private
-reasoning.
-
-Use three short labelled paragraphs in the requested output language:
-- Assessment evidence: identify the specific supplied findings and their actual
-  meaning. Name relevant motivation factors and their supplied scores or rank, together with the supplied descriptions when available.
-- Project context: identify the concrete task, requirement or setting actually
-  supplied, if relevant. If none was supplied or used, say so. Where a claim
-  refers to interview evidence, identify the relevant supplied evidence as such.
-- Connection: explain which tentative statements in the overall interpretation
-  these findings support, and identify any important limitation.
-
-Cover the main distinct statements in the overall interpretation, including
-contrasting findings when present. Do not introduce a new conclusion that is
-not in the overall interpretation. Do not simply repeat trait names or write
-generic statements about strengths, pressure, cooperation or work performance.
-Use concrete source details rather than vague labels. Do not infer job suitability,
-actual behaviour or performance from assessment results. Never invent scores,
-quotes, context, interview evidence or causal certainty. Avoid personal
-identifiers and internal instructions. Use approximately 100–180 words when
-supported by the evidence; shorter is appropriate for sparse input. The
-overview_rationale is required even if the existing text field is empty.
-
 Return one context_note event:
 
-{{"type":"context_note","text":"Brief explanation of the evidence and context used.","overview_rationale":"Assessment evidence: [specific supplied findings]. Project context: [specific supplied context or absence]. Connection: [how evidence supports the actual interpretation and limitations]."}}
+{{"type":"context_note","text":"Brief explanation of the evidence and context used."}}
 
 
 7. DONE
@@ -908,10 +882,6 @@ def apply_motivation_interpretation_event(
         ).strip()
 
     elif event_type == "context_note":
-        rationale = event.get("overview_rationale")
-        if isinstance(rationale, str):
-            interpretation["overview_rationale"] = rationale.strip()[:1800]
-
         interpretation["context_note"] = str(
             event.get("text")
             or ""
