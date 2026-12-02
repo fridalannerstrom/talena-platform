@@ -2091,7 +2091,7 @@ def build_combined_candidate_questions(
 
         questions = []
 
-        for raw_question in raw_questions:
+        for raw_index, raw_question in enumerate(raw_questions):
             question = (
                 _normalise_combined_question(
                     raw_question
@@ -2099,6 +2099,8 @@ def build_combined_candidate_questions(
             )
 
             if question:
+                question['refresh_index'] = raw_index
+                question['can_refresh'] = result_source['result_field'] == f"ai_{source['key']}_questions" and status == 'completed'
                 questions.append(question)
 
         if not questions:
@@ -5604,6 +5606,12 @@ def process_candidate_combined_questions(
             process=process,
             candidate_id=candidate_id,
         )
+
+    if request.method == "POST":
+        if process.is_historical or not user_can_edit_process(request.user, process.company, process):
+            return HttpResponseForbidden("You cannot edit these questions.")
+        from .single_interview_question import regenerate_single_question
+        return regenerate_single_question(request, invitation)
 
     combined_questions = (
         build_combined_candidate_questions(
