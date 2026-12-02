@@ -2,7 +2,7 @@
 {% load i18n static %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/talena/pages/dashboard.css' %}">
-<link rel="stylesheet" href="{% static 'css/talena/pages/candidate-comments.css' %}">
+<link rel="stylesheet" href="{% static 'css/talena/pages/candidate-comments.css' %}?v=20261202-inbox-polish">
 {% endblock %}
 {% block content %}
 {% get_current_language as lang %}
@@ -34,14 +34,22 @@
     <article class="comment-inbox-row {% if not row.is_read %}is-unread{% endif %}">
       <div class="comment-inbox-avatar" aria-hidden="true">{{ row.initials }}</div>
       <div class="comment-inbox-content">
-        <header class="comment-inbox-row-head"><div><strong>{{ row.name }}</strong>{% if not row.is_read %}<span class="comment-inbox-unread">{% if sv == "sv" %}Oläst{% else %}Unread{% endif %}</span>{% endif %}<div class="comment-inbox-meta">{{ row.project_name }}</div></div><time datetime="{{ row.updated_at|date:'c' }}">{{ row.updated_at|date:"Y-m-d H:i" }}</time></header>
-        <span class="comment-inbox-area">{{ row.label }}</span>
-        <p class="comment-inbox-text">{{ row.comment }}</p>
+        <header class="comment-inbox-row-head">
+          <div class="comment-inbox-identity">
+            <div class="comment-inbox-name"><strong>{{ row.name }}</strong>{% if not row.is_read %}<span class="comment-inbox-unread">{% if sv == "sv" %}Oläst{% else %}Unread{% endif %}</span>{% endif %}</div>
+            <div class="comment-inbox-meta">{{ row.project_name }}</div>
+          </div>
+          <div class="comment-inbox-metadata">
+            <span class="comment-inbox-area" data-area="{{ row.area }}"><i data-feather="{% if row.area == 'personality' %}user{% elif row.area == 'motivation' %}zap{% elif row.area == 'skills' %}bar-chart-2{% else %}message-circle{% endif %}" aria-hidden="true"></i>{{ row.label }}</span>
+            <time datetime="{{ row.updated_at|date:'c' }}">{{ row.updated_at|date:"Y-m-d H:i" }}</time>
+          </div>
+        </header>
+        <div class="comment-inbox-message"><p class="comment-inbox-text">{{ row.comment }}</p></div>
         <form method="post" class="comment-inbox-actions">{% csrf_token %}
           <input type="hidden" name="snapshot" value="{{ row.snapshot_id }}"><input type="hidden" name="area" value="{{ row.area }}">
           <input type="hidden" name="status" value="{{ status }}"><input type="hidden" name="project" value="{{ project }}"><input type="hidden" name="q" value="{{ search }}"><input type="hidden" name="page" value="{{ page_obj.number }}">
           <button name="action" value="open" class="comment-inbox-link">{% if sv == "sv" %}Öppna kandidat{% else %}Open candidate{% endif %} <i data-feather="arrow-right"></i></button>
-          {% if not row.is_read %}<button name="action" value="read" class="btn btn-sm btn-outline-secondary">{% if sv == "sv" %}Markera som läst{% else %}Mark as read{% endif %}</button>{% endif %}
+          {% if not row.is_read %}<button name="action" value="read" class="comment-inbox-read"><i data-feather="check" aria-hidden="true"></i>{% if sv == "sv" %}Markera som läst{% else %}Mark as read{% endif %}</button>{% endif %}
         </form>
       </div>
     </article>
