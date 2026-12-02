@@ -156,7 +156,7 @@
   function attachOverviewSources(card, badge, output) {
     const isOverview = card.matches("[data-overview-interpretation-card]");
     const personalityRoot = card.matches(".personality-interpretation__overall") ? card.closest("[data-personality-ai-root]") : null;
-    const motivationRoot = card.closest("[data-motivation-ai-root]");
+    const motivationRoot = output.matches("[data-motivation-ai-interpretation]") ? card.closest("[data-motivation-ai-root]") : null;
     const areaRoot = personalityRoot || motivationRoot;
     if ((!isOverview && !areaRoot) || !badge) return;
     const host = areaRoot || card;
@@ -726,6 +726,7 @@
     }
     const items = menu.querySelector(".talena-overview-actions__items");
     const sv = isSwedish();
+    // Keep the intended ordering even if the PDF toolbar or sources mount later.
     const actions = [
       ["refresh", refreshSelector, sv ? "Uppdatera tolkning" : "Update interpretation", '<path d="M20 7v5h-5M4 17v-5h5M5.5 8a7 7 0 0 1 11.6-2L20 12M4 12l2.9 6A7 7 0 0 0 18.5 16"/>'],
       ["sources", "[data-overview-sources-control]", sv ? "Visa underlag" : "View sources", '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'],
@@ -768,6 +769,10 @@
       if (action.disabled !== native.disabled) action.disabled = native.disabled;
       if (!native.classList.contains("talena-personality-native-action")) native.classList.add("talena-personality-native-action");
     }
+    const ordered = ["refresh", "sources", "pdf"].map(key => items.querySelector('[data-personality-action="' + key + '"]')).filter(Boolean);
+    if (ordered.some((action, index) => items.children[index] !== action)) {
+      ordered.forEach(action => items.append(action));
+    }
   }
 
   function scan() {
@@ -793,7 +798,10 @@
   function start() {
     const styles = document.createElement("style");
     styles.textContent = `
-      :is([data-personality-ai-root], [data-motivation-ai-root]) .talena-personality-native-action { display:none!important; }
+      [data-personality-ai-root] .talena-personality-native-action,
+      [data-motivation-ai-root] .talena-personality-native-action,
+      [data-motivation-ai-root]:has([data-personality-actions]) [data-motivation-ai-regenerate],
+      [data-motivation-ai-root]:has([data-personality-actions]) [data-candidate-pdf-toolbar] > button { display:none!important; }
       :is([data-personality-ai-root], [data-motivation-ai-root]) .talena-personality-actions { position:relative; top:auto; right:auto; flex:0 0 auto; align-self:center; }
       :is([data-personality-ai-root], [data-motivation-ai-root]) .talena-personality-actions > summary { width:42px; height:42px; border-radius:12px; }
       :is([data-personality-ai-root], [data-motivation-ai-root]) .talena-personality-actions .talena-overview-actions__items { top:48px; }
