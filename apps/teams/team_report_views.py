@@ -646,6 +646,9 @@ def team_detail(request, pk):
         accessible_processes,
         language,
     )
+    _, communication_signature, _, _, _ = build_team_insight_input(
+        team, accessible_processes, language, include_individual_communication=True,
+    )
     insight_rows = TeamAIInsight.objects.filter(
         team=team,
         language=language,
@@ -653,7 +656,7 @@ def team_detail(request, pk):
     insights = {
         insight.insight_type: {
             "record": insight,
-            "is_stale": insight.source_signature != current_signature,
+            "is_stale": insight.source_signature != (communication_signature if insight.insight_type == "communication_styles" else current_signature),
         }
         for insight in insight_rows
     }
@@ -742,6 +745,7 @@ def generate_team_insight_view(request, pk, insight_type):
                     "ok": True,
                     "content": insight.content,
                     "generated_at": insight.generated_at.isoformat(),
+                    "sources": (insight.source_metadata or {}).get("transparency"),
                 }
             )
         messages.success(request, _("Team insight updated."))
