@@ -537,7 +537,21 @@
       opts.node?.matches?.('[data-manager-report-pdf-layout="a4-portrait"]');
     const overallPicturePdf = opts.continuous &&
       opts.node?.closest?.('[data-candidate-pdf-report="after-overview"]');
-    const protectedRanges = overallPicturePdf
+    const individualTeamPdf = opts.continuous && opts.node?.matches?.(".team-profile-pdf-body");
+    const teamProfileRanges = [];
+    if (individualTeamPdf) {
+      const rect = opts.node.getBoundingClientRect();
+      const scale = source.width / rect.width;
+      opts.node.querySelectorAll(".team-style-profile-card, .team-style-chart-card").forEach(el => {
+        const bounds = el.getBoundingClientRect();
+        const start = Math.max(0, Math.floor((bounds.top - rect.top) * scale));
+        const end = Math.min(source.height, Math.ceil((bounds.bottom - rect.top) * scale));
+        if (end <= start) return;
+        breakpoints.push(start, end);
+        if (end - start <= maxHeight) teamProfileRanges.push({start, end});
+      });
+    }
+    const protectedRanges = individualTeamPdf ? teamProfileRanges : overallPicturePdf
       ? getOverallPicturePageGuides(opts.node, source, maxHeight)
       : managerReportPdf
       ? getManagerReportPageGuides(opts.node, source, maxHeight)
