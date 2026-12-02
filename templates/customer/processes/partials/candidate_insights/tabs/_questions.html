@@ -530,7 +530,7 @@
 
             {% for item in section.questions %}
 
-              <article class="personality-question-card">
+              <article class="personality-question-card" data-interview-source-area="{{ section.key }}" data-interview-source-index="{{ item.refresh_index }}">
 
                 <!-- QUESTION HEADER -->
                 <div class="personality-question-card__header">
