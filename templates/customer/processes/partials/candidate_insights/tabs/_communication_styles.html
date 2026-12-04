@@ -1,0 +1,70 @@
+{% load i18n %}
+{% get_current_language as communication_language %}
+
+<section class="communication-styles-report" aria-label="{% if communication_language|slice:":2" == "sv" %}Kommunikationsstilar i teamet{% else %}Communication styles in the team{% endif %}">
+  {% if team_style_profile.available %}
+    <header class="communication-styles-report__header">
+      <div class="communication-styles-report__heading">
+        <div class="insight-summary-kicker">{% if communication_language|slice:":2" == "sv" %}Team{% else %}Team{% endif %}</div>
+        <h2 class="communication-styles-report__title">{% if communication_language|slice:":2" == "sv" %}Kommunikationsstilar i teamet{% else %}Communication styles in the team{% endif %}</h2>
+      </div>
+    </header>
+
+    <section class="communication-styles-report__intro" aria-labelledby="communication-styles-intro-title">
+      <h3 id="communication-styles-intro-title">{% if communication_language|slice:":2" == "sv" %}Så kan teamstilar påverka kommunikationen{% else %}How team styles may shape communication{% endif %}</h3>
+      <p>
+        {% if communication_language|slice:":2" == "sv" %}
+          Rapporten bygger på samma teamstilsresultat som Teamrapporten och beskriver möjliga sätt att kommunicera i en teamkontext. Tillsammans med teamets sammansatta rapport kan den hjälpa er att utforska hur olika kommunikationspreferenser samspelar i gruppen.
+        {% else %}
+          This report uses the same team-style results as the Team report and describes possible ways of communicating in a team context. Alongside the composite team report, it can help you explore how different communication preferences may interact within the group.
+        {% endif %}
+      </p>
+    </section>
+
+    <div class="communication-styles-report__list">
+      {% for style in team_style_profile.styles %}
+        <article class="communication-styles-report__card team-style-profile-card--{{ style.quadrant_key }}">
+          <div class="communication-styles-report__card-heading">
+            <div>
+              <span class="communication-styles-report__eyebrow">{% if communication_language|slice:":2" == "sv" %}Teamstil{% else %}Team style{% endif %}</span>
+              <h3>{{ style.title }}</h3>
+            </div>
+            <span class="communication-styles-report__score">{{ style.display_value }} / 5</span>
+          </div>
+
+          <div class="communication-styles-report__scale" aria-hidden="true">
+            {% for segment in style.scale_segments %}
+              <span class="{% if segment <= style.display_value %}is-filled{% endif %}{% if segment == style.display_value %} is-marker{% endif %}"></span>
+            {% endfor %}
+          </div>
+          <div class="communication-styles-report__scale-labels">
+            {% if communication_language|slice:":2" == "sv" %}
+              <span>Mindre framträdande</span><span>Mer framträdande</span>
+            {% else %}
+              <span>Less prominent</span><span>More prominent</span>
+            {% endif %}
+          </div>
+
+          <div class="communication-styles-report__copy">
+            <h4>{% if communication_language|slice:":2" == "sv" %}Möjlig kommunikationstendens i teamarbete{% else %}Possible communication tendency in teamwork{% endif %}</h4>
+            <p>{{ style.communication_tendency }}</p>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    <p class="communication-styles-report__note">
+      {% if communication_language|slice:":2" == "sv" %}
+        Resultatet beskriver möjliga preferenser, inte ett fast beteende. Teamrapporten visar teamstilsprofilen; den här rapporten fördjupar hur stilarna kan ta sig uttryck i kommunikationen inom ett team.
+      {% else %}
+        The result describes possible preferences, not fixed behaviour. The Team report shows the team-style profile; this report explores how those styles may show up in communication within a team.
+      {% endif %}
+    </p>
+  {% else %}
+    <div class="communication-styles-report__empty">
+      <i data-feather="message-circle" aria-hidden="true"></i>
+      <h3>{% if communication_language|slice:":2" == "sv" %}Kommunikationsstilar är inte tillgängliga ännu{% else %}Communication styles are not available yet{% endif %}</h3>
+      <p>{% if communication_language|slice:":2" == "sv" %}Ett personlighetstest med teamstilsresultat behövs för att visa hur teamstilar kan hänga ihop med kommunikation i ett team.{% else %}A Personality assessment with team-style results is needed to show how styles may relate to communication in a team.{% endif %}</p>
+    </div>
+  {% endif %}
+</section>

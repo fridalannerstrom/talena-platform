@@ -469,12 +469,6 @@
                 </div>
               </div>
               {% with insight=section.insight %}
-                {% if section.type == "communication_styles" %}
-                  <a href="{% url 'teams:team_communication_styles_report' team.pk %}" class="btn btn-sm btn-outline-secondary team-secondary-action mb-3">
-                    <i data-feather="arrow-up-right" aria-hidden="true"></i>
-                    {% if LANGUAGE_CODE|slice:":2" == "sv" %}Öppna rapporten Kommunikationsstilar{% else %}Open the Communication styles report{% endif %}
-                  </a>
-                {% endif %}
                 {% if insight %}
                   {% if insight.is_stale %}
                     <p class="small text-muted mb-2" data-team-insight-status role="status" aria-live="polite">{% trans "This insight is out of date because team context, members, results or prompt instructions have changed." %}</p>

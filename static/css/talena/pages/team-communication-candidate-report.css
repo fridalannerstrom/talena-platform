@@ -1,0 +1,169 @@
+.communication-styles-report {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.communication-styles-report__header {
+  margin-bottom: .15rem;
+}
+
+.communication-styles-report__title {
+  margin: 0;
+  color: var(--talena-ink);
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
+  font-weight: 720;
+  line-height: 1.15;
+}
+
+.communication-styles-report__intro {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--talena-border);
+  border-radius: 12px;
+  background: #faf9f7;
+}
+
+.communication-styles-report__intro h3 {
+  margin: 0 0 .35rem;
+  color: var(--talena-ink);
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.communication-styles-report__intro p,
+.communication-styles-report__copy p,
+.communication-styles-report__note {
+  margin: 0;
+  color: var(--talena-text-muted);
+  font-size: .78rem;
+  line-height: 1.6;
+}
+
+.communication-styles-report__empty {
+  display: grid;
+  justify-items: start;
+  gap: .45rem;
+  padding: 1.1rem;
+  border: 1px solid var(--talena-border);
+  border-radius: 12px;
+  background: #faf9f7;
+}
+
+.communication-styles-report__empty svg {
+  color: var(--talena-coral-strong);
+}
+
+.communication-styles-report__empty h3 {
+  margin: 0;
+  color: var(--talena-ink);
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.communication-styles-report__empty p {
+  max-width: 720px;
+  margin: 0;
+  color: var(--talena-text-muted);
+  font-size: .78rem;
+  line-height: 1.6;
+}
+
+.communication-styles-report__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .85rem;
+}
+
+.communication-styles-report__card {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--talena-border);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--talena-shadow-xs);
+}
+
+.communication-styles-report__card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .75rem;
+}
+
+.communication-styles-report__eyebrow {
+  display: block;
+  margin-bottom: .15rem;
+  color: var(--talena-text-subtle);
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.communication-styles-report__card-heading h3 {
+  margin: 0;
+  color: var(--talena-ink);
+  font-size: .98rem;
+  font-weight: 710;
+}
+
+.communication-styles-report__score {
+  flex: 0 0 auto;
+  color: var(--talena-text-muted);
+  font-size: .74rem;
+  font-weight: 700;
+}
+
+.communication-styles-report__scale {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: .22rem;
+  margin-top: .75rem;
+}
+
+.communication-styles-report__scale span {
+  height: 7px;
+  border-radius: 99px;
+  background: #efedeb;
+}
+
+.communication-styles-report__scale span.is-filled {
+  background: var(--team-style-accent, #dfaaa2);
+}
+
+.communication-styles-report__scale span.is-marker {
+  outline: 2px solid #fff;
+  box-shadow: 0 0 0 2px var(--team-style-marker, #bd8179);
+}
+
+.communication-styles-report__scale-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: .25rem;
+  color: var(--talena-text-subtle);
+  font-size: .62rem;
+}
+
+.communication-styles-report__copy {
+  margin-top: .85rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--talena-border);
+}
+
+.communication-styles-report__copy h4 {
+  margin: 0 0 .3rem;
+  color: var(--talena-ink);
+  font-size: .76rem;
+  font-weight: 700;
+}
+
+.communication-styles-report__note {
+  padding: .8rem 1rem;
+  border-left: 3px solid var(--talena-coral-strong);
+  background: #faf9f7;
+}
+
+@media (max-width: 767.98px) {
+  .communication-styles-report__list {
+    grid-template-columns: 1fr;
+  }
+}

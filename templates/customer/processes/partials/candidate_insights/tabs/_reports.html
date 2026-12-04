@@ -24,6 +24,16 @@
           class="candidate-insights-view-option"
           role="tab"
           aria-selected="false"
+          aria-controls="reports-subpanel-communication-styles"
+          data-insights-subtab="communication-styles"
+        >
+          {% if reports_language|slice:":2" == "sv" %}Kommunikationsstilar{% else %}Communication styles{% endif %}
+        </button>
+        <button
+          type="button"
+          class="candidate-insights-view-option"
+          role="tab"
+          aria-selected="false"
           aria-controls="reports-subpanel-leadership-report"
           data-insights-subtab="leadership-report"
         >
@@ -51,6 +61,16 @@
       data-insights-subpanel="team-report"
     >
       {% include "customer/processes/partials/candidate_insights/tabs/_team_styles.html" %}
+    </div>
+
+    <div
+      id="reports-subpanel-communication-styles"
+      class="candidate-insights-subpanel"
+      role="tabpanel"
+      data-insights-subpanel="communication-styles"
+      hidden
+    >
+      {% include "customer/processes/partials/candidate_insights/tabs/_communication_styles.html" %}
     </div>
 
     <div

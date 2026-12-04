@@ -8,8 +8,6 @@ urlpatterns = [
     path("", views.team_list, name="team_list"),
     path("create/", views.team_create, name="team_create"),
     path("<int:pk>/", team_report_views.team_detail, name="team_detail"),
-    path("<int:pk>/reports/communication-styles/", team_report_views.team_communication_styles_report,
-         name="team_communication_styles_report"),
     path("<int:pk>/reports/export-receipt/", confirm_team_report_export,
          name="team_report_export_receipt"),
     path("<int:pk>/insights/<str:insight_type>/generate/", team_report_views.generate_team_insight_view, name="team_insight_generate"),
