@@ -195,7 +195,7 @@
       dialog.setAttribute("aria-labelledby", title.id);
       const subtitle = document.createElement("div");
       subtitle.style.cssText = "font-size:.8rem;color:#756e69;margin-top:.35rem;";
-      subtitle.textContent = isQuestion ? (isSwedish() ? "Inför intervju · AI-genererad fråga" : "Prepare for interview · AI-generated question") : personalityRoot
+      subtitle.textContent = isQuestion ? (isSwedish() ? "Inför samtal · AI-genererad fråga" : "Prepare for conversation · AI-generated question") : personalityRoot
         ? (isSwedish() ? "Personlighet · Samtliga AI-insikter" : "Personality · All AI insights")
         : motivationRoot ? (isSwedish() ? "Motivation · Samtliga AI-insikter" : "Motivation · All AI insights")
         : cognitiveRoot ? (isSwedish() ? "Färdighet · Samtliga AI-insikter" : "Skills · All AI insights")

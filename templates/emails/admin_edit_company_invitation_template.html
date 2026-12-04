@@ -21,6 +21,7 @@
   customized invitation email keeps its own wording. If no active company template
   exists, Talena's standard invitation is used.
   {% if not template_saved %}<div class="mt-2">No company template saved yet. The editor starts with Talena's default copy.</div>{% endif %}
+  <div class="mt-2">Sent from: <strong>{{ default_from_email }}</strong></div>
 </div>
 
 <div class="row g-4">

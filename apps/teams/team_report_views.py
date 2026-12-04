@@ -637,18 +637,27 @@ def team_detail(request, pk):
         process_ids=accessible_process_ids,
     )
 
-    from .ai_insights import build_team_insight_input, normalize_language
+    from .ai_insights import (
+        build_team_insight_input,
+        current_team_insight_prompt_metadata,
+        normalize_language,
+    )
     from .models import TeamAIInsight
 
     language = normalize_language(get_language())
-    _, current_signature, _, _, _ = build_team_insight_input(
-        team,
-        accessible_processes,
-        language,
-    )
     _, communication_signature, _, _, _ = build_team_insight_input(
         team, accessible_processes, language, include_individual_communication=True,
     )
+    _, collaboration_signature, _, _, _ = build_team_insight_input(
+        team,
+        accessible_processes,
+        language,
+        include_individual_team_style_results=True,
+    )
+    current_prompt_metadata = {
+        insight_type: current_team_insight_prompt_metadata(insight_type, language)
+        for insight_type in ("communication_styles", "collaboration")
+    }
     insight_rows = TeamAIInsight.objects.filter(
         team=team,
         language=language,
@@ -656,7 +665,20 @@ def team_detail(request, pk):
     insights = {
         insight.insight_type: {
             "record": insight,
-            "is_stale": insight.source_signature != (communication_signature if insight.insight_type == "communication_styles" else current_signature),
+            "is_stale": (
+                insight.source_signature
+                != (
+                    communication_signature
+                    if insight.insight_type == "communication_styles"
+                    else collaboration_signature
+                )
+                or insight.prompt_key
+                != current_prompt_metadata.get(insight.insight_type, {}).get("prompt_key")
+                or insight.prompt_revision
+                != current_prompt_metadata.get(insight.insight_type, {}).get("prompt_revision")
+                or insight.prompt_digest
+                != current_prompt_metadata.get(insight.insight_type, {}).get("prompt_digest")
+            ),
         }
         for insight in insight_rows
     }

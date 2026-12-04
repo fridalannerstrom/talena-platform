@@ -142,7 +142,7 @@
       generatedCompleteDescription: "Sammanställningen är klar. Du hittar resultat och rapporter under Rapporter.",
       unavailable: "Det här innehållet blir tillgängligt när intervjuunderlaget har sammanställts.",
       lockedTabsHint: "De andra flikarna öppnas när du väljer Sammanställ underlag.",
-      journeyTitle: "Så fungerar Efter intervju",
+      journeyTitle: "Så fungerar Efter samtal",
       journeySteps: [
         { title: "Samla underlag", description: "Lägg till anteckningar och sparade intervjusvar." },
         { title: "Sammanställ", description: "Talena väger samman intervju, tester och rollkontext." },
@@ -299,7 +299,7 @@
       generatedCompleteDescription: "The compilation is ready. Open Reports to explore the results.",
       unavailable: "This content becomes available when the interview evidence has been compiled.",
       lockedTabsHint: "The other tabs unlock when you select Compile evidence.",
-      journeyTitle: "How After interview works",
+      journeyTitle: "How After conversation works",
       journeySteps: [
         { title: "Collect evidence", description: "Add notes and saved interview answers." },
         { title: "Compile", description: "Talena combines the interview, tests and role context." },

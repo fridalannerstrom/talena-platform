@@ -2,11 +2,11 @@
 {% get_current_language as LANGUAGE_CODE %}
 {% if LANGUAGE_CODE|slice:":2" == "sv" %}
   {% trans "Insikter" as pre_interview_eyebrow %}
-  {% trans "Inför intervju" as pre_interview_title %}
+  {% trans "Inför samtal" as pre_interview_title %}
   {% trans "Använd kandidatens svarsstilar och testfrågor som stöd för att förbereda samtalet." as pre_interview_description %}
 {% else %}
   {% trans "Candidate insights" as pre_interview_eyebrow %}
-  {% trans "Prepare for interview" as pre_interview_title %}
+  {% trans "Prepare for conversation" as pre_interview_title %}
   {% trans "Use the candidate's response styles and assessment questions to prepare for the conversation." as pre_interview_description %}
 {% endif %}
 
@@ -99,7 +99,7 @@
       <div>
 
         <h2 class="insight-summary-title mb-1">
-          {% trans "After interview" %}
+          {% if LANGUAGE_CODE|slice:":2" == "sv" %}Efter samtal{% else %}After conversation{% endif %}
         </h2>
 
         <p class="text-muted small mb-0">

@@ -15,9 +15,51 @@ INSIGHT_PROMPTS = {
     "collaboration": "team_collaboration",
 }
 
+TEAM_STYLE_LABELS = {
+    "Connector": {"sv": "Sammanhållaren", "en": "Connector"},
+    "Catalyst": {"sv": "Katalysatorn", "en": "Catalyst"},
+    "Director": {"sv": "Ledaren", "en": "Director"},
+    "Energiser": {"sv": "Motivator", "en": "Energiser"},
+    "Architect": {"sv": "Arkitekten", "en": "Architect"},
+    "Harmoniser": {"sv": "Harmoniseraren", "en": "Harmoniser"},
+    "Analyst": {"sv": "Analytikern", "en": "Analyst"},
+    "Auditor": {"sv": "Granskaren", "en": "Auditor"},
+}
+
 
 def normalize_language(language):
     return "sv" if str(language or "").lower().startswith("sv") else "en"
+
+
+def _individual_team_style_results(member_profiles, language):
+    """Return accessible individual team-style scores without candidate identifiers."""
+    results = []
+    for index, member in enumerate(member_profiles, start=1):
+        available = [
+            score for score in member.get("scores") or []
+            if score.get("score") is not None
+        ]
+        missing_styles = [
+            TEAM_STYLE_LABELS.get(style, {}).get(language, style)
+            for style in (score.get("style") for score in member.get("scores") or [])
+            if score.get("score") is None
+        ]
+        results.append({
+            "person": f"Person {index}",
+            "has_usable_results": bool(available),
+            "results": [
+                {
+                    "style": TEAM_STYLE_LABELS.get(score.get("style"), {}).get(
+                        language, score.get("style")
+                    ),
+                    "value": score.get("score"),
+                    "scale": "STIVE 1-5",
+                }
+                for score in available
+            ],
+            "missing_styles": missing_styles,
+        })
+    return results
 
 
 COMMUNICATION_PREFERENCE_BUCKETS = ("prominent", "situational", "less_likely")
@@ -98,6 +140,7 @@ def build_team_insight_input(
     accessible_processes,
     language="en",
     include_individual_communication=False,
+    include_individual_team_style_results=False,
 ):
     language = normalize_language(language)
     process_ids = list(accessible_processes.values_list("id", flat=True))
@@ -144,6 +187,13 @@ def build_team_insight_input(
                 stats["member_profiles"]
             )
         )
+    if include_individual_team_style_results:
+        prompt_context["anonymous_individual_team_style_results"] = {
+            "scale": "STIVE 1-5",
+            "members": _individual_team_style_results(
+                stats["member_profiles"], language
+            ),
+        }
 
     live_versions = list(
         TestInvitation.objects.filter(
@@ -205,6 +255,11 @@ def build_team_insight_input(
                 if include_individual_communication
                 else []
             ),
+            *(
+                ["individual_team_style_results"]
+                if include_individual_team_style_results
+                else []
+            ),
         ],
     }
     if include_individual_communication:
@@ -221,6 +276,20 @@ def build_team_insight_input(
                 ],
             }
         )
+    if include_individual_team_style_results:
+        individual_results = prompt_context[
+            "anonymous_individual_team_style_results"
+        ]["members"]
+        source_metadata.update(
+            {
+                "members_with_individual_team_style_results": sum(
+                    member["has_usable_results"] for member in individual_results
+                ),
+                "members_missing_individual_team_style_results": sum(
+                    not member["has_usable_results"] for member in individual_results
+                ),
+            }
+        )
     source_metadata["transparency"] = {
         "version": 1,
         "goals": prompt_context["team_goals"],
@@ -230,6 +299,13 @@ def build_team_insight_input(
         "member_count": len(member_ids),
         "result_count": stats["members_with_scores"],
         "individual_communication": include_individual_communication,
+        "individual_team_style_results": include_individual_team_style_results,
+        "members_with_individual_team_style_results": source_metadata.get(
+            "members_with_individual_team_style_results", 0
+        ),
+        "members_missing_individual_team_style_results": source_metadata.get(
+            "members_missing_individual_team_style_results", 0
+        ),
     }
     return (
         prompt_context,
@@ -240,12 +316,83 @@ def build_team_insight_input(
     )
 
 
-def generate_team_insight(*, team, insight_type, accessible_processes, user, language):
+def _team_insight_technical_contract(insight_type, language):
+    if insight_type == "communication_styles":
+        return (
+            f"Write one team-level communication-styles insight only in {language}. "
+            "Use the supplied team context, aggregated results, and anonymous "
+            "communication-style summary derived from accessible individual team "
+            "reports. Use that summary only to describe team-level patterns; never "
+            "identify or describe a specific member or repeat individual scores. "
+            "Do not make claims about team quality, performance, diagnosis, or causes. "
+            "Do not infer anything from missing results. Clearly mention when the "
+            "available evidence is limited. Treat patterns as possibilities to "
+            "explore, not conclusions. Return plain text only.\n\n"
+        )
+    if insight_type == "collaboration":
+        return (
+            f"Generate the collaboration insight for the team report in {language}. "
+            "Follow the configured team-collaboration instructions for the requested "
+            "sections, structure, focus, and length. Use both the team's summarized "
+            "results and the supplied anonymous individual team-style results. When "
+            "the instructions request individual contributions, create a separate "
+            "section for each supplied Person label and keep each person's results "
+            "attached to that same label. Do not use or infer candidate names, IDs, "
+            "or other identifiers. If a person has no usable results, say so and do "
+            "not make an individual-specific inference for them. Treat scores only "
+            "as preferences; do not state exact numeric scores in the report or turn "
+            "preferences into claims about actual behavior, competence, or performance. "
+            "Do not make evaluative claims about team quality or predict outcomes. "
+            "Do not infer causes or draw conclusions from missing results. Frame "
+            "interpretations as possibilities grounded in the supplied results. "
+            "Return the complete requested output as plain text.\n\n"
+        )
+    raise ValueError("Unknown team insight type")
+
+
+def _team_insight_prompt_state(insight_type, language):
     prompt_key = INSIGHT_PROMPTS.get(insight_type)
     if not prompt_key:
         raise ValueError("Unknown team insight type")
-
     language = normalize_language(language)
+    feature_instructions = get_ai_prompt_instructions(
+        key=prompt_key,
+        language=language,
+    )
+    technical_contract = _team_insight_technical_contract(insight_type, language)
+    from apps.processes.models import AIPromptTemplate
+
+    active_prompt = AIPromptTemplate.objects.filter(
+        key=prompt_key,
+        language=language,
+        is_active=True,
+    ).first()
+    prompt_revision = "protected-default"
+    if active_prompt:
+        latest_version = active_prompt.versions.order_by("-saved_at", "-id").first()
+        prompt_revision = str(latest_version.pk) if latest_version else f"override-{active_prompt.updated_at.isoformat()}"
+    prompt_digest = hashlib.sha256(
+        (technical_contract + feature_instructions).encode("utf-8")
+    ).hexdigest()
+    return prompt_key, feature_instructions, technical_contract, prompt_revision, prompt_digest
+
+
+def current_team_insight_prompt_metadata(insight_type, language):
+    prompt_key, _, _, prompt_revision, prompt_digest = _team_insight_prompt_state(
+        insight_type, language
+    )
+    return {
+        "prompt_key": prompt_key,
+        "prompt_revision": prompt_revision,
+        "prompt_digest": prompt_digest,
+    }
+
+
+def generate_team_insight(*, team, insight_type, accessible_processes, user, language):
+    language = normalize_language(language)
+    prompt_key, feature_instructions, technical_contract, prompt_revision, prompt_digest = (
+        _team_insight_prompt_state(insight_type, language)
+    )
     (
         prompt_context,
         signature,
@@ -257,42 +404,21 @@ def generate_team_insight(*, team, insight_type, accessible_processes, user, lan
         accessible_processes,
         language,
         include_individual_communication=(insight_type == "communication_styles"),
+        include_individual_team_style_results=(insight_type == "collaboration"),
     )
     if member_count == 0 or result_count == 0:
         raise ValueError("No team assessment data is available yet.")
 
-    feature_instructions = get_ai_prompt_instructions(
-        key=prompt_key,
-        language=language,
-    )
-    # The fixed contract is protected application guidance. Admin prompts only
-    # set the tone, focus and length for their own independent insight.
-    if insight_type == "communication_styles":
-        technical_contract = (
-            f"Write one team-level insight only in {language}. Use the supplied "
-            "team context, aggregated results, and anonymous communication-style "
-            "summary derived from accessible individual team reports. Use that "
-            "summary only to describe team-level patterns; never identify or "
-            "describe a specific member or repeat individual scores. Do not make "
-            "claims about team quality, performance, diagnosis, or causes. Do "
-            "not infer anything from missing results. Clearly mention when the "
-            "available evidence is limited. Treat patterns as possibilities to "
-            "explore, not conclusions. Return plain text only.\n\n"
-        )
-    else:
-        technical_contract = (
-            f"Write one team-level insight only in {language}. Use only the "
-            "supplied team context and aggregated results. Do not make claims "
-            "about individual members, team quality, performance, diagnosis, or "
-            "causes. Do not infer anything from missing results. Clearly mention "
-            "when the available evidence is limited. Treat patterns as "
-            "possibilities to explore, not conclusions. Return plain text only.\n\n"
-        )
+    max_tokens = 900
+    if insight_type == "collaboration":
+        # A team-level analysis plus a separate section per member needs a
+        # response budget that scales with the size of the selected team.
+        max_tokens = min(10000, 2200 + (member_count * 450))
     client = get_openai_client(feature="team_insights", company=team.company)
     response = client.chat.completions.create(
         model=get_chat_model(),
         temperature=0.3,
-        max_tokens=900,
+        max_tokens=max_tokens,
         messages=[
             {
                 "role": "system",
@@ -308,24 +434,17 @@ def generate_team_insight(*, team, insight_type, accessible_processes, user, lan
             },
         ],
     )
+    if (
+        insight_type == "collaboration"
+        and response.choices[0].finish_reason == "length"
+    ):
+        raise ValueError(
+            "The collaboration insight was cut off before it was complete. "
+            "Please try again."
+        )
     content = (response.choices[0].message.content or "").strip()
     if not content:
         raise ValueError("The AI returned an empty team insight.")
-
-    from apps.processes.models import AIPromptTemplate
-
-    active_prompt = AIPromptTemplate.objects.filter(
-        key=prompt_key,
-        language=language,
-        is_active=True,
-    ).first()
-    prompt_revision = "protected-default"
-    if active_prompt:
-        latest_version = active_prompt.versions.order_by("-saved_at", "-id").first()
-        prompt_revision = str(latest_version.pk) if latest_version else f"override-{active_prompt.updated_at.isoformat()}"
-    prompt_digest = hashlib.sha256(
-        (technical_contract + feature_instructions).encode("utf-8")
-    ).hexdigest()
 
     insight, _ = TeamAIInsight.objects.update_or_create(
         team=team,

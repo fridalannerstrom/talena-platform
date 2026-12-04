@@ -471,7 +471,7 @@
               {% with insight=section.insight %}
                 {% if insight %}
                   {% if insight.is_stale %}
-                    <p class="small text-muted mb-2" data-team-insight-status role="status" aria-live="polite">{% trans "This insight is out of date because team context, members or results have changed." %}</p>
+                    <p class="small text-muted mb-2" data-team-insight-status role="status" aria-live="polite">{% trans "This insight is out of date because team context, members, results or prompt instructions have changed." %}</p>
                   {% else %}
                     <p class="small text-muted mb-2" data-team-insight-status role="status" aria-live="polite" hidden></p>
                   {% endif %}

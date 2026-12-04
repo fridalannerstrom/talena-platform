@@ -34,8 +34,8 @@
     "personality-quick-results": "Personlighet · Karaktärsdragsprofil",
     "personality-summary-results": "Personlighet · Resultatsammanfattning",
     "personality-response-styles": "Svarsstilar",
-    "combined-interview-questions": "Alla intervjufrågor",
-    "prepare-interview": "Inför intervju", "after-overview": "Helhetsbild",
+    "combined-interview-questions": "Inspiration till frågor",
+    "prepare-interview": "Inför samtal", "after-overview": "Helhetsbild",
     "after-interview": "Intervjusammanfattning",
     "manager-report": "Chefsrapport"
   } : {
@@ -49,8 +49,8 @@
     "personality-quick-results": "Personality · Trait profile",
     "personality-summary-results": "Personality · Results summary",
     "personality-response-styles": "Response styles",
-    "combined-interview-questions": "All interview questions",
-    "prepare-interview": "Prepare for interview", "after-overview": "Overall picture",
+    "combined-interview-questions": "Question inspiration",
+    "prepare-interview": "Prepare for conversation", "after-overview": "Overall picture",
     "after-interview": "Interview summary",
     "manager-report": "Manager report"
   };
