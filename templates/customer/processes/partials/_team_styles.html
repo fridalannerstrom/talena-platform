@@ -78,9 +78,11 @@
                 {{ style.title }}
               </h4>
 
-              <p class="team-style-profile-card__definition">
-                {{ style.contribution }}
-              </p>
+              {% if style.relevance.key == "prominent" %}
+                <p class="team-style-profile-card__definition">
+                  {{ style.contribution }}
+                </p>
+              {% endif %}
             </div>
 
             <!-- SCALE -->
@@ -132,18 +134,30 @@
 
             </div>
 
-            <section class="team-style-limitations" aria-label="{% trans 'Possible limitations' %}">
-              <div class="team-style-limitations__heading">
-                <i data-feather="alert-circle" aria-hidden="true"></i>
-                <h5>{% trans "Possible limitations" %}</h5>
+            {% if style.relevance.key == "prominent" %}
+              <section class="team-style-limitations" aria-label="{% trans 'Possible limitations' %}">
+                <div class="team-style-limitations__heading">
+                  <i data-feather="alert-circle" aria-hidden="true"></i>
+                  <h5>{% trans "Possible limitations" %}</h5>
+                </div>
+
+                {% if style.relevance.guidance_intro %}
+                  <p class="team-style-limitations__context">{{ style.relevance.guidance_intro }}</p>
+                {% endif %}
+
+                <p class="team-style-limitations__copy">{{ style.possible_overuse }}</p>
+              </section>
+            {% else %}
+              <div class="team-style-profile-note">
+                <p>
+                  {% if style.relevance.key == "situational" %}
+                    {% if team_style_language|slice:":2" == "sv" %}Den här teamstilen ligger ungefär i mitten. Därför visas ingen fördjupad beskrivning eller möjliga begränsningar.{% else %}This team style is around the middle of the profile, so no further description or possible limitations are shown.{% endif %}
+                  {% else %}
+                    {% if team_style_language|slice:":2" == "sv" %}Den här teamstilen är mindre framträdande i resultatet. Därför visas ingen fördjupad beskrivning eller möjliga begränsningar.{% else %}This team style is less prominent in the results, so no further description or possible limitations are shown.{% endif %}
+                  {% endif %}
+                </p>
               </div>
-
-              {% if style.relevance.guidance_intro %}
-                <p class="team-style-limitations__context">{{ style.relevance.guidance_intro }}</p>
-              {% endif %}
-
-              <p class="team-style-limitations__copy">{{ style.possible_overuse }}</p>
-            </section>
+            {% endif %}
 
           </article>
         {% endfor %}
