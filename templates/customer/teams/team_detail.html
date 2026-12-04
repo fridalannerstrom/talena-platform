@@ -439,7 +439,7 @@
                   <details class="team-insight-menu" data-team-insight-menu>
                     <summary aria-label="{% if LANGUAGE_CODE|slice:':2' == 'sv' %}Alternativ{% else %}Options{% endif %}">⋯</summary>
                     <div class="team-insight-menu-items">
-                  {% if can_edit_team and team_style_stats.members_with_scores %}
+                  {% if can_edit_team and section.can_generate %}
                     <form
                       method="post"
                       action="{% url 'teams:team_insight_generate' team.pk section.type %}"
@@ -469,6 +469,12 @@
                 </div>
               </div>
               {% with insight=section.insight %}
+                {% if section.type == "communication_styles" %}
+                  <a href="{% url 'teams:team_communication_styles_report' team.pk %}" class="btn btn-sm btn-outline-secondary team-secondary-action mb-3">
+                    <i data-feather="arrow-up-right" aria-hidden="true"></i>
+                    {% if LANGUAGE_CODE|slice:":2" == "sv" %}Öppna rapporten Kommunikationsstilar{% else %}Open the Communication styles report{% endif %}
+                  </a>
+                {% endif %}
                 {% if insight %}
                   {% if insight.is_stale %}
                     <p class="small text-muted mb-2" data-team-insight-status role="status" aria-live="polite">{% trans "This insight is out of date because team context, members, results or prompt instructions have changed." %}</p>
@@ -478,10 +484,16 @@
                   <div class="team-insight-copy">{{ insight.record.content|linebreaksbr }}</div>
                   <p class="small text-muted mt-3 mb-0" data-team-insight-generated>{% trans "Generated" %} {{ insight.record.generated_at|date:"Y-m-d H:i" }}</p>
                 {% else %}
-                  {% if team_style_stats.members_with_scores %}
+                  {% if section.can_generate %}
                     <p class="small text-muted mb-0" data-team-insight-status role="status" aria-live="polite">{% trans "Updating…" %}</p>
                   {% else %}
-                    <p class="small text-muted mb-0" data-team-insight-status role="status" aria-live="polite">{% trans "Generate this reflection when usable assessment results are available." %}</p>
+                    <p class="small text-muted mb-0" data-team-insight-status role="status" aria-live="polite">
+                      {% if section.type == "communication_styles" %}
+                        {% if LANGUAGE_CODE|slice:":2" == "sv" %}Tolkningen blir tillgänglig när det finns åtkomliga individuella kommunikationsresultat.{% else %}The interpretation will be available when accessible individual communication results exist.{% endif %}
+                      {% else %}
+                        {% trans "Generate this reflection when usable assessment results are available." %}
+                      {% endif %}
+                    </p>
                   {% endif %}
                 {% endif %}
               {% endwith %}

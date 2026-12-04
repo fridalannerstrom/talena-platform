@@ -1,0 +1,186 @@
+.team-communication-report__header {
+  max-width: 980px;
+  margin: 0 0 1.5rem;
+}
+
+.team-communication-report__header .team-page-title {
+  margin-bottom: .45rem;
+}
+
+.team-communication-report__coverage {
+  display: grid;
+  grid-template-columns: minmax(180px, .35fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--talena-border);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.team-communication-report__coverage > div {
+  display: grid;
+  gap: .15rem;
+}
+
+.team-communication-report__coverage strong {
+  color: var(--talena-ink);
+  font-size: 1.2rem;
+}
+
+.team-communication-report__coverage span,
+.team-communication-report__coverage p {
+  margin: 0;
+  color: var(--talena-text-muted);
+  font-size: .76rem;
+  line-height: 1.55;
+}
+
+.team-communication-report__styles,
+.team-communication-report__insight-section {
+  margin-top: 1.5rem;
+}
+
+.team-communication-report__section-heading {
+  margin-bottom: .9rem;
+}
+
+.team-communication-report__section-heading h2 {
+  margin: 0 0 .25rem;
+  color: var(--talena-ink);
+  font-size: 1.15rem;
+  font-weight: 720;
+}
+
+.team-communication-report__section-heading p {
+  max-width: 850px;
+  margin: 0;
+  color: var(--talena-text-muted);
+  font-size: .77rem;
+  line-height: 1.55;
+}
+
+.team-communication-report__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .9rem;
+}
+
+.team-communication-report__style-card {
+  min-width: 0;
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--talena-border);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--talena-shadow-xs);
+}
+
+.team-communication-report__style-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .8rem;
+}
+
+.team-communication-report__style-heading h3 {
+  margin: 0;
+  color: var(--talena-ink);
+  font-size: .95rem;
+  font-weight: 710;
+}
+
+.team-communication-report__average {
+  flex: 0 0 auto;
+  color: var(--talena-text-muted);
+  font-size: .72rem;
+  font-weight: 680;
+}
+
+.team-communication-report__average-track {
+  height: 7px;
+  margin-top: .65rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #f0eeec;
+}
+
+.team-communication-report__average-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #e5a89e, var(--talena-coral-strong));
+}
+
+.team-communication-report__meta {
+  margin: .35rem 0 .75rem;
+  color: var(--talena-text-subtle);
+  font-size: .65rem;
+}
+
+.team-communication-report__tendency {
+  min-height: 2.5rem;
+  margin: 0 0 .8rem;
+  color: var(--talena-text);
+  font-size: .77rem;
+  line-height: 1.5;
+}
+
+.team-communication-report__distribution-label {
+  display: flex;
+  justify-content: space-between;
+  gap: .7rem;
+  margin-bottom: .3rem;
+  color: var(--talena-text-muted);
+  font-size: .65rem;
+  font-weight: 670;
+}
+
+.team-communication-report__distribution {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team-communication-report__distribution li {
+  display: grid;
+  gap: .1rem;
+  padding: .5rem .55rem;
+  border-radius: 9px;
+  background: #f8f6f4;
+  color: var(--talena-text-muted);
+  font-size: .62rem;
+}
+
+.team-communication-report__distribution strong {
+  color: var(--talena-ink);
+  font-size: .86rem;
+}
+
+.team-communication-report__missing {
+  margin: .7rem 0 0;
+  padding: .65rem .75rem;
+  border-radius: 9px;
+  background: #f8f6f4;
+  color: var(--talena-text-muted);
+  font-size: .72rem;
+  line-height: 1.5;
+}
+
+.team-communication-report__insight-card {
+  max-width: 980px;
+}
+
+@media (max-width: 767.98px) {
+  .team-communication-report__coverage {
+    grid-template-columns: 1fr;
+    gap: .65rem;
+  }
+
+  .team-communication-report__grid {
+    grid-template-columns: 1fr;
+  }
+}

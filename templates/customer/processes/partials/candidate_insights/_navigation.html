@@ -79,7 +79,7 @@
         aria-controls="candidate-insights-panel-prepare-interview"
         data-insights-tab="prepare-interview"
       >
-        {% if LANGUAGE_CODE|slice:":2" == "sv" %}Inför samtal{% else %}Prepare for conversation{% endif %}
+        {% if LANGUAGE_CODE|slice:":2" == "sv" %}Inför intervju{% else %}Prepare for interview{% endif %}
       </button>
 
 
@@ -91,7 +91,7 @@
         aria-controls="candidate-insights-panel-after-interview"
         data-insights-tab="after-interview"
       >
-        {% if LANGUAGE_CODE|slice:":2" == "sv" %}Efter samtal{% else %}After conversation{% endif %}
+        {% trans "After interview" %}
       </button>
 
     </div>

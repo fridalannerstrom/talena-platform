@@ -814,12 +814,12 @@ class ReportUi441Tests(SimpleTestCase):
                           for style in profile["chart_styles"]}
                 self.assertEqual(
                     (by_key["connector"], by_key["energiser"]),
-                    ("Sammanhållare", "Motivator") if language == "sv"
+                    ("Sammanhållare", "Glädjespridare") if language == "sv"
                     else ("Connector", "Energiser"),
                 )
                 if language == "sv":
                     self.assertIn("Sammanhållare", profile["chart_svg"])
-                    self.assertIn("Motivator", profile["chart_svg"])
+                    self.assertIn("Glädjespridare", profile["chart_svg"])
                     self.assertNotIn("Nätverkare", profile["chart_svg"])
                     self.assertNotIn("Energigivare", profile["chart_svg"])
                 # STIVE source and result ranking remain independent of

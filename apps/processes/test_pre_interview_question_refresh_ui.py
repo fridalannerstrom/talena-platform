@@ -83,14 +83,14 @@ class PreInterviewQuestionRefreshUITests(SimpleTestCase):
                 "sv",
                 "Uppdatera intervjufrågorna?",
                 "Dina sparade svar och anteckningar behålls",
-                "Efter samtal",
+                "Efter intervju",
                 "Uppdatera frågor",
             ),
             (
                 "en",
                 "Regenerate interview questions?",
                 "Your saved answers and notes are kept",
-                "After conversation",
+                "After interview",
                 "Regenerate questions",
             ),
         ):

@@ -645,8 +645,13 @@ def team_detail(request, pk):
     from .models import TeamAIInsight
 
     language = normalize_language(get_language())
-    _, communication_signature, _, _, _ = build_team_insight_input(
+    communication_prompt_context, communication_signature, _, _, _ = build_team_insight_input(
         team, accessible_processes, language, include_individual_communication=True,
+    )
+    has_communication_data = bool(
+        communication_prompt_context[
+            "anonymous_individual_report_communication_summary"
+        ]["styles"]
     )
     _, collaboration_signature, _, _, _ = build_team_insight_input(
         team,
@@ -687,12 +692,14 @@ def team_detail(request, pk):
             "type": "communication_styles",
             "title_sv": "Kommunikationsstilar",
             "title_en": "Communication styles",
+            "can_generate": has_communication_data,
             "insight": insights.get("communication_styles"),
         },
         {
             "type": "collaboration",
             "title_sv": "Samarbete",
             "title_en": "Collaboration",
+            "can_generate": bool(team_style_stats["members_with_scores"]),
             "insight": insights.get("collaboration"),
         },
     ]
@@ -715,6 +722,112 @@ def team_detail(request, pk):
                 company,
                 team,
             ),
+        },
+    )
+
+
+@login_required
+def team_communication_styles_report(request, pk):
+    accessible_processes, company = get_accessible_processes_for_user(
+        request.user,
+        include_archived=True,
+    )
+    team = get_object_or_404(
+        _team_visibility_queryset(request.user, company),
+        pk=pk,
+    )
+
+    from .ai_insights import (
+        build_team_insight_input,
+        current_team_insight_prompt_metadata,
+        normalize_language,
+    )
+    from .models import TeamAIInsight
+
+    language = normalize_language(get_language())
+    prompt_context, signature, member_count, result_count, source_metadata = (
+        build_team_insight_input(
+            team,
+            accessible_processes,
+            language,
+            include_individual_communication=True,
+        )
+    )
+    accessible_candidate_ids = _accessible_candidate_ids(accessible_processes)
+    process_ids = list(accessible_processes.values_list("id", flat=True))
+    team_style_stats = build_team_style_statistics(
+        team,
+        candidate_ids=accessible_candidate_ids,
+        process_ids=process_ids,
+    )
+    summary = prompt_context["anonymous_individual_report_communication_summary"]
+    communication_by_key = {
+        row["style_key"]: row for row in summary["styles"]
+    }
+    communication_style_rows = []
+    for aggregate in team_style_stats["average_rows"]:
+        style_key = STYLE_KEY_BY_NAME.get(aggregate["style"])
+        communication = communication_by_key.get(style_key, {})
+        communication_style_rows.append(
+            {
+                "title": _(aggregate["style"]),
+                "average": aggregate["average"],
+                "average_percent": aggregate["average_percent"],
+                "members_with_team_style_result": aggregate["count"],
+                "communication_tendency": communication.get(
+                    "communication_tendency", ""
+                ),
+                "members_with_communication_result": communication.get(
+                    "members_with_style_result", 0
+                ),
+                "member_counts": communication.get(
+                    "member_counts",
+                    {"prominent": 0, "situational": 0, "less_likely": 0},
+                ),
+                "has_communication_data": bool(communication),
+            }
+        )
+
+    current_prompt = current_team_insight_prompt_metadata(
+        "communication_styles", language
+    )
+    insight_record = TeamAIInsight.objects.filter(
+        team=team,
+        insight_type="communication_styles",
+        language=language,
+    ).first()
+    insight = None
+    if insight_record:
+        insight = {
+            "record": insight_record,
+            "is_stale": (
+                insight_record.source_signature != signature
+                or insight_record.prompt_key != current_prompt["prompt_key"]
+                or insight_record.prompt_revision != current_prompt["prompt_revision"]
+                or insight_record.prompt_digest != current_prompt["prompt_digest"]
+            ),
+        }
+
+    return render(
+        request,
+        "customer/teams/team_communication_styles_report.html",
+        {
+            "company": company,
+            "team": team,
+            "communication_style_rows": communication_style_rows,
+            "members_with_individual_report": summary[
+                "members_with_individual_report"
+            ],
+            "members_missing_individual_report": summary[
+                "members_missing_individual_report"
+            ],
+            "has_communication_data": bool(summary["styles"]),
+            "team_member_count": member_count,
+            "team_members_with_results": result_count,
+            "team_source_metadata": source_metadata.get("transparency"),
+            "insight": insight,
+            "insight_language": language,
+            "can_edit_team": _user_can_edit_team(request.user, company, team),
         },
     )
 

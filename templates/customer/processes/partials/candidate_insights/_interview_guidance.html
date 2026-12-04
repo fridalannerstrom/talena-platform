@@ -19,7 +19,7 @@
           {{ interview_meta.guidance }}
         </div>
 
-        {% if interview_meta.transition and not transition_always_visible %}
+        {% if interview_meta.transition %}
           <div class="mt-3 pt-3 border-top">
             <div class="personality-questions-context-note__title">
               {{ interview_meta.transition_label }}

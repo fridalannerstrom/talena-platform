@@ -169,10 +169,6 @@
             <div class="text-muted small">
               {% trans "Personalise the email candidates receive when assessments are sent." %}
             </div>
-            <div class="text-muted small mt-1">
-              {% if page_language|slice:":2" == "sv" %}Skickas från:{% else %}Sent from:{% endif %}
-              <strong class="text-body">{{ default_from_email }}</strong>
-            </div>
           </div>
         </div>
 

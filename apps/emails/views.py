@@ -1,5 +1,4 @@
 from django.contrib.auth.decorators import login_required
-from django.conf import settings
 from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib import messages
 from django.utils.translation import gettext as _
@@ -147,7 +146,6 @@ def edit_process_invitation_template(request, process_id):
         "process_purpose": process_purpose,
         "self_reg_url": request.build_absolute_uri(process.get_self_registration_url()),
         "context_config": context_config,
-        "default_from_email": settings.DEFAULT_FROM_EMAIL,
     })
 
 def get_email_template_placeholders():
@@ -231,7 +229,6 @@ def admin_edit_company_process_invitation_template(request, company_pk, process_
         "placeholders": get_email_template_placeholders(),
         "active": "processes",
         "show_invite_button": True,
-        "default_from_email": settings.DEFAULT_FROM_EMAIL,
     })
 
 
@@ -294,5 +291,4 @@ def admin_edit_company_invitation_template(request, company_pk):
         "initial_preview_body": form["body"].value() or "",
         "active": "email_templates",
         "show_invite_button": False,
-        "default_from_email": settings.DEFAULT_FROM_EMAIL,
     })

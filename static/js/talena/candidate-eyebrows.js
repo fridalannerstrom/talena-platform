@@ -5,7 +5,7 @@
   const AFTER_INTERVIEW_STYLE_ID = "talena-after-interview-simplified-styles";
 
   const SWEDISH_INTERVIEW_TRANSLATIONS = new Map([
-    ["Prepare for conversation", "Förbered samtalet"],
+    ["Prepare for interview", "Förbered inför intervju"],
     [
       "Use the assessment evidence to prepare the conversation and focus the interview on areas that are useful to explore further.",
       "Använd testresultaten för att förbereda samtalet och fokusera intervjun på områden som är värdefulla att utforska vidare."
@@ -365,8 +365,8 @@
     const cardHeader = card?.firstElementChild;
     setText(
       cardHeader?.querySelector("h2.insight-summary-title"),
-      "Efter samtal",
-      "After conversation"
+      "Efter intervju",
+      "After interview"
     );
     setText(
       cardHeader?.querySelector("p.text-muted"),

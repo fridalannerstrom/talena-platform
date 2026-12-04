@@ -2547,23 +2547,23 @@ Refer to the candidate by name where natural.
         "name": "Team report · Communication styles",
         "category": "Teams",
         "description": (
-            "Controls only the wording, tone, focus and length of the separate "
-            "communication-styles insight in a team report."
+            "Controls the wording, tone, focus and length of the AI interpretation "
+            "in the team's separate communication-styles report."
         ),
         "defaults": {
             "sv": """
-Formulera en kort och nyanserad reflektion om hur tillgängliga, aggregerade teamresultat kan relatera till kommunikationsstilar.
+Skriv en nyanserad tolkning av hur teamets kommunikationsmönster hänger ihop med teamets aggregerade teamstilar.
 
-Använd teamets mål och beskrivning när de hjälper tolkningen. Beskriv möjliga mönster som frågor att utforska tillsammans. Håll dig till kommunikationsstilar och låt inte instruktioner för andra teaminsikter styra texten.
+Använd teamets mål och kontext när de hjälper tolkningen. Beskriv hur olika kommunikationspreferenser kan komplettera varandra eller behöva samordnas när teammedlemmarna kommunicerar med varandra. Knyt varje möjlig tolkning till tillgängliga teamstilar och kommunikationsmönster, och formulera den som något teamet kan utforska tillsammans.
 
-Gör inga påståenden om enskilda personer eller teamets kvalitet, prestation eller orsaker. Dra inga slutsatser från saknade resultat. Anpassa ton och längd efter rapportens läsare.
+Beskriv inte enskilda personer eller deras resultat. Påstå inte att möjliga mönster faktiskt har observerats. Dra inga slutsatser från saknade resultat och gör inga påståenden om teamets kvalitet, prestation eller orsaker. Anpassa språk och längd efter rapportens läsare.
 """.strip(),
             "en": """
-Write a concise, balanced reflection on how the available aggregated team results may relate to communication styles.
+Write a balanced interpretation of how the team's communication patterns relate to its aggregated team styles.
 
-Use team goals and description when they help the interpretation. Present possible patterns as questions the team can explore together. Stay focused on communication styles; instructions for other team insights must not shape this text.
+Use the team's goals and context when helpful. Explain how different communication preferences may complement one another or need coordination when team members communicate with each other. Link each possible interpretation to the available team styles and communication patterns, and frame it as something the team can explore together.
 
-Do not make claims about individuals, team quality, performance or causes. Draw no conclusions from missing results. Adapt tone and length for the report reader.
+Do not describe individuals or their results. Do not present possible patterns as observed facts. Draw no conclusions from missing results and make no claims about team quality, performance or causes. Adapt language and length for the report reader.
 """.strip(),
         },
     },

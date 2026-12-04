@@ -622,7 +622,7 @@
   {% if LANGUAGE_CODE|slice:":2" == "sv" %}Intervjufrågor{% else %}Interview questions{% endif %}
 </div>
 <h2 class="insight-summary-title combined-questions-main-title mb-1">
-  {% if LANGUAGE_CODE|slice:":2" == "sv" %}Inspiration till frågor{% else %}Question inspiration{% endif %}
+  {% trans "All assessment questions" %}
 </h2>
 
 <p class="text-muted small mb-0">
@@ -708,9 +708,9 @@
             </strong>
             <p>
               {% if LANGUAGE_CODE|slice:":2" == "sv" %}
-                De finns kvar under Efter samtal → Underlag, kopplade till sina ursprungliga frågor. De förs inte över till de nya frågorna.
+                De finns kvar under Efter intervju → Underlag, kopplade till sina ursprungliga frågor. De förs inte över till de nya frågorna.
               {% else %}
-                Find them under After conversation → Evidence, still linked to their original questions. They are not transferred to the new questions.
+                Find them under After interview → Evidence, still linked to their original questions. They are not transferred to the new questions.
               {% endif %}
             </p>
           </div>
@@ -813,14 +813,8 @@
               <span>{{ section_interview_meta.guidance_label }}</span>
               <span class="interview-guidance-chevron" aria-hidden="true"></span>
             </summary>
-            {% include "customer/processes/partials/candidate_insights/_interview_guidance.html" with interview_meta=section_interview_meta transition_always_visible=True %}
+            {% include "customer/processes/partials/candidate_insights/_interview_guidance.html" with interview_meta=section_interview_meta %}
           </details>
-          {% endif %}
-          {% if section_interview_meta.transition %}
-          <div class="personality-questions-context-note mt-3 mb-3 interview-section-guidance interview-transition-preview">
-            <div class="personality-questions-context-note__title">{{ section_interview_meta.transition_label }}</div>
-            <div class="fst-italic">“{{ section_interview_meta.transition }}”</div>
-          </div>
           {% endif %}
           {% include "customer/processes/partials/candidate_insights/_interview_static_questions.html" with interview_meta=section_interview_meta %}
 
@@ -992,7 +986,7 @@
     if (!root) return;
 
     const translations = new Map([
-      ['Prepare for conversation', 'Förbered samtalet'],
+      ['Prepare for interview', 'Förbered inför intervju'],
       ['Use the assessment evidence to prepare the conversation and focus the interview on areas that are useful to explore further.', 'Använd testresultaten för att förbereda samtalet och fokusera intervjun på områden som är värdefulla att utforska vidare.'],
       ['Needs update', 'Behöver uppdateras'],
       ['Generate updated decision support', 'Generera uppdaterat beslutsstöd'],

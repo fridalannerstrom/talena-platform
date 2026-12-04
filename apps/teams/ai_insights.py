@@ -90,6 +90,7 @@ def _build_individual_report_communication_summary(member_profiles):
             entry = styles_by_key.setdefault(
                 style_key,
                 {
+                    "style_key": style_key,
                     "style": style.get("title") or style_key,
                     "communication_tendency": style.get("communication_tendency", ""),
                     "members_with_style_result": 0,
@@ -319,11 +320,16 @@ def build_team_insight_input(
 def _team_insight_technical_contract(insight_type, language):
     if insight_type == "communication_styles":
         return (
-            f"Write one team-level communication-styles insight only in {language}. "
-            "Use the supplied team context, aggregated results, and anonymous "
-            "communication-style summary derived from accessible individual team "
-            "reports. Use that summary only to describe team-level patterns; never "
-            "identify or describe a specific member or repeat individual scores. "
+            f"Write the communication-styles report insight in {language}. Follow "
+            "the configured instructions for tone, focus, structure, and length. "
+            "Use the team's goals and context, aggregated team-style results, and "
+            "the anonymous communication-pattern summary derived from accessible "
+            "individual team reports. Explicitly connect the communication patterns "
+            "to the team's styles and explain how different preferences may interact "
+            "when team members communicate with one another. Keep the discussion at "
+            "team level: never identify or describe a specific member or repeat "
+            "individual scores. Do not present possible interactions as observed "
+            "facts. "
             "Do not make claims about team quality, performance, diagnosis, or causes. "
             "Do not infer anything from missing results. Clearly mention when the "
             "available evidence is limited. Treat patterns as possibilities to "
@@ -408,6 +414,15 @@ def generate_team_insight(*, team, insight_type, accessible_processes, user, lan
     )
     if member_count == 0 or result_count == 0:
         raise ValueError("No team assessment data is available yet.")
+    if (
+        insight_type == "communication_styles"
+        and not prompt_context.get(
+            "anonymous_individual_report_communication_summary", {}
+        ).get("styles")
+    ):
+        raise ValueError(
+            "No accessible individual communication-style report data is available yet."
+        )
 
     max_tokens = 900
     if insight_type == "collaboration":
