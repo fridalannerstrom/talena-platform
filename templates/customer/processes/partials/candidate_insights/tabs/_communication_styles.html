@@ -70,9 +70,9 @@
           {% else %}
             <p class="communication-styles-report__limited">
               {% if style.relevance.key == "situational" %}
-                {% if communication_language|slice:":2" == "sv" %}Teamstilen ligger kring mitten i profilen. Generella kommunikationstexter visas bara för framträdande resultat (4–5 av 5).{% else %}This style is around the middle of the profile. General communication text is shown only for prominent results (4–5 out of 5).{% endif %}
+                {% if communication_language|slice:":2" == "sv" %}Den här teamstilen ligger ungefär i mitten. Därför visas inga särskilda råd för den; råd visas för teamstilar med höga resultat (4–5 av 5).{% else %}This team style is around the middle of the profile, so no specific advice is shown for it. Advice is shown for team styles with high scores (4–5 out of 5).{% endif %}
               {% else %}
-                {% if communication_language|slice:":2" == "sv" %}Teamstilen är mindre framträdande i profilen. Generella kommunikationstexter visas bara för framträdande resultat (4–5 av 5).{% else %}This style is less prominent in the profile. General communication text is shown only for prominent results (4–5 out of 5).{% endif %}
+                {% if communication_language|slice:":2" == "sv" %}Den här teamstilen är mindre framträdande i resultatet. Därför visas inga råd för den. Råd visas för teamstilar med höga resultat (4–5 av 5).{% else %}This team style is less prominent in the results, so no advice is shown for it. Advice is shown for team styles with high scores (4–5 out of 5).{% endif %}
               {% endif %}
             </p>
           {% endif %}
