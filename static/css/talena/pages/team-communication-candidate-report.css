@@ -156,6 +156,44 @@
   font-weight: 700;
 }
 
+.communication-styles-report__tips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .55rem;
+  margin-top: .75rem;
+}
+
+.communication-styles-report__tip {
+  min-width: 0;
+  padding: .7rem;
+  border-radius: 9px;
+  background: #faf9f7;
+}
+
+.communication-styles-report__tip h4 {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  margin: 0 0 .3rem;
+  color: var(--talena-ink);
+  font-size: .7rem;
+  font-weight: 700;
+}
+
+.communication-styles-report__tip h4 svg {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  color: var(--talena-coral-strong);
+}
+
+.communication-styles-report__tip p {
+  margin: 0;
+  color: var(--talena-text-muted);
+  font-size: .72rem;
+  line-height: 1.55;
+}
+
 .communication-styles-report__note {
   padding: .8rem 1rem;
   border-left: 3px solid var(--talena-coral-strong);
@@ -164,6 +202,10 @@
 
 @media (max-width: 767.98px) {
   .communication-styles-report__list {
+    grid-template-columns: 1fr;
+  }
+
+  .communication-styles-report__tips {
     grid-template-columns: 1fr;
   }
 }

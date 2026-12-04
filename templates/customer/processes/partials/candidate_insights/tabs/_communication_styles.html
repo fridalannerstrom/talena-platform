@@ -49,6 +49,23 @@
             <h4>{% if communication_language|slice:":2" == "sv" %}Möjlig kommunikationstendens i teamarbete{% else %}Possible communication tendency in teamwork{% endif %}</h4>
             <p>{{ style.communication_tendency }}</p>
           </div>
+
+          <div class="communication-styles-report__tips">
+            <section class="communication-styles-report__tip">
+              <h4>
+                <i data-feather="shield" aria-hidden="true"></i>
+                {% if communication_language|slice:":2" == "sv" %}Bygg förtroende genom att{% else %}Build trust by{% endif %}
+              </h4>
+              <p>{{ style.build_trust }}</p>
+            </section>
+            <section class="communication-styles-report__tip">
+              <h4>
+                <i data-feather="x-circle" aria-hidden="true"></i>
+                {% if communication_language|slice:":2" == "sv" %}Försök undvika{% else %}Try to avoid{% endif %}
+              </h4>
+              <p>{{ style.avoid }}</p>
+            </section>
+          </div>
         </article>
       {% endfor %}
     </div>
