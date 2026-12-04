@@ -11,12 +11,12 @@
     </header>
 
     <section class="communication-styles-report__intro" aria-labelledby="communication-styles-intro-title">
-      <h3 id="communication-styles-intro-title">{% if communication_language|slice:":2" == "sv" %}Så kan teamstilar påverka kommunikationen{% else %}How team styles may shape communication{% endif %}</h3>
+      <h3 id="communication-styles-intro-title">{% if communication_language|slice:":2" == "sv" %}Så kan du kommunicera med kandidaten{% else %}How to communicate with the candidate{% endif %}</h3>
       <p>
         {% if communication_language|slice:":2" == "sv" %}
-          Rapporten bygger på samma teamstilsresultat som Teamrapporten. Kommunikationstexterna är generella för respektive teamstil, inte individuellt genererade. Råden riktar sig till den som samarbetar med personen och visas bara för framträdande teamstilar med resultat 4–5 av 5.
+          Beskrivningen visar hur kandidaten kan tänkas kommunicera utifrån sina teamstilsresultat. Råden ger förslag på hur du kan kommunicera med och skapa förtroende hos kandidaten. Texterna är generella för respektive teamstil, inte individuellt skrivna. Råd visas bara när teamstilen är framträdande (4–5 av 5).
         {% else %}
-          This report uses the same team-style results as the Team report. The communication text is general for each team style, not individually generated. The advice is for people working with the candidate and is shown only for prominent styles with a score of 4–5 out of 5.
+          The description shows how the candidate may communicate based on their team-style results. The advice suggests ways you can communicate with the candidate and build trust. The text is general for each team style, not written specifically for the candidate. Advice is shown only when the style is prominent (4–5 out of 5).
         {% endif %}
       </p>
     </section>
