@@ -14,9 +14,9 @@
       <h3 id="communication-styles-intro-title">{% if communication_language|slice:":2" == "sv" %}Så kan teamstilar påverka kommunikationen{% else %}How team styles may shape communication{% endif %}</h3>
       <p>
         {% if communication_language|slice:":2" == "sv" %}
-          Rapporten bygger på samma teamstilsresultat som Teamrapporten och beskriver möjliga kommunikationstendenser i teamarbete. Den visar hur personens egna teamstilar kan hänga ihop med kommunikation och kan användas som underlag för samtal om hur olika preferenser samspelar i ett team.
+          Rapporten bygger på samma teamstilsresultat som Teamrapporten. Kommunikationstexterna är generella för respektive teamstil, inte individuellt genererade. Råden riktar sig till den som samarbetar med personen och visas bara för framträdande teamstilar med resultat 4–5 av 5.
         {% else %}
-          This report uses the same team-style results as the Team report and describes possible communication tendencies in teamwork. It connects the person's own team styles to communication and can support a conversation about how different preferences may interact within a team.
+          This report uses the same team-style results as the Team report. The communication text is general for each team style, not individually generated. The advice is for people working with the candidate and is shown only for prominent styles with a score of 4–5 out of 5.
         {% endif %}
       </p>
     </section>
@@ -45,27 +45,37 @@
             {% endif %}
           </div>
 
-          <div class="communication-styles-report__copy">
-            <h4>{% if communication_language|slice:":2" == "sv" %}Möjlig kommunikationstendens i teamarbete{% else %}Possible communication tendency in teamwork{% endif %}</h4>
-            <p>{{ style.communication_tendency }}</p>
-          </div>
+          {% if style.relevance.key == "prominent" %}
+            <div class="communication-styles-report__copy">
+              <h4>{% if communication_language|slice:":2" == "sv" %}Generell kommunikationstendens för stilen{% else %}General communication tendency for this style{% endif %}</h4>
+              <p>{{ style.communication_tendency }}</p>
+            </div>
 
-          <div class="communication-styles-report__tips">
-            <section class="communication-styles-report__tip">
-              <h4>
-                <i data-feather="shield" aria-hidden="true"></i>
-                {% if communication_language|slice:":2" == "sv" %}Bygg förtroende genom att{% else %}Build trust by{% endif %}
-              </h4>
-              <p>{{ style.build_trust }}</p>
-            </section>
-            <section class="communication-styles-report__tip">
-              <h4>
-                <i data-feather="x-circle" aria-hidden="true"></i>
-                {% if communication_language|slice:":2" == "sv" %}Försök undvika{% else %}Try to avoid{% endif %}
-              </h4>
-              <p>{{ style.avoid }}</p>
-            </section>
-          </div>
+            <div class="communication-styles-report__tips">
+              <section class="communication-styles-report__tip">
+                <h4>
+                  <i data-feather="shield" aria-hidden="true"></i>
+                  {% if communication_language|slice:":2" == "sv" %}Bygg förtroende genom att{% else %}Build trust by{% endif %}
+                </h4>
+                <p>{{ style.build_trust }}</p>
+              </section>
+              <section class="communication-styles-report__tip">
+                <h4>
+                  <i data-feather="x-circle" aria-hidden="true"></i>
+                  {% if communication_language|slice:":2" == "sv" %}Försök undvika{% else %}Try to avoid{% endif %}
+                </h4>
+                <p>{{ style.avoid }}</p>
+              </section>
+            </div>
+          {% else %}
+            <p class="communication-styles-report__limited">
+              {% if style.relevance.key == "situational" %}
+                {% if communication_language|slice:":2" == "sv" %}Teamstilen ligger kring mitten i profilen. Generella kommunikationstexter visas bara för framträdande resultat (4–5 av 5).{% else %}This style is around the middle of the profile. General communication text is shown only for prominent results (4–5 out of 5).{% endif %}
+              {% else %}
+                {% if communication_language|slice:":2" == "sv" %}Teamstilen är mindre framträdande i profilen. Generella kommunikationstexter visas bara för framträdande resultat (4–5 av 5).{% else %}This style is less prominent in the profile. General communication text is shown only for prominent results (4–5 out of 5).{% endif %}
+              {% endif %}
+            </p>
+          {% endif %}
         </article>
       {% endfor %}
     </div>
