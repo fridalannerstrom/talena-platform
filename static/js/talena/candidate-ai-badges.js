@@ -57,6 +57,60 @@
     return Boolean((element.textContent || "").trim());
   }
 
+  function sourceDetailEntries(group, sv) {
+    const localized = value => {
+      if (!value || typeof value !== "object") return String(value || "").trim();
+      return String((sv ? value.sv : value.en) || value.sv || value.en || "").trim();
+    };
+    const rows = Array.isArray(group?.rows) ? group.rows : [];
+    if (group?.key === "personality_summary") {
+      const samples = new Map((group.samples || []).map(sample => [localized(sample), String(sample.excerpt || "").trim()]));
+      return (group.labels || []).map(item => {
+        const name = localized(item);
+        return samples.has(name) ? name + ": " + samples.get(name) : name;
+      }).filter(Boolean);
+    }
+    if (group?.key === "personality_scores") {
+      return rows.map(row => {
+        const name = localized(row);
+        const value = Number(row.value);
+        return name && Number.isFinite(value)
+          ? name + " — " + row.scale + " " + value + "/" + (row.maximum || 10)
+          : "";
+      }).filter(Boolean);
+    }
+    if (group?.key === "personality_indicators") {
+      const entries = rows.map(row => [row.trait, row.indicator].filter(Boolean).join(" · ")).filter(Boolean);
+      return entries.length ? entries : (group.excerpts || []).filter(value => typeof value === "string" && value.trim());
+    }
+    if (group?.key === "motivation") {
+      return rows.map(row => {
+        const name = localized(row);
+        const value = Number(row.value);
+        return name && Number.isFinite(value) ? name + " — STIVE " + value + "/5" : "";
+      }).filter(Boolean);
+    }
+    if (group?.key === "cognitive") {
+      const names = sv
+        ? {verbal:"Verbal", logical:"Logisk", numerical:"Numerisk"}
+        : {verbal:"Verbal", logical:"Logical", numerical:"Numerical"};
+      return rows.map(row => {
+        const name = names[row.key] || row.key;
+        const value = Number(row.value);
+        return name && Number.isFinite(value) ? name + " — " + value + (sv ? " percentil" : " percentile") : "";
+      }).filter(Boolean);
+    }
+    if (group?.key === "general_notes") return (group.sections || []).map(section => [section.heading, section.text].filter(Boolean).join(": ")).filter(Boolean);
+    if (group?.key === "question_notes") return (group.records || []).map(record => {
+      const question = String(record.question || "").trim();
+      const answer = String(record.answer || "").trim();
+      return [record.source, question && ((sv ? "Fråga: " : "Question: ") + question), answer && ((sv ? "Svar/anteckning: " : "Answer/note: ") + answer)]
+        .filter(Boolean).join("\n");
+    }).filter(Boolean);
+    if (group?.key === "context" && group.excerpt) return [String(group.excerpt)];
+    return [];
+  }
+
   function setBadge(heading, visible, assisted) {
     if (!heading) return;
     let row = heading.parentElement;
@@ -277,8 +331,6 @@
           const list = document.createElement("ul");
           list.style.cssText = "list-style:none;padding:0;margin:0 0 1rem;display:grid;gap:.5rem;";
           for (const group of data.sources.groups) {
-            // Combine the overlapping personality sources in the popup only.
-            if (group.key === "personality_indicators" && data.sources.groups.some(source => source.key === "personality_summary")) continue;
             if (!labels[group.key]) continue;
             const item = document.createElement("li");
             item.style.cssText = "display:flex;align-items:flex-start;gap:.7rem;padding:.75rem;border:1px solid #ebe5e0;border-radius:10px;background:#faf9f7;";
@@ -333,6 +385,37 @@
               description.textContent = parts.join(" ");
             }
             if (description.textContent) body.append(description);
+            const detailEntries = sourceDetailEntries(group, sv).filter(entry => typeof entry === "string" && entry.trim());
+            if (detailEntries.length) {
+              const details = document.createElement("details");
+              details.style.cssText = "margin-top:.55rem;font-weight:400;";
+              const summary = document.createElement("summary");
+              summary.style.cssText = "cursor:pointer;color:#934d42;font-size:.76rem;font-weight:600;";
+              summary.textContent = sv
+                ? `Visa ${detailEntries.length} detaljerade underlagsposter`
+                : `View ${detailEntries.length} source details`;
+              const detailList = document.createElement("ul");
+              detailList.style.cssText = "padding-left:1.15rem;margin:.45rem 0 0;font-size:.76rem;font-weight:400;line-height:1.55;display:grid;gap:.25rem;";
+              detailEntries.forEach(entry => {
+                const detailItem = document.createElement("li");
+                detailItem.textContent = entry;
+                detailList.append(detailItem);
+              });
+              details.append(summary, detailList);
+              body.append(details);
+            }
+            const detailsIncomplete = Number.isInteger(group.count)
+              ? detailEntries.length < group.count
+              : group.key === "personality_scores" && !detailEntries.length;
+            if (detailsIncomplete) {
+              const missingDetails = document.createElement("div");
+              missingDetails.className = "text-muted small";
+              missingDetails.style.cssText = "margin-top:.45rem;font-weight:400;line-height:1.5;";
+              missingDetails.textContent = sv
+                ? "Detaljerade poster sparades inte fullständigt för den här genereringen. Uppdatera insikten för att registrera dem; äldre värden återskapas inte."
+                : "Detailed entries were not fully recorded for this generation. Regenerate the insight to record them; older values are not reconstructed.";
+              body.append(missingDetails);
+            }
             const tabs = {personality_summary:"personality",personality_scores:"personality",personality_indicators:"personality",motivation:"motivation",cognitive:"cognitive",general_notes:"after-interview",question_notes:"prepare-interview"};
             let destination = null;
             const candidateMatch = endpoint.pathname.match(/\/candidates\/(\d+)\//);
@@ -380,8 +463,8 @@
           note.className = "text-muted small";
           note.style.cssText = "line-height:1.6;margin-top:.65rem;";
           note.textContent = sv
-            ? "Visar registrerade källor som ingick i AI-anropet, inte vilka slutsatser modellen drog från varje källa. Länkarna öppnar det aktuella underlaget i en ny flik. Det kan ha ändrats sedan AI-insikten genererades."
-            : "Shows recorded sources included in the AI request, not which conclusions the model drew from each source. Links open the current source in a new tab. It may have changed since the insight was generated.";
+            ? "Visar registrerade källor och detaljer som ingick i AI-anropet, inte hur varje uppgift påverkade slutsatsen. Länkarna öppnar det aktuella underlaget i en ny flik och det kan ha ändrats sedan genereringen."
+            : "Shows recorded sources and details included in the AI request, not how each item influenced the conclusion. Links open the current source in a new tab, which may have changed since generation.";
           const date = document.createElement("div");
           date.className = "text-muted small";
           const captured = new Date(data.sources.captured_at);

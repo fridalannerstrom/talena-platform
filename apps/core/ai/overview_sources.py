@@ -78,21 +78,39 @@ def capture_overview_sources(owner, feature, messages):
                 if label and match.group(2).strip():
                     samples.append({**label, "excerpt": excerpt(match.group(2), 220)})
             groups.append({"key": "personality_summary", "count": len(traits), "labels": rows, "samples": samples[:3]})
-        elif re.search(r"^- .+: STEN ", evidence, re.M):
-            groups.append({"key": "personality_scores"})
+        # Record the exact trait scores sent in the sanitized assessment block,
+        # including when candidate-specific trait summaries are also present.
+        score_matches = re.findall(r"^- ([^\n:]+): STEN (\d+) of 10[ \t]*$", evidence, re.M)
+        if score_matches:
+            score_rows = []
+            for name, value in score_matches:
+                label = trait_labels.get(name.strip().casefold()) or {"sv": name.strip(), "en": name.strip()}
+                score_rows.append({**label, "scale": "STEN", "value": int(value), "maximum": 10})
+            groups.append({"key": "personality_scores", "count": len(score_rows), "rows": score_rows})
         indicators = block("PERSONALITY INDICATOR INTERPRETATIONS BY THEME", "INTERVIEW EVIDENCE STATUS")
         try:
             indicator_data = json.loads(indicators)
         except (ValueError, TypeError):
             indicator_data = {}
         if isinstance(indicator_data, dict):
+            indicator_rows = []
             count = sum(len(re.findall(r"^- ", value, re.M))
                         for value in indicator_data.values() if isinstance(value, str))
+            for value in indicator_data.values():
+                if not isinstance(value, str):
+                    continue
+                for line in value.splitlines():
+                    if not line.startswith("- "):
+                        continue
+                    parts = line[2:].split(": ", 2)
+                    if len(parts) == 3 and parts[0].strip() and parts[1].strip():
+                        indicator_rows.append({"trait": parts[0].strip(), "indicator": parts[1].strip()})
             if count:
                 samples = [excerpt(line.removeprefix("- "), 200)
                            for value in indicator_data.values() if isinstance(value, str)
                            for line in value.splitlines() if line.startswith("- ")]
-                groups.append({"key": "personality_indicators", "count": count, "excerpts": samples[:2]})
+                groups.append({"key": "personality_indicators", "count": count,
+                               "rows": indicator_rows, "excerpts": samples[:2]})
         notes = block("GENERAL INTERVIEW NOTES", "QUESTION-SPECIFIC INTERVIEW EVIDENCE")
         if notes and notes != "No general interview notes were provided.":
             groups.append({"key": "general_notes", **({"sections": note_sections(notes)} if allow_free_text else {})})
