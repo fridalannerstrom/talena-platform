@@ -158,14 +158,15 @@
 
 .communication-styles-report__tips {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .55rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .45rem;
   margin-top: .75rem;
 }
 
 .communication-styles-report__tip {
   min-width: 0;
-  padding: .7rem;
+  padding: .65rem .75rem;
+  border: 1px solid var(--talena-border);
   border-radius: 9px;
   background: #faf9f7;
 }
@@ -205,7 +206,4 @@
     grid-template-columns: 1fr;
   }
 
-  .communication-styles-report__tips {
-    grid-template-columns: 1fr;
-  }
 }
