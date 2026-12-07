@@ -31,6 +31,12 @@
 .integration-description { min-height: 54px; margin: 0 0 15px; color: #5e5753; font-size: .79rem; line-height: 1.55; }
 .integration-benefit-row { display: flex; align-items: flex-start; gap: 8px; color: #827a76; font-size: .71rem; line-height: 1.45; }
 .integration-benefit-row i { margin-top: 2px; color: #a48f87; font-size: .75rem; }
+.integration-webhook-info { margin-top: 18px; padding: 14px; border: 1px solid #dfeae7; border-radius: 11px; background: #f3f8f6; color: #5e706a; font-size: .72rem; line-height: 1.5; }
+.integration-webhook-info > strong { display: block; margin-bottom: 5px; color: #3d5a50; font-size: .77rem; }
+.integration-webhook-info p { margin: 0 0 8px; }
+.integration-webhook-url { display: block; overflow-wrap: anywhere; padding: 8px 9px; border: 1px solid #e0eae7; border-radius: 7px; background: #fff; color: #4a655d; user-select: all; }
+.integration-webhook-info .integration-webhook-footnote { margin: 8px 0 0; color: #74837d; }
+.integration-webhook-rotate { margin-top: 10px; }
 .integration-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; margin-top: auto; padding: 13px 15px; border-top: 1px solid #eee9e6; }
 .integration-connection-copy { display: inline-flex; align-items: center; gap: 8px; color: #817873; font-size: .7rem; }
 .integration-add-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: #211d1b; color: #fff; font-size: .72rem; font-weight: 680; white-space: nowrap; transition: background .15s ease, transform .15s ease; }

@@ -203,6 +203,32 @@ class Candidate(models.Model):
         return f"{self.first_name} {self.last_name}".strip() or self.email
 
 
+class HaileyEmployeeLink(models.Model):
+    """Connect an imported candidate to a company-scoped Hailey employee ID."""
+
+    integration = models.ForeignKey(
+        "accounts.CompanyHaileyIntegration",
+        on_delete=models.CASCADE,
+        related_name="employee_links",
+    )
+    employee_id = models.CharField(max_length=64)
+    candidate = models.ForeignKey(
+        Candidate,
+        on_delete=models.CASCADE,
+        related_name="hailey_links",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["integration", "employee_id"],
+                name="uniq_hailey_employee_per_integration",
+            ),
+        ]
+
+
 class TestInvitation(models.Model):
     STATUS_CHOICES = [
         ("created", "Created"),

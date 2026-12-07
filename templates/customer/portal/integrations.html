@@ -64,8 +64,22 @@
           </p>
           <div class="integration-benefit-row">
             <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-            <span>{% if sv == 'sv' %}Importen lägger bara till medarbetare. Inga tester skickas automatiskt.{% else %}Import only adds employees. No assessments are sent automatically.{% endif %}</span>
+            <span>{% if sv == 'sv' %}Importen sparar bara namn och e-post. Testinbjudningar följer projektets automatiska inställning.{% else %}Import saves only names and email addresses. Assessment invitations follow the project's automatic setting.{% endif %}</span>
           </div>
+
+          {% if can_manage_integration and hailey_webhook_url %}
+            <div class="integration-webhook-info">
+              <strong>{% if sv == 'sv' %}Håll importerade medarbetare uppdaterade{% else %}Keep imported employees up to date{% endif %}</strong>
+              <p>{% if sv == 'sv' %}Lägg till denna adress som webhook i Hailey. Talena uppdaterar namn och e-post för medarbetare som redan importerats till ett projekt.{% else %}Add this URL as a webhook in Hailey. Talena updates the name and email of employees already imported into a project.{% endif %}</p>
+              <code class="integration-webhook-url">{{ hailey_webhook_url }}</code>
+              <p class="integration-webhook-footnote">{% if sv == 'sv' %}Webhooken lägger inte till personer i projekt och skickar inga tester.{% else %}The webhook does not add people to projects or send assessments.{% endif %}</p>
+              <form method="post" class="integration-webhook-rotate" onsubmit="return confirm('{% if sv == 'sv' %}Den gamla webhook-adressen slutar fungera. Fortsätta?{% else %}The old webhook URL will stop working. Continue?{% endif %}');">
+                {% csrf_token %}
+                <input type="hidden" name="rotate_webhook" value="1">
+                <button type="submit" class="btn btn-sm btn-outline-secondary">{% if sv == 'sv' %}Skapa ny webhook-adress{% else %}Create new webhook URL{% endif %}</button>
+              </form>
+            </div>
+          {% endif %}
 
           {% if can_manage_integration %}
             {% if error %}<div class="alert alert-danger mt-3 mb-0" role="alert">{{ error }}</div>{% endif %}

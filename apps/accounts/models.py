@@ -162,6 +162,9 @@ class CompanyHaileyIntegration(models.Model):
         related_name="responsible_integrations",
     )
     encrypted_api_token = models.TextField(blank=True)
+    # Hailey does not document a signed webhook header; use a high-entropy,
+    # company-specific callback token instead.
+    webhook_token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     is_active = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

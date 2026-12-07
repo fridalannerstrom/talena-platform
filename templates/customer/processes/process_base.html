@@ -3968,6 +3968,13 @@ hideOutdatedState();
       });
     });
 
+    modalEl.addEventListener("click", (event) => {
+      const toggle = event.target.closest("[data-hailey-toggle-list]");
+      if (!toggle) return;
+      event.preventDefault();
+      loadForm(toggle.dataset.url);
+    });
+
     function syncHaileySelectAll(form) {
       const selectAll = form.querySelector("[data-hailey-select-all]");
       if (!selectAll) return;

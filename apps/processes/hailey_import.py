@@ -14,13 +14,18 @@ from apps.accounts.utils.org_access import get_company_for_user, user_can_edit_p
 from apps.core.integrations.hailey import HaileyApiError, HaileyClient
 from apps.processes.automatic_invitations import automatic_invitation_enabled
 from apps.core.utils.auth import is_admin
-from apps.processes.models import Candidate, TestInvitation, TestProcess
+from apps.processes.models import Candidate, HaileyEmployeeLink, TestInvitation, TestProcess
 
 
 MAX_HAILEY_IMPORT_ROWS = 500
 
 
-def _employees_for_import(process, employees):
+def _is_in_service(status):
+    normalized = " ".join(str(status or "").casefold().replace("_", " ").split())
+    return normalized in {"in service", "inservice"}
+
+
+def _employees_for_import(process, employees, *, show_all=False):
     existing_by_email = {
         invitation.candidate.email.strip().casefold(): invitation
         for invitation in (
@@ -38,6 +43,8 @@ def _employees_for_import(process, employees):
         last_name = employee.get("last_name", "")
         email = employee.get("email", "")
         status = employee.get("employment_status", "")
+        if not show_all and not _is_in_service(status):
+            continue
         selectable = bool(employee_id and first_name and email)
         note = ""
 
@@ -88,6 +95,7 @@ def _render_import_modal(request, process, *, employees=None, error="", status=2
         "error": error,
         "is_swedish": (request.LANGUAGE_CODE or "").startswith("sv"),
         "automatic_invitation_enabled": automatic_invitation_enabled(process),
+        "show_all_hailey_employees": request.GET.get("show_all") == "1",
     }, status=status)
     return response
 
@@ -118,7 +126,8 @@ def process_import_hailey_employees(request, pk):
             return JsonResponse({"ok": False, "errors": [str(exc)]}, status=400)
         return _render_import_modal(request, process, error=str(exc))
 
-    rows = _employees_for_import(process, employees)
+    show_all = request.GET.get("show_all") == "1"
+    rows = _employees_for_import(process, employees, show_all=show_all)
 
     if request.method == "GET":
         return _render_import_modal(request, process, employees=rows)
@@ -156,6 +165,13 @@ def process_import_hailey_employees(request, pk):
             process=process,
             candidate=candidate,
             defaults={"source": "invited", "status": "created"},
+        )
+        # Record the stable Hailey identity even if the invitation already
+        # existed, so previously added employees can receive later updates.
+        HaileyEmployeeLink.objects.update_or_create(
+            integration=integration,
+            employee_id=employee_id,
+            defaults={"candidate": candidate},
         )
         if not created:
             skipped_count += 1

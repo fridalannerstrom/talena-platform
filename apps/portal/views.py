@@ -4,6 +4,8 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect, render
+from django.urls import reverse
+import uuid
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
@@ -39,6 +41,11 @@ def integrations(request):
             return HttpResponseForbidden(_("No integrations are enabled for this company."))
         if not can_manage:
             return HttpResponseForbidden(_("Only the assigned integration contact can manage the API key."))
+        elif request.POST.get("rotate_webhook") == "1":
+            integration.webhook_token = uuid.uuid4()
+            integration.save(update_fields=["webhook_token", "updated_at"])
+            messages.success(request, _("A new Hailey webhook URL has been created. Update it in Hailey."))
+            return redirect("portal:integrations")
         else:
             token = request.POST.get("api_token", "").strip()
             active = request.POST.get("is_active") == "on"
@@ -57,6 +64,14 @@ def integrations(request):
         "integration": integration,
         "error": error,
         "can_manage_integration": can_manage,
+        "hailey_webhook_url": (
+            request.build_absolute_uri(reverse(
+                "integrations:hailey_webhook",
+                kwargs={"webhook_token": integration.webhook_token},
+            ))
+            if can_manage and integration.is_active and integration.is_configured
+            else ""
+        ),
     })
 
 

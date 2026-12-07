@@ -3,7 +3,7 @@
   id="haileyEmployeeImportForm"
   class="hailey-import-form"
   method="post"
-  action="{% url 'processes:process_import_hailey_employees' process.pk %}"
+  action="{% url 'processes:process_import_hailey_employees' process.pk %}{% if show_all_hailey_employees %}?show_all=1{% endif %}"
   data-success-added="{% if is_swedish %}{count} medarbetare har lagts till i projektet{% else %}{count} employees have been added to the project{% endif %}"
   data-success-skipped="{% if is_swedish %}{count} fanns redan{% else %}{count} already existed{% endif %}"
   data-success-automatic="{% if is_swedish %}Testinbjudningar skickas automatiskt enligt projektets inställning.{% else %}Assessment invitations are sent automatically based on the project setting.{% endif %}"
@@ -29,18 +29,23 @@
     <span>{% if is_swedish %}Endast namn och e-post sparas i Talena.{% else %}Only names and email addresses are stored in Talena.{% endif %}</span>
   </div>
 
-  {% if employees %}
-    <div class="hailey-import-toolbar">
-      <div class="hailey-import-count">
-        <span>{% if is_swedish %}Medarbetare{% else %}Employees{% endif %}</span>
-        <span class="hailey-import-count__number">{{ employees|length }}</span>
-      </div>
+  <div class="hailey-import-toolbar">
+    <div class="hailey-import-count">
+      <span>{% if is_swedish %}Medarbetare{% else %}Employees{% endif %}</span>
+      <span class="hailey-import-count__number">{{ employees|length }}</span>
+    </div>
+    <button class="btn btn-link btn-sm p-0" type="button" data-hailey-toggle-list data-url="{% url 'processes:process_import_hailey_employees' process.pk %}{% if not show_all_hailey_employees %}?show_all=1{% endif %}">
+      {% if show_all_hailey_employees %}{% if is_swedish %}Visa bara medarbetare i tjänst{% else %}Show only employees in service{% endif %}{% else %}{% if is_swedish %}Visa alla medarbetare{% else %}Show all employees{% endif %}{% endif %}
+    </button>
+    {% if employees %}
       <label class="hailey-select-all">
         <input class="form-check-input" type="checkbox" data-hailey-select-all>
         <span>{% if is_swedish %}Välj alla valbara{% else %}Select all available{% endif %}</span>
       </label>
-    </div>
+    {% endif %}
+  </div>
 
+  {% if employees %}
     <label class="hailey-employee-search">
       <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
       <input type="search" class="form-control hailey-import-search" data-hailey-search aria-label="{% if is_swedish %}Sök medarbetare{% else %}Search employees{% endif %}" placeholder="{% if is_swedish %}Sök på namn eller e-post…{% else %}Search by name or email…{% endif %}" autocomplete="off">
@@ -62,7 +67,13 @@
       {% if is_swedish %}Inga medarbetare matchar sökningen.{% else %}No employees match your search.{% endif %}
     </div>
   {% elif not error %}
-    <div class="hailey-import-empty">{% if is_swedish %}Hailey returnerade inga medarbetare.{% else %}Hailey returned no employees.{% endif %}</div>
+    <div class="hailey-import-empty">
+      {% if show_all_hailey_employees %}
+        {% if is_swedish %}Hailey returnerade inga medarbetare.{% else %}Hailey returned no employees.{% endif %}
+      {% else %}
+        {% if is_swedish %}Inga medarbetare i tjänst hittades.{% else %}No employees in service were found.{% endif %}
+      {% endif %}
+    </div>
   {% endif %}
 
   <div class="alert alert-danger mt-3 mb-0 d-none" role="alert" data-hailey-import-error></div>
