@@ -1,6 +1,7 @@
 {% load static i18n %}
 
 <link href="{% static 'css/talena/pages/process-structure.css' %}" rel="stylesheet" />
+<link href="{% static 'css/talena/pages/project-import-menu.css' %}?v=2026-12-07-1" rel="stylesheet" />
 <link href="{% static 'css/talena/pages/process-detail.css' %}" rel="stylesheet" />
 <link href="{% static 'css/talena/pages/process-detail-consistency.css' %}" rel="stylesheet" />
 <link href="{% static 'css/talena/pages/process-modals.css' %}" rel="stylesheet" />
@@ -225,21 +226,33 @@
           {% trans "Self-registration" %}
         </button>
 
-        <div class="dropdown">
-          <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="fa-solid fa-file-import me-2"></i>{% trans "Import" %}
+        <div class="dropdown project-import-dropdown">
+          <button type="button" class="btn btn-outline-secondary dropdown-toggle project-import-trigger" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fa-solid fa-file-import" aria-hidden="true"></i>
+            <span>{% trans "Import" %}</span>
           </button>
-          <ul class="dropdown-menu dropdown-menu-end">
+          <ul class="dropdown-menu dropdown-menu-end project-import-menu">
             <li>
-              <button type="button" class="dropdown-item js-project-import" data-url="{% url 'processes:process_add_candidates' process.id %}">
-                <i class="fa-solid fa-file-excel me-2 text-success"></i>{% trans "Import from Excel" %}
+              <button type="button" class="dropdown-item js-project-import project-import-option" data-url="{% url 'processes:process_add_candidates' process.id %}">
+                <span class="project-import-option__icon project-import-option__icon--excel" aria-hidden="true"><i class="fa-solid fa-file-excel"></i></span>
+                <span class="project-import-option__copy">
+                  <strong>{% trans "Import from Excel" %}</strong>
+                  <span>{% if LANGUAGE_CODE|slice:":2" == "sv" %}Ladda upp en Excel-fil{% else %}Upload an Excel file{% endif %}</span>
+                </span>
+                <i class="fa-solid fa-chevron-right project-import-option__arrow" aria-hidden="true"></i>
               </button>
             </li>
             {% if can_import_hailey %}
-              <li><hr class="dropdown-divider"></li>
               <li>
-                <button type="button" class="dropdown-item js-project-import" data-url="{% url 'processes:process_import_hailey_employees' process.id %}">
-                  <i class="fa-solid fa-users me-2"></i>{% trans "Import from Hailey" %}
+                <button type="button" class="dropdown-item js-project-import project-import-option" data-url="{% url 'processes:process_import_hailey_employees' process.id %}">
+                  <span class="project-import-option__icon project-import-option__icon--hailey">
+                    <img src="{% static 'images/hailey-logo.webp' %}" alt="" aria-hidden="true">
+                  </span>
+                  <span class="project-import-option__copy">
+                    <strong>{% trans "Import from Hailey" %}</strong>
+                    <span>{% if LANGUAGE_CODE|slice:":2" == "sv" %}Välj medarbetare att lägga till{% else %}Choose employees to add{% endif %}</span>
+                  </span>
+                  <i class="fa-solid fa-chevron-right project-import-option__arrow" aria-hidden="true"></i>
                 </button>
               </li>
             {% endif %}
