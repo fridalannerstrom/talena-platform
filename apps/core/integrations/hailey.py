@@ -1,0 +1,69 @@
+"""Small, read-only client for importing Hailey employees into Talena projects."""
+
+from __future__ import annotations
+
+import requests
+from django.conf import settings
+
+
+class HaileyApiError(Exception):
+    """A safe-to-display error from the Hailey employee endpoint."""
+
+
+class HaileyClient:
+    def __init__(self):
+        self.base_url = settings.HAILEY_API_BASE_URL.rstrip("/")
+        self.token = settings.HAILEY_API_TOKEN
+        if not self.token:
+            raise HaileyApiError("Hailey API-nyckel saknas i miljökonfigurationen.")
+        if not self.base_url.startswith("https://"):
+            raise HaileyApiError("Haileys API-adress måste använda HTTPS.")
+
+    def get_employees(self) -> list[dict]:
+        try:
+            response = requests.get(
+                f"{self.base_url}/Employees",
+                headers={"Authorization": f"Bearer {self.token}"},
+                timeout=(5, 25),
+            )
+        except requests.RequestException as exc:
+            raise HaileyApiError(
+                "Kunde inte nå Hailey. Kontrollera API-adressen och försök igen."
+            ) from exc
+
+        if response.status_code == 401:
+            raise HaileyApiError(
+                "Hailey avvisade API-nyckeln. Kontrollera att nyckeln är giltig."
+            )
+        if response.status_code == 403:
+            raise HaileyApiError(
+                "API-nyckeln saknar behörighet att läsa medarbetare i Hailey."
+            )
+        if response.status_code == 404:
+            raise HaileyApiError(
+                "Hailey hittade inget företag eller inga medarbetare för nyckeln."
+            )
+        try:
+            response.raise_for_status()
+            employees = response.json()
+        except (requests.RequestException, ValueError) as exc:
+            raise HaileyApiError(
+                "Hailey svarade oväntat. Försök igen eller kontrollera API-versionen."
+            ) from exc
+
+        if not isinstance(employees, list):
+            raise HaileyApiError("Hailey returnerade ett oväntat medarbetarformat.")
+
+        # Only expose fields needed to create Talena candidates. Hailey's
+        # employee schema may also contain highly sensitive HR/payroll data.
+        return [
+            {
+                "employee_id": str(employee.get("employeeId") or ""),
+                "first_name": str(employee.get("firstName") or "").strip(),
+                "last_name": str(employee.get("lastName") or "").strip(),
+                "email": str(employee.get("companyEmail") or "").strip().lower(),
+                "employment_status": str(employee.get("employmentStatus") or "").strip(),
+            }
+            for employee in employees
+            if isinstance(employee, dict)
+        ]

@@ -11,6 +11,7 @@ from .manager_report_activity import (
 from .pinned_projects import reorder_pinned_projects, toggle_pinned_project
 from .process_duplication import process_duplicate
 from .bulk_candidates import candidate_import_template, process_add_candidates
+from .hailey_import import process_import_hailey_employees
 from .access_control import (
     process_edit_access_required,
     process_view_access_required,
@@ -59,6 +60,11 @@ urlpatterns = [
         "<int:pk>/add-candidates/",
         capture_automatic_candidate_invitations(process_add_candidates),
         name="process_add_candidates",
+    ),
+    path(
+        "<int:pk>/import-hailey-employees/",
+        process_import_hailey_employees,
+        name="process_import_hailey_employees",
     ),
     path(
         "<int:pk>/candidate-import-template.xlsx",

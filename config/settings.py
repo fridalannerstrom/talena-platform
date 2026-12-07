@@ -36,6 +36,14 @@ EMAIL_SENDING_ENABLED = env_bool("EMAIL_SENDING_ENABLED", "False")
 AI_CHAT_ENABLED = env_bool("AI_CHAT_ENABLED", "False")
 HISTORICAL_MODE_ENABLED = env_bool("HISTORICAL_MODE_ENABLED", "True")
 
+# Hailey sandbox integration. The token must be supplied through the runtime
+# environment and is never stored in the database or rendered to users.
+HAILEY_API_BASE_URL = os.getenv(
+    "HAILEY_API_BASE_URL",
+    "https://open-api-projection.hhrdemo.app",
+).strip().rstrip("/")
+HAILEY_API_TOKEN = os.getenv("HAILEY_API_TOKEN", "").strip()
+
 SECURE_SSL_REDIRECT = env_bool("DJANGO_SECURE_SSL_REDIRECT", "False")
 SESSION_COOKIE_SECURE = env_bool("DJANGO_SESSION_COOKIE_SECURE", "False")
 CSRF_COOKIE_SECURE = env_bool("DJANGO_CSRF_COOKIE_SECURE", "False")

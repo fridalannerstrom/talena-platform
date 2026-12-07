@@ -104,6 +104,11 @@
   document.addEventListener("click", (event) => {
     const choice = event.target.closest("[data-candidate-mode]");
     if (choice) {
+      if (choice.dataset.candidateMode === "hailey") {
+        const importUrl = choice.dataset.importUrl;
+        if (importUrl) window.location.assign(importUrl);
+        return;
+      }
       const form = choice.closest("#addCandidatesForm");
       if (form) setMode(form, choice.dataset.candidateMode);
       return;

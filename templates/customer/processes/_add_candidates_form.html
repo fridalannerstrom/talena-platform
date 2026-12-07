@@ -1,5 +1,5 @@
 {% load i18n static %}
-<link rel="stylesheet" href="{% static 'css/talena/pages/bulk-candidates.css' %}?v=197-button-size-2">
+<link rel="stylesheet" href="{% static 'css/talena/pages/bulk-candidates.css' %}?v=hailey-import-1">
 <form id="addCandidatesForm"
       class="bulk-candidates-form"
       method="post"
@@ -45,6 +45,18 @@
         </span>
 
       </button>
+      {% if can_import_hailey %}
+        <button type="button"
+                class="bulk-candidate-choice bulk-candidate-choice--hailey"
+                data-candidate-mode="hailey"
+                data-import-url="{{ hailey_import_url }}">
+          <span class="bulk-candidate-choice__icon"><i data-feather="users"></i></span>
+          <span class="bulk-candidate-choice__text">
+            <strong>{% if is_swedish %}Hämta medarbetare från Hailey{% else %}Import employees from Hailey{% endif %}</strong>
+            <span>{% if is_swedish %}Välj medarbetare från Haileys testkonto och lägg till dem i projektet.{% else %}Choose employees from the Hailey sandbox and add them to this project.{% endif %}</span>
+          </span>
+        </button>
+      {% endif %}
     </div>
   </section>
 

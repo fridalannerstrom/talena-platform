@@ -33,6 +33,8 @@
   outline: none;
   transform: translateY(-1px);
 }
+.bulk-candidate-choice--hailey { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: flex-start; min-height: 104px; text-align: left; }
+.bulk-candidate-choice--hailey .bulk-candidate-choice__text span { max-width: none; }
 .bulk-candidate-choice__icon { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border-radius: .65rem; background: #fff0ed; color: #d85c54; }
 .bulk-candidate-choice__icon svg { width: 22px; height: 22px; }
 .bulk-candidate-choice__text { display: grid; gap: .35rem; min-width: 0; }
