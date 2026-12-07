@@ -696,6 +696,11 @@ def build_team_style_profile(personality_competencies, *, svg_id_prefix="team-st
             style["config_index"],
         ),
     )
+    prominent_styles = [
+        style
+        for style in ranked_styles
+        if style["relevance"]["key"] == "prominent"
+    ]
 
     polygon_points = " ".join(
         f'{style["chart_x"]},{style["chart_y"]}'
@@ -762,6 +767,7 @@ def build_team_style_profile(personality_competencies, *, svg_id_prefix="team-st
         "available": bool(available_styles),
         "complete": len(available_styles) == len(TEAM_STYLE_CONFIG),
         "styles": ranked_styles,
+        "prominent_styles": prominent_styles,
         "chart_styles": chart_styles,
         "chart_svg": (
             _build_candidate_team_style_svg(chart_styles, svg_id_prefix=svg_id_prefix)
