@@ -9,7 +9,7 @@
   {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
   <div class="hailey-import-note" role="note">
     <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-    <span>{% if is_swedish %}Endast namn och företagets e-postadress sparas i Talena. Du kan skicka tester från projektet efter importen.{% else %}Only names and work email addresses are stored in Talena. You can send assessments from the project after importing.{% endif %}</span>
+    <span>{% if is_swedish %}Endast namn och e-post sparas i Talena.{% else %}Only names and email addresses are stored in Talena.{% endif %}</span>
   </div>
 
   {% if employees %}
