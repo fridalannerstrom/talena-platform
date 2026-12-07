@@ -3936,6 +3936,7 @@ hideOutdatedState();
     const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
 
     async function loadForm(url) {
+      modalEl.querySelector(".modal-dialog")?.classList.remove("add-candidate-modal--chooser");
       bodyEl.innerHTML = `<div class="text-muted">${window.TALENA_PROCESS_I18N.loading}</div>`;
       modal.show();
 

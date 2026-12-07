@@ -11,15 +11,41 @@
    --------------------------------------------------------- */
 
 #addCandidateModal .modal-dialog {
-  max-width: 520px;
+  max-width: 760px;
 }
 
 #addCandidateModal .modal-content {
+  position: relative;
   overflow: hidden;
   border: 1px solid var(--talena-border);
   border-radius: 22px;
   background: rgba(255, 255, 255, 0.98);
   box-shadow: var(--talena-shadow-lg);
+}
+
+#addCandidateModal .bulk-candidate-modal-close {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  left: auto;
+  z-index: 10;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--talena-border);
+  border-radius: 50%;
+  background-color: #fff;
+  background-size: 10px;
+  opacity: .8;
+  box-shadow: none;
+}
+#addCandidateModal .bulk-candidate-modal-close:hover,
+#addCandidateModal .bulk-candidate-modal-close:focus {
+  border-color: rgba(255,111,97,.28);
+  background-color: var(--talena-coral-soft);
+  opacity: 1;
+  box-shadow: none;
 }
 
 #addCandidateModal .modal-header {
