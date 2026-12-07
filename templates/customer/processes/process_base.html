@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 61018)
-Total output lines: 11279
-
 {% extends process_base_layout|default:"customer/core/layouts/customer_base.html" %}
 {% load static %}
 
@@ -3903,7 +3900,2214 @@ hideOutdatedState();
 
       btn.disabled = !anyChecked;
       btn.setAttribute("aria-disabled", String(!anyChecked));
-  …11018 tokens truncated….whyThisMatters,
+      btn.classList.toggle("is-disabled", !anyChecked);
+    }
+
+    updateSendButton();
+
+    checks.forEach((check) => {
+      check.addEventListener("change", updateSendButton);
+    });
+
+    if (selectAll) {
+      selectAll.addEventListener("change", () => {
+        checks.forEach((check) => {
+          check.checked = selectAll.checked;
+        });
+
+        updateSendButton();
+      });
+    }
+  }
+
+  // ------------------------------------------------------------
+  // Add candidate modal
+  // ------------------------------------------------------------
+
+  function initAddCandidateModal() {
+    const buttons = document.querySelectorAll(".js-add-candidate, .js-project-import");
+    const modalEl = document.getElementById("addCandidateModal");
+    const bodyEl = document.getElementById("addCandidateModalBody");
+
+    if (!buttons.length || !modalEl || !bodyEl || !window.bootstrap) {
+      return;
+    }
+
+    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+
+    async function loadForm(url) {
+      bodyEl.innerHTML = `<div class="text-muted">${window.TALENA_PROCESS_I18N.loading}</div>`;
+      modal.show();
+
+      try {
+        const response = await fetch(url, {
+          headers: {
+            "X-Requested-With": "XMLHttpRequest"
+          }
+        });
+
+        bodyEl.innerHTML = await response.text();
+        if (window.initBulkCandidateForm) {
+          window.initBulkCandidateForm(bodyEl.querySelector("#addCandidatesForm"));
+        }
+        initIconsAndTooltips(bodyEl);
+      } catch (error) {
+        bodyEl.innerHTML = `
+          <div class="alert alert-danger mb-0">
+            ${window.TALENA_PROCESS_I18N.couldNotLoadForm}
+          </div>
+        `;
+        console.error("Add candidate form load error:", error);
+      }
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        loadForm(btn.dataset.url);
+      });
+    });
+
+    modalEl.addEventListener("change", (event) => {
+      if (!event.target.matches("[data-hailey-select-all]")) return;
+      modalEl.querySelectorAll('input[name="employee_ids"]:not(:disabled)').forEach((checkbox) => {
+        checkbox.checked = event.target.checked;
+      });
+    });
+
+    modalEl.addEventListener("submit", async (event) => {
+      const form = event.target.closest("#haileyEmployeeImportForm");
+      if (!form) return;
+      event.preventDefault();
+      const submit = form.querySelector('button[type="submit"]');
+      const errorBox = form.querySelector("[data-hailey-import-error]");
+      submit.disabled = true;
+      errorBox.classList.add("d-none");
+
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          body: new FormData(form),
+          headers: { "X-Requested-With": "XMLHttpRequest" },
+        });
+        const data = await response.json();
+        if (!response.ok || !data.ok) {
+          errorBox.textContent = (data.errors || ["Importen misslyckades. Försök igen."]).join(" ");
+          errorBox.classList.remove("d-none");
+          return;
+        }
+
+        const count = Number(data.added_count || 0);
+        const skipped = Number(data.skipped_count || 0);
+        const summary = `${count} medarbetare har lagts till i projektet${skipped ? `, ${skipped} fanns redan` : ""}. Inga tester har skickats.`;
+        errorBox.className = "alert alert-success mt-3 mb-0";
+        errorBox.textContent = summary;
+        setTimeout(() => {
+          bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+          window.location.href = data.redirect_url || window.location.href;
+        }, 700);
+      } catch (error) {
+        errorBox.textContent = "Importen misslyckades. Kontrollera anslutningen och försök igen.";
+        errorBox.classList.remove("d-none");
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    modalEl.addEventListener("submit", async (event) => {
+      const form = event.target.closest("#addCandidateForm");
+
+      if (!form) {
+        return;
+      }
+
+      event.preventDefault();
+
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          body: new FormData(form),
+          headers: {
+            "X-Requested-With": "XMLHttpRequest"
+          }
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+
+          modal.hide();
+          window.location.href = data.redirect_url || window.location.href;
+          return;
+        }
+
+        bodyEl.innerHTML = await response.text();
+        initIconsAndTooltips(bodyEl);
+      } catch (error) {
+        bodyEl.innerHTML = `
+          <div class="alert alert-danger mb-0">
+            ${window.TALENA_PROCESS_I18N.networkErrorTryAgain}
+          </div>
+        `;
+        console.error("Add candidate submit error:", error);
+      }
+    });
+  }
+
+  // ------------------------------------------------------------
+  // Candidate chat removed for launch (#302); AI reports remain enabled.
+
+function getCookie(name) {
+  const cookieValue = document.cookie
+    .split("; ")
+    .find((row) => row.startsWith(`${name}=`));
+
+  return cookieValue
+    ? decodeURIComponent(cookieValue.split("=")[1])
+    : null;
+}
+
+
+})();
+</script>
+
+<script>
+async function initCandidatePersonalityInterpretation(
+  container = document
+) {
+  const root = container.querySelector(
+    "[data-personality-ai-root]"
+  );
+
+  if (!root) {
+    return;
+  }
+
+  if (
+    root.dataset.personalityAiInitialised ===
+    "true"
+  ) {
+    return;
+  }
+
+  root.dataset.personalityAiInitialised =
+    "true";
+
+  const streamUrl =
+    root.dataset.streamUrl;
+
+  const regenerateUrl =
+    root.dataset.regenerateUrl;
+
+
+  const titleElement = root.querySelector(
+    "[data-personality-ai-title]"
+  );
+
+  const labelElement = root.querySelector(
+    "[data-personality-ai-label]"
+  );
+
+  const thinking = root.querySelector(
+    "[data-personality-ai-thinking]"
+  );
+
+  const content = root.querySelector(
+    "[data-personality-ai-content]"
+  );
+
+  const errorBox = root.querySelector(
+    "[data-personality-ai-error]"
+  );
+
+  const statusBadge = root.querySelector(
+    "[data-personality-ai-status-badge]"
+  );
+
+  const outdatedWarning = root.querySelector(
+    "[data-personality-ai-outdated]"
+  );
+
+  const interpretationElement =
+    root.querySelector(
+      "[data-personality-ai-interpretation]"
+    );
+
+  const dynamicsSection = root.querySelector(
+    "[data-personality-ai-dynamics-section]"
+  );
+
+  const dynamicsElement = root.querySelector(
+    "[data-personality-ai-dynamics]"
+  );
+
+  const supportiveSection =
+    root.querySelector(
+      "[data-personality-ai-supportive-section]"
+    );
+
+  const supportiveList = root.querySelector(
+    "[data-personality-ai-supportive]"
+  );
+
+  const exploreSection = root.querySelector(
+    "[data-personality-ai-explore-section]"
+  );
+
+  const exploreList = root.querySelector(
+    "[data-personality-ai-explore]"
+  );
+
+  const contextNote = root.querySelector(
+    "[data-personality-ai-context-note]"
+  );
+
+  const regenerateButton = root.querySelector(
+    "[data-personality-ai-regenerate]"
+  );
+
+  let isStreaming = false;
+
+
+  function getCookie(name) {
+    const cookieValue = document.cookie
+      .split("; ")
+      .find((row) => {
+        return row.startsWith(
+          `${name}=`
+        );
+      });
+
+    return cookieValue
+      ? decodeURIComponent(
+          cookieValue.split("=")[1]
+        )
+      : null;
+  }
+
+
+  function refreshIcons() {
+    if (window.feather) {
+      window.feather.replace();
+    }
+  }
+
+
+  function setHidden(
+    element,
+    hidden
+  ) {
+    if (!element) {
+      return;
+    }
+
+    element.classList.toggle(
+      "d-none",
+      hidden
+    );
+  }
+
+
+  function hideOutdatedState() {
+    setHidden(
+      statusBadge,
+      true
+    );
+
+    setHidden(
+      outdatedWarning,
+      true
+    );
+  }
+
+
+  function resetContent() {
+    if (interpretationElement) {
+      interpretationElement.textContent = "";
+    }
+
+    if (dynamicsElement) {
+      dynamicsElement.textContent = "";
+    }
+
+    if (supportiveList) {
+      supportiveList.replaceChildren();
+    }
+
+    if (exploreList) {
+      exploreList.replaceChildren();
+    }
+
+    if (contextNote) {
+      contextNote.textContent = "";
+    }
+
+    setHidden(
+      dynamicsSection,
+      true
+    );
+
+    setHidden(
+      supportiveSection,
+      true
+    );
+
+    setHidden(
+      exploreSection,
+      true
+    );
+
+    setHidden(
+      errorBox,
+      true
+    );
+
+    setHidden(
+      content,
+      true
+    );
+  }
+
+
+  function showContent() {
+    setHidden(
+      thinking,
+      true
+    );
+
+    setHidden(
+      errorBox,
+      true
+    );
+
+    setHidden(
+      content,
+      false
+    );
+  }
+
+
+  function renderList(
+    listElement,
+    sectionElement,
+    items,
+    iconName
+  ) {
+    if (!listElement) {
+      return;
+    }
+
+    listElement.replaceChildren();
+
+    const validItems = Array.isArray(items)
+      ? items
+          .map((item) => {
+            return String(
+              item || ""
+            ).trim();
+          })
+          .filter(Boolean)
+          .slice(0, 3)
+      : [];
+
+    validItems.forEach((item) => {
+      const listItem =
+        document.createElement("li");
+
+listItem.className = "";
+
+      const iconWrapper =
+        document.createElement("span");
+
+iconWrapper.className =
+  "purpose-fit-list-icon";
+
+      iconWrapper.innerHTML =
+        `<i data-feather="${iconName}"></i>`;
+
+      const text =
+        document.createElement("span");
+
+      text.textContent = item;
+
+      listItem.appendChild(
+        iconWrapper
+      );
+
+      listItem.appendChild(
+        text
+      );
+
+      listElement.appendChild(
+        listItem
+      );
+    });
+
+    setHidden(
+      sectionElement,
+      validItems.length === 0
+    );
+
+    refreshIcons();
+  }
+
+
+  function createEmptyDraft() {
+    return {
+      title:
+        window.TALENA_PROCESS_I18N.personalityInterpretation,
+
+      label:
+        window.TALENA_PROCESS_I18N.aiSupportedInterpretation,
+
+      interpretation: "",
+
+      profile_dynamics: "",
+
+      supportive_patterns: [],
+
+      areas_to_explore: [],
+
+      context_note: "",
+
+    };
+  }
+
+  const managerPersonalityThemeKeys = [
+    "leading_and_working_with_others",
+    "organising_and_thinking_patterns",
+    "interaction_and_emotion_management"
+  ];
+
+  function personalityDatasetKey(theme, part) {
+    const pascal = (value) => value.split("_")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join("");
+    return "managerPersonality" + pascal(theme) + pascal(part);
+  }
+
+  function updateManagerPersonalityText(theme, part, text) {
+    const normalisedText = String(text || "").trim();
+    root.dataset[personalityDatasetKey(theme, part)] = normalisedText;
+    document.dispatchEvent(new CustomEvent(
+      "talena:manager-personality-updated",
+      { detail: { theme, part, text: normalisedText } }
+    ));
+  }
+
+  managerPersonalityThemeKeys.forEach((theme) => {
+    ["testbild", "candidate_describes"].forEach((part) => {
+      updateManagerPersonalityText(
+        theme,
+        part,
+        root.dataset[personalityDatasetKey(theme, part)] || ""
+      );
+    });
+  });
+
+  function applySavedResult(data) {
+    const savedResult = {
+      ...createEmptyDraft(),
+      ...(data || {}),
+    };
+
+    if (titleElement) {
+      titleElement.textContent =
+        savedResult.title;
+    }
+
+    if (labelElement) {
+      labelElement.textContent =
+        savedResult.label;
+    }
+
+    if (interpretationElement) {
+      interpretationElement.textContent =
+        savedResult.interpretation || "";
+    }
+
+    if (dynamicsElement) {
+      dynamicsElement.textContent =
+        savedResult.profile_dynamics || "";
+    }
+
+    setHidden(
+      dynamicsSection,
+      !savedResult.profile_dynamics
+    );
+
+    renderList(
+      supportiveList,
+      supportiveSection,
+      savedResult.supportive_patterns,
+      "check-circle"
+    );
+
+    renderList(
+      exploreList,
+      exploreSection,
+      savedResult.areas_to_explore,
+      "search"
+    );
+
+    if (contextNote) {
+      contextNote.textContent =
+        savedResult.context_note || "";
+    }
+
+    showContent();
+    refreshIcons();
+
+    return savedResult;
+  }
+
+
+  function applyEvent(
+    draft,
+    event
+  ) {
+    switch (event.type) {
+
+      case "saved_result":
+        return {
+          ...draft,
+          ...(event.data || {}),
+        };
+
+
+      case "meta":
+        draft.title =
+          event.title ||
+          draft.title;
+
+        draft.label =
+          event.label ||
+          draft.label;
+
+        if (titleElement) {
+          titleElement.textContent =
+            draft.title;
+        }
+
+        if (labelElement) {
+          labelElement.textContent =
+            draft.label;
+        }
+
+        break;
+
+
+      case "interpretation_delta":
+        draft.interpretation +=
+          event.text || "";
+
+        if (interpretationElement) {
+          interpretationElement.textContent =
+            draft.interpretation;
+        }
+
+        showContent();
+        break;
+
+
+      case "profile_dynamics":
+        draft.profile_dynamics =
+          event.text || "";
+
+        if (dynamicsElement) {
+          dynamicsElement.textContent =
+            draft.profile_dynamics;
+        }
+
+        setHidden(
+          dynamicsSection,
+          !draft.profile_dynamics
+        );
+
+        showContent();
+        break;
+
+
+      case "supportive_patterns":
+        draft.supportive_patterns =
+          Array.isArray(event.items)
+            ? event.items
+            : [];
+
+        renderList(
+          supportiveList,
+          supportiveSection,
+          draft.supportive_patterns,
+          "check-circle"
+        );
+
+        showContent();
+        break;
+
+
+      case "areas_to_explore":
+        draft.areas_to_explore =
+          Array.isArray(event.items)
+            ? event.items
+            : [];
+
+        renderList(
+          exploreList,
+          exploreSection,
+          draft.areas_to_explore,
+          "search"
+        );
+
+        showContent();
+        break;
+
+
+      case "context_note":
+        draft.context_note =
+          event.text || "";
+
+        if (contextNote) {
+          contextNote.textContent =
+            draft.context_note;
+        }
+
+        showContent();
+        break;
+
+
+
+      case "error":
+        throw new Error(
+          event.message ||
+          window.TALENA_PROCESS_I18N.personalityInterpretationCouldNotBeGenerated
+        );
+
+
+      case "done":
+      default:
+        break;
+    }
+
+    return draft;
+  }
+
+
+  async function streamInterpretation(url) {
+    if (
+      !url ||
+      isStreaming
+    ) {
+      return;
+    }
+
+    isStreaming = true;
+
+    resetContent();
+    hideOutdatedState();
+
+    setHidden(
+      thinking,
+      false
+    );
+
+    regenerateButton.disabled = true;
+
+    let draft =
+      createEmptyDraft();
+    let requestTimeout;
+
+    try {
+      const controller = new AbortController();
+      requestTimeout = window.setTimeout(
+        () => controller.abort(),
+        120000
+      );
+      const response = await fetch(
+        url,
+        {
+          method: "GET",
+
+          headers: {
+            "Accept":
+              "application/x-ndjson",
+
+            "X-Requested-With":
+              "XMLHttpRequest",
+          },
+
+          credentials:
+            "same-origin",
+          signal: controller.signal,
+        }
+      );
+
+
+      if (response.status === 409) {
+        throw new Error(
+          window.TALENA_PROCESS_I18N.personalityInterpretationAlreadyGenerating
+        );
+      }
+
+
+      if (!response.ok) {
+        let message =
+          window.TALENA_PROCESS_I18N.personalityInterpretationCouldNotBeGenerated;
+
+        try {
+          const data =
+            await response.json();
+
+          if (data.error) {
+            message = data.error;
+          }
+
+        } catch (parseError) {
+          // Keep the fallback message.
+        }
+
+        throw new Error(message);
+      }
+
+
+      if (!response.body) {
+        throw new Error(
+          window.TALENA_PROCESS_I18N.streamingNotSupported
+        );
+      }
+
+
+      const reader =
+        response.body.getReader();
+
+      const decoder =
+        new TextDecoder("utf-8");
+
+      let buffer = "";
+
+
+      async function handleLine(rawLine) {
+        const line =
+          rawLine.trim();
+
+        if (!line) {
+          return;
+        }
+
+        const event =
+          JSON.parse(line);
+
+        draft = applyEvent(
+          draft,
+          event
+        );
+
+        if (
+          event.type ===
+          "saved_result"
+        ) {
+          draft =
+            applySavedResult(
+              draft
+            );
+        }
+      }
+
+      async function readWithTimeout() {
+        let timeoutId;
+        try {
+          return await Promise.race([
+            reader.read(),
+            new Promise((_, reject) => {
+              timeoutId = window.setTimeout(
+                () => reject(new Error(window.TALENA_PROCESS_I18N.aiInsightCouldNotBeGenerated)),
+                120000
+              );
+            }),
+          ]);
+        } catch (error) {
+          try { await reader.cancel(); } catch (cancelError) {}
+          throw error;
+        } finally {
+          window.clearTimeout(timeoutId);
+        }
+      }
+
+
+      while (true) {
+        const result = await readWithTimeout();
+
+        if (result.done) {
+          break;
+        }
+
+        buffer += decoder.decode(
+          result.value,
+          {
+            stream: true,
+          }
+        );
+
+        const lines =
+          buffer.split("\n");
+
+        buffer =
+          lines.pop() || "";
+
+        for (const rawLine of lines) {
+          await handleLine(
+            rawLine
+          );
+        }
+      }
+
+
+      buffer += decoder.decode();
+
+      const finalLine =
+        buffer.trim();
+
+      if (finalLine) {
+        await handleLine(
+          finalLine
+        );
+      }
+
+      draft =
+        applySavedResult(
+          draft
+        );
+
+root.dataset.status =
+  "completed";
+
+root.dataset.hasResult =
+  "true";
+
+hideOutdatedState();
+
+notifyCandidateAiContentUpdated(
+  root
+);
+
+} catch (error) {
+      console.error(
+        (
+          "Personality interpretation " +
+          "error:"
+        ),
+        error
+      );
+
+      setHidden(
+        thinking,
+        true
+      );
+
+      setHidden(
+        content,
+        true
+      );
+
+      setHidden(
+        errorBox,
+        false
+      );
+
+      errorBox.textContent =
+        error.message ||
+        window.TALENA_PROCESS_I18N.personalityInterpretationCouldNotBeGenerated;
+
+      root.dataset.status =
+        "failed";
+
+    } finally {
+      window.clearTimeout(requestTimeout);
+      isStreaming = false;
+
+      regenerateButton.disabled =
+        false;
+
+      refreshIcons();
+    }
+  }
+
+
+  regenerateButton.addEventListener(
+    "click",
+    async () => {
+      if (
+        !regenerateUrl ||
+        isStreaming
+      ) {
+        return;
+      }
+
+      regenerateButton.disabled =
+        true;
+
+      try {
+        const controller = new AbortController();
+        const requestTimeout = window.setTimeout(
+          () => controller.abort(),
+          30000
+        );
+        const response = await fetch(
+          regenerateUrl,
+          {
+            method: "POST",
+
+            headers: {
+              "X-CSRFToken":
+                getCookie("csrftoken"),
+
+              "X-Requested-With":
+                "XMLHttpRequest",
+            },
+
+            credentials:
+              "same-origin",
+            signal: controller.signal,
+          }
+        ).finally(() => window.clearTimeout(requestTimeout));
+
+        const data =
+          await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.error ||
+            window.TALENA_PROCESS_I18N.interpretationCouldNotBeRegenerated
+          );
+        }
+
+        await streamInterpretation(
+          data.stream_url ||
+          streamUrl
+        );
+      } catch (error) {
+        console.error(
+          (
+            "Personality interpretation " +
+            "regeneration error:"
+          ),
+          error
+        );
+
+        setHidden(
+          errorBox,
+          false
+        );
+
+        errorBox.textContent =
+          error.message ||
+          window.TALENA_PROCESS_I18N.interpretationCouldNotBeRegenerated;
+
+      } finally {
+        regenerateButton.disabled =
+          false;
+
+        refreshIcons();
+      }
+    }
+  );
+
+
+  const hasResult =
+    root.dataset.hasResult ===
+    "true";
+
+  const status =
+    root.dataset.status ||
+    "not_started";
+
+
+  if (
+    !hasResult &&
+    status !== "generating"
+  ) {
+    await streamInterpretation(
+      streamUrl
+    );
+  }
+
+  refreshIcons();
+}
+</script>
+
+<script>
+async function refreshCandidateFinalOutput(
+  container = document
+) {
+  const currentRoot = container.querySelector(
+    "[data-final-output-root]"
+  );
+
+  if (!currentRoot) {
+    return;
+  }
+
+  const refreshUrl =
+    currentRoot.dataset.refreshUrl;
+
+  if (!refreshUrl) {
+    return;
+  }
+
+  const insightsWorkspace = currentRoot.closest(
+    "[data-candidate-insights-workspace]"
+  );
+  const selectedTabButton = currentRoot.querySelector(
+    '#candidate-insights-panel-after-interview [data-after-interview-tab][aria-selected="true"]'
+  );
+  const selectedTabKey =
+    selectedTabButton?.dataset.afterInterviewTab || "";
+  const selectedTabPanel = selectedTabKey
+    ? [...currentRoot.querySelectorAll("[data-after-interview-tab-panel]")]
+        .find((tabPanel) => tabPanel.dataset.afterInterviewTabPanel === selectedTabKey)
+    : null;
+  const shouldRestoreTabFocus = Boolean(
+    document.activeElement &&
+    (
+      selectedTabButton?.contains(document.activeElement) ||
+      selectedTabPanel?.contains(document.activeElement)
+    )
+  );
+
+  try {
+    const response = await fetch(
+      refreshUrl,
+      {
+        method: "GET",
+
+        headers: {
+          "X-Requested-With":
+            "XMLHttpRequest",
+        },
+
+        credentials:
+          "same-origin",
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(
+        "The final output could not be refreshed."
+      );
+    }
+
+    const html =
+      await response.text();
+
+    const template =
+      document.createElement("template");
+
+    template.innerHTML =
+      html.trim();
+
+    const newRoot =
+      template.content.firstElementChild;
+
+    if (!newRoot?.matches?.("[data-final-output-root]")) {
+      throw new Error(
+        "The final output refresh response did not contain the expected root."
+      );
+    }
+
+    const currentAfterInterviewPanel = currentRoot.querySelector(
+      '[data-insights-panel="after-interview"]'
+    );
+    const refreshedAfterInterviewPanel = newRoot.querySelector(
+      '[data-insights-panel="after-interview"]'
+    );
+
+    if (currentAfterInterviewPanel && !refreshedAfterInterviewPanel) {
+      throw new Error(
+        "The final output refresh response did not contain the After interview panel."
+      );
+    }
+
+    // Preserve the selected subtab while replacing this server-rendered fragment.
+    if (selectedTabKey) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("afterTab", selectedTabKey);
+      window.history.replaceState({}, "", url);
+    }
+
+    // Read the active tab only after awaiting the server response. The user
+    // may have switched to Skills/Results while this request was pending.
+    const activeInsightsTabKey = insightsWorkspace?.querySelector(
+      ".candidate-profile-tabs [data-insights-tab].is-active"
+    )?.dataset.insightsTab || "";
+
+    currentRoot.replaceWith(
+      newRoot
+    );
+
+    // The server-rendered fragment defaults both interview panels to hidden.
+    // Restore whichever interview tab is active after replacing the fragment,
+    // including Prepare for interview while questions regenerate. Do not
+    // switch tabs if the user navigated elsewhere during the fetch.
+    if (
+      insightsWorkspace &&
+      (activeInsightsTabKey === "after-interview" ||
+       activeInsightsTabKey === "prepare-interview")
+    ) {
+      const refreshedInsightsTab = [
+        ...insightsWorkspace.querySelectorAll(
+          ".candidate-profile-tabs [data-insights-tab]"
+        ),
+      ].find(
+        (tab) => tab.dataset.insightsTab === activeInsightsTabKey
+      );
+      refreshedInsightsTab?.click();
+    }
+
+    // Build dynamic tabs synchronously before the browser paints the replacement.
+    // The mutation observer remains a fallback for older or mirrored views.
+    if (typeof window.initAfterInterviewTabs === "function") {
+      window.initAfterInterviewTabs(newRoot);
+    }
+
+    if (shouldRestoreTabFocus && selectedTabKey
+        && activeInsightsTabKey === "after-interview") {
+      const refreshedSelectedTab = [
+        ...newRoot.querySelectorAll("[data-after-interview-tab]"),
+      ].find((button) => button.dataset.afterInterviewTab === selectedTabKey);
+
+      refreshedSelectedTab?.focus({ preventScroll: true });
+    }
+
+    if (window.feather) {
+      window.feather.replace();
+    }
+
+  } catch (error) {
+    console.error(
+      "Final output refresh error:",
+      error
+    );
+  }
+}
+</script>
+
+<script>
+async function refreshCandidateDerivedViews(
+  container = document
+) {
+  await Promise.all([
+    refreshCandidateCombinedQuestions(
+      container
+    ),
+
+    refreshCandidateFinalOutput(
+      container
+    ),
+  ]);
+}
+
+
+function notifyCandidateAiContentUpdated(
+  sourceElement
+) {
+  if (!sourceElement) {
+    return;
+  }
+
+  sourceElement.dispatchEvent(
+    new CustomEvent(
+      "candidate-ai-content-updated",
+      {
+        bubbles: true,
+      }
+    )
+  );
+}
+
+
+function initCandidateDerivedContentSync(
+  container = document
+) {
+
+  const isHistoricalCandidate = Boolean(
+    container.querySelector(
+      '[data-is-historical="true"]'
+    )
+  );
+
+  if (isHistoricalCandidate) {
+    return;
+  }
+  
+  if (
+    container.dataset
+      .candidateDerivedSyncInitialised ===
+    "true"
+  ) {
+    return;
+  }
+
+  container.dataset
+    .candidateDerivedSyncInitialised =
+    "true";
+
+  let refreshTimer = null;
+
+  container.addEventListener(
+    "candidate-ai-content-updated",
+    () => {
+      window.clearTimeout(
+        refreshTimer
+      );
+
+      refreshTimer = window.setTimeout(
+        async () => {
+          await refreshCandidateDerivedViews(
+            container
+          );
+        },
+        150
+      );
+    }
+  );
+}
+</script>
+
+<script>
+async function refreshCandidateCombinedQuestions(
+  container = document
+) {
+  const currentRoot = container.querySelector(
+    "[data-combined-questions-root]"
+  );
+
+  if (!currentRoot) {
+    return;
+  }
+
+  const refreshUrl =
+    currentRoot.dataset.refreshUrl;
+
+  if (!refreshUrl) {
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      refreshUrl,
+      {
+        method: "GET",
+
+        headers: {
+          "X-Requested-With":
+            "XMLHttpRequest",
+        },
+
+        credentials:
+          "same-origin",
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(
+        "The combined questions could not be refreshed."
+      );
+    }
+
+    const html =
+      await response.text();
+
+    const template =
+      document.createElement("template");
+
+    template.innerHTML =
+      html.trim();
+
+    // The response includes a <style> block before the actual questions.
+    // Never replace the question panel with the stylesheet by accident.
+    const newRoot =
+      template.content.querySelector("[data-combined-questions-root]");
+
+    if (!newRoot) {
+      throw new Error(
+        "The combined questions response was empty."
+      );
+    }
+
+    currentRoot.replaceWith(
+      newRoot
+    );
+
+    if (window.feather) {
+      window.feather.replace();
+    }
+
+  } catch (error) {
+    console.error(
+      "Combined questions refresh error:",
+      error
+    );
+  }
+}
+</script>
+
+<script>
+
+async function initCandidateMotivationInterpretation(
+  container = document
+) {
+  const root = container.querySelector(
+    "[data-motivation-ai-root]"
+  );
+
+  if (!root) {
+    return;
+  }
+
+  if (
+    root.dataset.motivationAiInitialised === "true"
+  ) {
+    return;
+  }
+
+  root.dataset.motivationAiInitialised = "true";
+
+  const streamUrl = root.dataset.streamUrl;
+  const regenerateUrl = root.dataset.regenerateUrl;
+
+  const thinking = root.querySelector(
+    "[data-motivation-ai-thinking]"
+  );
+
+  const content = root.querySelector(
+    "[data-motivation-ai-content]"
+  );
+
+  const errorBox = root.querySelector(
+    "[data-motivation-ai-error]"
+  );
+
+  const statusBadge = root.querySelector(
+    "[data-motivation-ai-status-badge]"
+  );
+
+  const outdatedWarning = root.querySelector(
+    "[data-motivation-ai-outdated]"
+  );
+
+  const interpretationEl = root.querySelector(
+    "[data-motivation-ai-interpretation]"
+  );
+
+  const engagementSection = root.querySelector(
+    "[data-motivation-ai-engagement-section]"
+  );
+
+  const engagementList = root.querySelector(
+    "[data-motivation-ai-engagement]"
+  );
+
+  const clarifySection = root.querySelector(
+    "[data-motivation-ai-clarify-section]"
+  );
+
+  const clarifyList = root.querySelector(
+    "[data-motivation-ai-clarify]"
+  );
+
+  const expectationSection = root.querySelector(
+    "[data-motivation-ai-expectation-section]"
+  );
+
+  const expectationEl = root.querySelector(
+    "[data-motivation-ai-expectation]"
+  );
+
+  const contextNote = root.querySelector(
+    "[data-motivation-ai-context-note]"
+  );
+
+  const regenerateButton = root.querySelector(
+    "[data-motivation-ai-regenerate]"
+  );
+
+  let isStreaming = false;
+
+      function getCookie(name) {
+    const cookieValue = document.cookie
+      .split("; ")
+      .find((row) => row.startsWith(`${name}=`));
+
+    return cookieValue
+      ? decodeURIComponent(
+          cookieValue.split("=")[1]
+        )
+      : null;
+  }
+
+  function refreshIcons() {
+    if (window.feather) {
+      window.feather.replace();
+    }
+  }
+
+  function setHidden(element, hidden) {
+    if (!element) {
+      return;
+    }
+
+    element.classList.toggle(
+      "d-none",
+      hidden
+    );
+  }
+
+  function hideOutdatedState() {
+    setHidden(statusBadge, true);
+    setHidden(outdatedWarning, true);
+  }
+
+  function resetContent() {
+    interpretationEl.textContent = "";
+    engagementList.replaceChildren();
+    clarifyList.replaceChildren();
+    expectationEl.textContent = "";
+    contextNote.textContent = "";
+
+    setHidden(engagementSection, true);
+    setHidden(clarifySection, true);
+    setHidden(expectationSection, true);
+
+    setHidden(errorBox, true);
+    setHidden(content, true);
+  }
+
+  function renderSimpleList(
+    listElement,
+    sectionElement,
+    items,
+    iconName
+  ) {
+    listElement.replaceChildren();
+
+    const validItems = Array.isArray(items)
+      ? items.filter(Boolean)
+      : [];
+
+    validItems.forEach((item) => {
+      const li = document.createElement("li");
+
+      const icon = document.createElement("span");
+      icon.className = "motivation-ai-list-icon";
+      icon.innerHTML =
+        `<i data-feather="${iconName}"></i>`;
+
+      const text = document.createElement("span");
+      text.textContent = item;
+
+      li.appendChild(icon);
+      li.appendChild(text);
+
+      listElement.appendChild(li);
+    });
+
+    setHidden(
+      sectionElement,
+      validItems.length === 0
+    );
+
+    refreshIcons();
+  }
+
+
+  function applySavedResult(data) {
+    interpretationEl.textContent =
+      data.interpretation || "";
+
+    renderSimpleList(
+      engagementList,
+      engagementSection,
+      data.engagement_conditions || [],
+      "zap"
+    );
+
+    renderSimpleList(
+      clarifyList,
+      clarifySection,
+      data.areas_to_clarify || [],
+      "search"
+    );
+
+    expectationEl.textContent =
+      data.expectation_setting || "";
+
+    setHidden(
+      expectationSection,
+      !data.expectation_setting
+    );
+
+    contextNote.textContent =
+      data.context_note || "";
+
+    setHidden(thinking, true);
+    setHidden(errorBox, true);
+    setHidden(content, false);
+  }
+
+  function applyEvent(draft, event) {
+    switch (event.type) {
+      case "saved_result":
+        return event.data || draft;
+
+      case "meta":
+        draft.title =
+          event.title || draft.title;
+
+        draft.label =
+          event.label || draft.label;
+        break;
+
+      case "interpretation_delta":
+        draft.interpretation +=
+          event.text || "";
+
+        interpretationEl.textContent =
+          draft.interpretation;
+
+        setHidden(thinking, true);
+        setHidden(content, false);
+        break;
+
+      case "engagement_conditions":
+        draft.engagement_conditions =
+          Array.isArray(event.items)
+            ? event.items
+            : [];
+
+        renderSimpleList(
+          engagementList,
+          engagementSection,
+          draft.engagement_conditions,
+          "zap"
+        );
+        break;
+
+      case "areas_to_clarify":
+        draft.areas_to_clarify =
+          Array.isArray(event.items)
+            ? event.items
+            : [];
+
+        renderSimpleList(
+          clarifyList,
+          clarifySection,
+          draft.areas_to_clarify,
+          "search"
+        );
+        break;
+
+      case "expectation_setting":
+        draft.expectation_setting =
+          event.text || "";
+
+        expectationEl.textContent =
+          draft.expectation_setting;
+
+        setHidden(
+          expectationSection,
+          !draft.expectation_setting
+        );
+        break;
+
+      case "context_note":
+        draft.context_note =
+          event.text || "";
+
+        contextNote.textContent =
+          draft.context_note;
+        break;
+
+      case "error":
+        throw new Error(
+          event.message ||
+          window.TALENA_PROCESS_I18N.motivationInterpretationFailed
+        );
+
+      default:
+        break;
+    }
+
+    return draft;
+  }
+
+  async function streamInterpretation(url) {
+    if (!url || isStreaming) {
+      return;
+    }
+
+    isStreaming = true;
+
+    resetContent();
+    hideOutdatedState();
+
+    setHidden(thinking, false);
+
+    regenerateButton.disabled = true;
+
+let draft = {
+  title: window.TALENA_PROCESS_I18N.motivationInterpretation,
+  label: window.TALENA_PROCESS_I18N.aiSupportedInterpretation,
+  interpretation: "",
+  engagement_conditions: [],
+  areas_to_clarify: [],
+  expectation_setting: "",
+  context_note: "",
+};
+
+    try {
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          "Accept": "application/x-ndjson",
+          "X-Requested-With": "XMLHttpRequest",
+        },
+        credentials: "same-origin",
+      });
+
+      if (response.status === 409) {
+        throw new Error(
+          window.TALENA_PROCESS_I18N.interpretationAlreadyGenerating
+        );
+      }
+
+      if (!response.ok) {
+        let message =
+          window.TALENA_PROCESS_I18N.motivationInterpretationCouldNotBeGenerated;
+
+        try {
+          const data = await response.json();
+
+          if (data.error) {
+            message = data.error;
+          }
+        } catch (parseError) {
+          // Keep fallback message.
+        }
+
+        throw new Error(message);
+      }
+
+      if (!response.body) {
+        throw new Error(
+          window.TALENA_PROCESS_I18N.streamingNotSupported
+        );
+      }
+
+      const reader =
+        response.body.getReader();
+
+      const decoder =
+        new TextDecoder("utf-8");
+
+      let buffer = "";
+
+      while (true) {
+        const result =
+          await reader.read();
+
+        if (result.done) {
+          break;
+        }
+
+        buffer += decoder.decode(
+          result.value,
+          {
+            stream: true,
+          }
+        );
+
+        const lines =
+          buffer.split("\n");
+
+        buffer =
+          lines.pop() || "";
+
+        for (const rawLine of lines) {
+          const line =
+            rawLine.trim();
+
+          if (!line) {
+            continue;
+          }
+
+          const event =
+            JSON.parse(line);
+
+          draft =
+            applyEvent(
+              draft,
+              event
+            );
+
+          if (
+            event.type ===
+            "saved_result"
+          ) {
+            applySavedResult(
+              draft
+            );
+          }
+        }
+      }
+
+      const finalLine =
+        buffer.trim();
+
+      if (finalLine) {
+        const event =
+          JSON.parse(finalLine);
+
+        draft =
+          applyEvent(
+            draft,
+            event
+          );
+
+        if (
+          event.type ===
+          "saved_result"
+        ) {
+          applySavedResult(
+            draft
+          );
+        }
+      }
+
+applySavedResult(draft);
+
+root.dataset.status =
+  "completed";
+
+root.dataset.hasResult =
+  "true";
+
+hideOutdatedState();
+
+notifyCandidateAiContentUpdated(
+  root
+);
+
+} catch (error) {
+      console.error(
+        "Motivation interpretation error:",
+        error
+      );
+
+      setHidden(thinking, true);
+      setHidden(content, true);
+      setHidden(errorBox, false);
+
+      errorBox.textContent =
+        error.message ||
+        window.TALENA_PROCESS_I18N.motivationInterpretationCouldNotBeGenerated;
+
+      root.dataset.status =
+        "failed";
+
+    } finally {
+      isStreaming = false;
+      regenerateButton.disabled = false;
+      refreshIcons();
+    }
+  }
+
+  regenerateButton.addEventListener(
+    "click",
+    async () => {
+      if (
+        !regenerateUrl
+        || isStreaming
+      ) {
+        return;
+      }
+
+      regenerateButton.disabled = true;
+
+      try {
+        const response = await fetch(
+          regenerateUrl,
+          {
+            method: "POST",
+            headers: {
+              "X-CSRFToken":
+                getCookie("csrftoken"),
+              "X-Requested-With":
+                "XMLHttpRequest",
+            },
+            credentials: "same-origin",
+          }
+        );
+
+        const data =
+          await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.error ||
+            window.TALENA_PROCESS_I18N.interpretationCouldNotBeRegenerated
+          );
+        }
+
+        await streamInterpretation(
+          data.stream_url || streamUrl
+        );
+
+      } catch (error) {
+        console.error(
+          "Motivation regeneration error:",
+          error
+        );
+
+        setHidden(errorBox, false);
+
+        errorBox.textContent =
+          error.message ||
+          window.TALENA_PROCESS_I18N.interpretationCouldNotBeRegenerated;
+
+      } finally {
+        regenerateButton.disabled = false;
+      }
+    }
+  );
+
+  const hasResult =
+    root.dataset.hasResult === "true";
+
+  const status =
+    root.dataset.status ||
+    "not_started";
+
+  if (
+    !hasResult
+    && status !== "generating"
+  ) {
+    await streamInterpretation(
+      streamUrl
+    );
+  }
+
+  refreshIcons();
+}
+
+</script>
+
+
+<script>
+async function initCandidateMotivationQuestions(
+  container = document
+) {
+  const root = container.querySelector(
+    "[data-motivation-questions-root]"
+  );
+
+  if (!root) {
+    return;
+  }
+
+  if (
+    root.dataset
+      .motivationQuestionsInitialised ===
+    "true"
+  ) {
+    return;
+  }
+
+  root.dataset
+    .motivationQuestionsInitialised =
+    "true";
+
+
+  const streamUrl =
+    root.dataset.streamUrl;
+
+  const regenerateUrl =
+    root.dataset.regenerateUrl;
+
+
+  const thinking = root.querySelector(
+    "[data-motivation-questions-thinking]"
+  );
+
+  const content = root.querySelector(
+    "[data-motivation-questions-content]"
+  );
+
+  const errorBox = root.querySelector(
+    "[data-motivation-questions-error]"
+  );
+
+  const statusBadge = root.querySelector(
+    "[data-motivation-questions-status-badge]"
+  );
+
+  const outdatedWarning = root.querySelector(
+    "[data-motivation-questions-outdated]"
+  );
+
+  const questionsList = root.querySelector(
+    "[data-motivation-questions-list]"
+  );
+
+  const contextNoteSection = root.querySelector(
+    "[data-motivation-questions-context-note-section]"
+  );
+
+  const contextNote = root.querySelector(
+    "[data-motivation-questions-context-note]"
+  );
+
+  const regenerateButton = root.querySelector(
+    "[data-motivation-questions-regenerate]"
+  );
+
+
+  let isStreaming = false;
+
+
+  function getCookie(name) {
+    const cookieValue = document.cookie
+      .split("; ")
+      .find((row) => {
+        return row.startsWith(
+          `${name}=`
+        );
+      });
+
+    return cookieValue
+      ? decodeURIComponent(
+          cookieValue.split("=")[1]
+        )
+      : null;
+  }
+
+
+  function refreshIcons() {
+    if (window.feather) {
+      window.feather.replace();
+    }
+  }
+
+
+  function setHidden(
+    element,
+    hidden
+  ) {
+    if (!element) {
+      return;
+    }
+
+    element.classList.toggle(
+      "d-none",
+      hidden
+    );
+  }
+
+
+  function hideOutdatedState() {
+    setHidden(
+      statusBadge,
+      true
+    );
+
+    setHidden(
+      outdatedWarning,
+      true
+    );
+  }
+
+
+  function createEmptyDraft() {
+    return {
+      title:
+        window.TALENA_PROCESS_I18N.motivationQuestions,
+
+      label:
+        window.TALENA_PROCESS_I18N.aiSupportedQuestions,
+
+      questions: [],
+
+      context_note: "",
+    };
+  }
+
+
+  function createDetailBox({
+    type,
+    iconName,
+    title,
+    text,
+  }) {
+    const detail =
+      document.createElement("div");
+
+    detail.className = [
+      "personality-question-card__detail",
+      (
+        "personality-question-card__detail--" +
+        type
+      ),
+    ].join(" ");
+
+
+    const icon =
+      document.createElement("div");
+
+    icon.className =
+      "personality-question-card__detail-icon";
+
+    icon.innerHTML =
+      `<i data-feather="${iconName}"></i>`;
+
+
+    const body =
+      document.createElement("div");
+
+    const heading =
+      document.createElement("div");
+
+    heading.className =
+      "personality-question-card__detail-title";
+
+    heading.textContent =
+      title;
+
+
+    const description =
+      document.createElement("div");
+
+    description.className =
+      "personality-question-card__detail-text";
+
+    description.textContent =
+      text;
+
+
+    body.appendChild(
+      heading
+    );
+
+    body.appendChild(
+      description
+    );
+
+    detail.appendChild(
+      icon
+    );
+
+    detail.appendChild(
+      body
+    );
+
+    return detail;
+  }
+
+
+  function renderQuestions(items) {
+    if (!questionsList) {
+      return;
+    }
+
+    questionsList.replaceChildren();
+
+    const validItems = Array.isArray(items)
+      ? items.filter((item) => {
+          return (
+            item &&
+            typeof item === "object" &&
+            String(
+              item.question || ""
+            ).trim()
+          );
+        })
+      : [];
+
+
+    validItems.forEach(
+      (item, index) => {
+        const article =
+          document.createElement(
+            "article"
+          );
+
+        article.className =
+          "personality-question-card";
+
+
+        const header =
+          document.createElement("div");
+
+        header.className =
+          "personality-question-card__header";
+
+
+        const number =
+          document.createElement("div");
+
+        number.className =
+          "personality-question-card__number";
+
+        number.textContent =
+          String(index + 1);
+
+
+        const heading =
+          document.createElement("div");
+
+        heading.className =
+          "personality-question-card__heading";
+
+
+        const question =
+          document.createElement("div");
+
+        question.className =
+          "personality-question-card__text";
+
+        question.textContent =
+          item.question || "";
+
+
+        heading.appendChild(
+          question
+        );
+
+        header.appendChild(
+          number
+        );
+
+        header.appendChild(
+          heading
+        );
+
+        article.appendChild(
+          header
+        );
+
+
+        if (
+          item.why ||
+          item.listen_for
+        ) {
+          const details =
+            document.createElement("div");
+
+          details.className =
+            "personality-question-card__details";
+
+
+          if (item.why) {
+            details.appendChild(
+              createDetailBox({
+                type: "why",
+                iconName: "compass",
+                title: window.TALENA_PROCESS_I18N.whyThisMatters,
                 text: item.why,
               })
             );
