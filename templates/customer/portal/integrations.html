@@ -28,11 +28,6 @@
       <p>{% if sv == 'sv' %}När en integration har aktiverats för företaget visas den här.{% else %}Integrations enabled for your company will appear here.{% endif %}</p>
     </section>
   {% else %}
-    <div class="integrations-company-line">
-      <span>{% if sv == 'sv' %}FÖRETAG{% else %}COMPANY{% endif %}</span>
-      <strong>{{ company.name }}</strong>
-    </div>
-
     <div class="integrations-section-heading">
       <div>
         <h2>{% if sv == 'sv' %}Alla integrationer{% else %}All integrations{% endif %}</h2>
