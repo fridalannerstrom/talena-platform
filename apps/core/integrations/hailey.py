@@ -2,20 +2,45 @@
 
 from __future__ import annotations
 
+import base64
+import hashlib
+
 import requests
 from django.conf import settings
+from cryptography.fernet import Fernet, InvalidToken
 
 
 class HaileyApiError(Exception):
     """A safe-to-display error from the Hailey employee endpoint."""
 
 
+def _token_cipher():
+    # Fernet provides authenticated encryption. Derive a purpose-specific key
+    # from Django's deployment secret so no additional plaintext key is needed.
+    material = f"{settings.SECRET_KEY}:talena:hailey-api-token:v1".encode("utf-8")
+    key = base64.urlsafe_b64encode(hashlib.sha256(material).digest())
+    return Fernet(key)
+
+
+def encrypt_api_token(token):
+    return _token_cipher().encrypt(token.strip().encode("utf-8")).decode("ascii")
+
+
+def decrypt_api_token(encrypted_token):
+    try:
+        return _token_cipher().decrypt(encrypted_token.encode("ascii")).decode("utf-8")
+    except (InvalidToken, UnicodeDecodeError, ValueError) as exc:
+        raise HaileyApiError(
+            "Hailey-nyckeln kunde inte läsas. Spara integrationen igen med en ny nyckel."
+        ) from exc
+
+
 class HaileyClient:
-    def __init__(self):
+    def __init__(self, token=None):
         self.base_url = settings.HAILEY_API_BASE_URL.rstrip("/")
-        self.token = settings.HAILEY_API_TOKEN
+        self.token = (token or "").strip()
         if not self.token:
-            raise HaileyApiError("Hailey API-nyckel saknas i miljökonfigurationen.")
+            raise HaileyApiError("Hailey API-nyckel saknas. Lägg till den under Integrationer.")
         if not self.base_url.startswith("https://"):
             raise HaileyApiError("Haileys API-adress måste använda HTTPS.")
 

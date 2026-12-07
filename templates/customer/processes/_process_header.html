@@ -23,7 +23,7 @@
 <script src="{% static 'js/talena/candidate-eyebrows.js' %}?v=20261107-rolecontext-v6" defer></script>
 <script src="{% static 'js/talena/candidate-ai-badges.js' %}?v=20261107-ai-generated-only-v4" defer></script>
 <script src="{% static 'js/talena/pre-interview-briefing.js' %}" defer></script>
-<script src="{% static 'js/talena/bulk-candidates.js' %}?v=hailey-import-1" defer></script>
+<script src="{% static 'js/talena/bulk-candidates.js' %}?v=hailey-import-2" defer></script>
 
 <div class="process-hero mb-4">
 
@@ -225,10 +225,31 @@
           {% trans "Self-registration" %}
         </button>
 
+        <div class="dropdown">
+          <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fa-solid fa-file-import me-2"></i>{% trans "Import" %}
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li>
+              <button type="button" class="dropdown-item js-project-import" data-url="{% url 'processes:process_add_candidates' process.id %}">
+                <i class="fa-solid fa-file-excel me-2 text-success"></i>{% trans "Import from Excel" %}
+              </button>
+            </li>
+            {% if can_import_hailey %}
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <button type="button" class="dropdown-item js-project-import" data-url="{% url 'processes:process_import_hailey_employees' process.id %}">
+                  <i class="fa-solid fa-users me-2"></i>{% trans "Import from Hailey" %}
+                </button>
+              </li>
+            {% endif %}
+          </ul>
+        </div>
+
         <button
           type="button"
           class="btn btn-primary js-add-candidate"
-          data-url="{% url 'processes:process_add_candidates' process.id %}"
+          data-url="{% url 'processes:process_add_candidate' process.id %}"
         >
           <i class="fa-solid fa-user-plus me-2"></i>
           {% trans "Add candidate" %}

@@ -1,19 +1,18 @@
 from __future__ import annotations
 
-from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
-from django.http import HttpResponseForbidden
-from django.shortcuts import get_object_or_404, redirect, render
+from django.http import HttpResponseForbidden, JsonResponse
+from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from apps.activity.models import ActivityEvent
 from apps.activity.services import log_event
+from apps.accounts.utils.org_access import get_company_for_user, user_can_edit_process
 from apps.core.integrations.hailey import HaileyApiError, HaileyClient
 from apps.core.utils.auth import is_admin
-from apps.processes.automatic_invitations import automatic_invitation_enabled
 from apps.processes.models import Candidate, TestInvitation, TestProcess
 
 
@@ -81,20 +80,14 @@ def _employees_for_import(process, employees):
     return rows
 
 
-def _render_import_page(request, process, *, employees=None, error=""):
-    return render(request, "customer/processes/hailey_employee_import.html", {
+def _render_import_modal(request, process, *, employees=None, error="", status=200):
+    response = render(request, "customer/processes/_hailey_employee_import_modal.html", {
         "process": process,
-        "process_base_layout": (
-            "admin/core/layouts/admin_base.html"
-            if is_admin(request.user) else ""
-        ),
-        "active": "overview",
         "employees": employees or [],
         "error": error,
-        "auto_invitation_enabled": automatic_invitation_enabled(process),
         "is_swedish": (request.LANGUAGE_CODE or "").startswith("sv"),
-        "back_url": reverse("processes:process_detail", kwargs={"pk": process.pk}),
-    })
+    }, status=status)
+    return response
 
 
 @login_required
@@ -103,38 +96,36 @@ def process_import_hailey_employees(request, pk):
     """Import selected Hailey employees into a project, without sending tests."""
 
     process = get_object_or_404(TestProcess, pk=pk)
-    if not is_admin(request.user):
-        return HttpResponseForbidden("Hailey sandbox import is limited to Talena admins.")
     if process.is_historical:
         return HttpResponseForbidden("Historical projects are read-only.")
-    if not process.company_id:
-        return HttpResponseForbidden("The project is not connected to a company.")
+
+    company = process.company if is_admin(request.user) else get_company_for_user(request.user)
+    if not company or process.company_id != company.pk:
+        return HttpResponseForbidden("You do not have access to this project.")
+    if not user_can_edit_process(request.user, company, process):
+        return HttpResponseForbidden("You do not have permission to edit this project.")
+
+    integration = getattr(company, "hailey_integration", None)
+    if not integration or not integration.is_active or not integration.is_configured:
+        return HttpResponseForbidden("Hailey integration is not active for this company.")
 
     try:
-        employees = HaileyClient().get_employees()
+        employees = HaileyClient(token=integration.get_api_token()).get_employees()
     except HaileyApiError as exc:
-        return _render_import_page(request, process, error=str(exc))
+        if request.method == "POST":
+            return JsonResponse({"ok": False, "errors": [str(exc)]}, status=400)
+        return _render_import_modal(request, process, error=str(exc))
 
     rows = _employees_for_import(process, employees)
 
     if request.method == "GET":
-        return _render_import_page(request, process, employees=rows)
+        return _render_import_modal(request, process, employees=rows)
 
     selected_ids = list(dict.fromkeys(request.POST.getlist("employee_ids")))
     if not selected_ids:
-        return _render_import_page(
-            request,
-            process,
-            employees=rows,
-            error="Välj minst en medarbetare att lägga till.",
-        )
+        return JsonResponse({"ok": False, "errors": ["Välj minst en medarbetare att lägga till."]}, status=400)
     if len(selected_ids) > MAX_HAILEY_IMPORT_ROWS:
-        return _render_import_page(
-            request,
-            process,
-            employees=rows,
-            error=f"Du kan lägga till högst {MAX_HAILEY_IMPORT_ROWS} medarbetare åt gången.",
-        )
+        return JsonResponse({"ok": False, "errors": [f"Du kan lägga till högst {MAX_HAILEY_IMPORT_ROWS} medarbetare åt gången."]}, status=400)
 
     eligible_by_id = {
         row["employee_id"]: row
@@ -143,12 +134,7 @@ def process_import_hailey_employees(request, pk):
     }
     unknown_ids = [employee_id for employee_id in selected_ids if employee_id not in eligible_by_id]
     if unknown_ids:
-        return _render_import_page(
-            request,
-            process,
-            employees=rows,
-            error="Listan har ändrats eller innehåller ogiltiga val. Uppdatera sidan och försök igen.",
-        )
+        return JsonResponse({"ok": False, "errors": ["Listan har ändrats eller innehåller ogiltiga val. Uppdatera sidan och försök igen."]}, status=400)
 
     added_count = 0
     skipped_count = 0
@@ -184,15 +170,9 @@ def process_import_hailey_employees(request, pk):
         )
         added_count += 1
 
-    if added_count:
-        messages.success(
-            request,
-            f"{added_count} medarbetare har lagts till i projektet. Inga tester har skickats.",
-        )
-    if skipped_count:
-        messages.info(
-            request,
-            f"{skipped_count} medarbetare fanns redan i projektet och lades inte till igen.",
-        )
-
-    return redirect("processes:process_detail", pk=process.pk)
+    return JsonResponse({
+        "ok": True,
+        "added_count": added_count,
+        "skipped_count": skipped_count,
+        "redirect_url": reverse("processes:process_detail", kwargs={"pk": process.pk}),
+    })

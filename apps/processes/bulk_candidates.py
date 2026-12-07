@@ -10,7 +10,6 @@ from openpyxl import Workbook, load_workbook
 
 from apps.activity.models import ActivityEvent
 from apps.activity.services import log_event
-from apps.core.utils.auth import is_admin
 from apps.processes.models import Candidate, TestInvitation, TestProcess
 from .access_control import process_edit_access_required
 
@@ -271,10 +270,5 @@ def process_add_candidates(request, pk):
     return render(request, "customer/processes/_add_candidates_form.html", {
         "process": process,
         "template_url": reverse("processes:candidate_import_template", kwargs={"pk": process.pk}),
-        "can_import_hailey": is_admin(request.user),
-        "hailey_import_url": reverse(
-            "processes:process_import_hailey_employees",
-            kwargs={"pk": process.pk},
-        ),
         "is_swedish": (request.LANGUAGE_CODE or "").startswith("sv"),
     })

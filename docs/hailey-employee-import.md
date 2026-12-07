@@ -1,18 +1,13 @@
-# Hailey employee import (sandbox)
+# Hailey integration and employee import
 
-Talena's first Hailey flow reads the employee list from `GET /Employees` and lets a Talena platform admin add selected people to an existing test project. The import stores only first name, last name, and company email in Talena. It does not import Hailey's other employee fields or send assessment invitations.
+Each Talena company can connect its Hailey account from **Integrations**. A company admin enters the Hailey API key and activates the connection. The key is encrypted before it is stored. The API host defaults to the Hailey sandbox projection and can be overridden with `HAILEY_API_BASE_URL`.
 
-The import is limited to Talena platform admins while it uses one environment-level sandbox token. This avoids exposing the connected Hailey sandbox company to customer tenants.
+On a project, editors can select **Import → Import from Hailey**, choose employees, and add them to the project. The import stores only first name, last name, and company email in Talena. It does not import other Hailey employee fields or send assessment invitations. **Add candidate** always opens the manual entry form. Excel import is available from the Import menu.
 
-Configure these values in the local `.env` file or the deployment environment:
+Configure the sandbox API host in the local `.env` file or deployment environment if it differs from the default:
 
 ```dotenv
 HAILEY_API_BASE_URL=https://open-api-projection.hhrdemo.app
-HAILEY_API_TOKEN=
 ```
 
-Create a Hailey sandbox access token with permission to view employees. Keep the token in the environment variable; do not commit it or put it in a Talena database field. The sandbox API address can be overridden with `HAILEY_API_BASE_URL` if Hailey provides a different API host.
-
-From a project, choose **Add candidate → Import employees from Hailey**, select the people to add, then use the project's existing test-sending action when ready. Re-importing an employee already in the project will not create a duplicate invitation.
-
-When customer companies need their own Hailey accounts, replace the shared sandbox token with a company-scoped credential setup before enabling this flow for customer users.
+The token-encryption key is derived from Django's `SECRET_KEY`. Keep that deployment secret stable: rotating it requires customers to enter their Hailey keys again.

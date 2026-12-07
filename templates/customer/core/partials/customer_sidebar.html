@@ -84,6 +84,14 @@
           <span>{% trans "Account settings" %}</span>
         </a>
 
+        <a
+          class="nav-link sidebar-link {% if request.resolver_match.url_name == 'integrations' %}active{% endif %}"
+          href="{% url 'portal:integrations' %}"
+        >
+          <div class="nav-link-icon"><i data-feather="grid"></i></div>
+          <span>{% trans "Integrations" %}</span>
+        </a>
+
         <div class="sidenav-menu-heading">
           {% trans "Assessments" %}
         </div>

@@ -4,10 +4,68 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.shortcuts import redirect, render
 from django.utils.translation import gettext as _
+from django.urls import reverse
+from django.http import HttpResponseRedirect
+from django.views.decorators.http import require_http_methods
 
+from apps.accounts.models import Company, CompanyHaileyIntegration, CompanyMember
 from apps.core.utils.auth import is_admin as is_admin_user
 
 from .forms import AccountForm, ProfileImageForm
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def integrations(request):
+    user_is_admin = is_admin_user(request.user)
+    memberships = CompanyMember.objects.filter(user=request.user).select_related("company")
+    company = None
+
+    if user_is_admin and request.GET.get("company_id"):
+        company = Company.objects.filter(pk=request.GET["company_id"]).first()
+    elif not user_is_admin:
+        membership = memberships.filter(role=CompanyMember.ROLE_ADMIN).first()
+        if membership:
+            company = membership.company
+
+    if company and not user_is_admin and not memberships.filter(
+        company=company, role=CompanyMember.ROLE_ADMIN
+    ).exists():
+        company = None
+
+    integrations_companies = Company.objects.order_by("name") if user_is_admin else []
+    integration = None
+    error = ""
+    if company:
+        integration, _created = CompanyHaileyIntegration.objects.get_or_create(company=company)
+
+    if request.method == "POST":
+        if not company:
+            error = _("Only a company administrator can manage integrations.")
+        else:
+            token = request.POST.get("api_token", "").strip()
+            active = request.POST.get("is_active") == "on"
+            if token:
+                integration.set_api_token(token)
+            if active and not (token or integration.is_configured):
+                error = _("Add a Hailey API key before activating the integration.")
+            else:
+                integration.is_active = active
+                integration.save()
+                messages.success(request, _("Hailey integration settings saved."))
+                target = reverse("portal:integrations")
+                if user_is_admin:
+                    target = f"{target}?company_id={company.pk}"
+                return HttpResponseRedirect(target)
+
+    return render(request, "customer/portal/integrations.html", {
+        "company": company,
+        "companies": integrations_companies,
+        "integration": integration,
+        "error": error,
+        "can_manage_integrations": bool(company),
+        "user_is_admin": user_is_admin,
+    })
 
 
 @login_required

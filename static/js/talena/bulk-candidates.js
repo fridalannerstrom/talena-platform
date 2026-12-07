@@ -4,7 +4,6 @@
   const modal = document.getElementById("addCandidateModal");
   if (!modal) return;
   const modalDialog = modal.querySelector(".modal-dialog");
-  if (modalDialog) modalDialog.classList.add("add-candidate-modal--chooser");
 
   function refreshIcons() {
     if (window.feather) window.feather.replace();
@@ -68,7 +67,8 @@
   function setMode(form, mode) {
     form.dataset.activeMode = mode;
     modalDialog?.classList.remove("add-candidate-modal--chooser");
-    form.querySelector("[data-mode-chooser]").hidden = true;
+    const chooser = form.querySelector("[data-mode-chooser]");
+    if (chooser) chooser.hidden = true;
     form.querySelector("[data-candidate-footer]").hidden = false;
     form.querySelector("[data-candidate-feedback]").hidden = true;
     const addRowButton = form.querySelector("[data-add-candidate-row]");
@@ -100,6 +100,10 @@
       });
     });
   }
+
+  window.initBulkCandidateForm = function (form) {
+    if (form && form.dataset.activeMode) setMode(form, form.dataset.activeMode);
+  };
 
   document.addEventListener("click", (event) => {
     const choice = event.target.closest("[data-candidate-mode]");

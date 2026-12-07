@@ -142,6 +142,39 @@ class Company(models.Model):
         return self.name
 
 
+class CompanyHaileyIntegration(models.Model):
+    """Company-scoped Hailey connection; the API token is encrypted at rest."""
+
+    company = models.OneToOneField(
+        Company,
+        on_delete=models.CASCADE,
+        related_name="hailey_integration",
+    )
+    encrypted_api_token = models.TextField(blank=True)
+    is_active = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def set_api_token(self, token):
+        from apps.core.integrations.hailey import encrypt_api_token
+
+        self.encrypted_api_token = encrypt_api_token(token)
+
+    def get_api_token(self):
+        from apps.core.integrations.hailey import decrypt_api_token
+
+        if not self.encrypted_api_token:
+            return ""
+        return decrypt_api_token(self.encrypted_api_token)
+
+    @property
+    def is_configured(self):
+        return bool(self.encrypted_api_token)
+
+    def __str__(self):
+        return f"Hailey integration for {self.company}"
+
+
 class CompanyMember(models.Model):
     ROLE_ADMIN = "admin"
     ROLE_MEMBER = "member"
