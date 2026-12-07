@@ -24,6 +24,11 @@
       </label>
     </div>
 
+    <label class="hailey-employee-search">
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      <input type="search" class="form-control hailey-import-search" data-hailey-search aria-label="{% if is_swedish %}Sök medarbetare{% else %}Search employees{% endif %}" placeholder="{% if is_swedish %}Sök på namn eller e-post…{% else %}Search by name or email…{% endif %}" autocomplete="off">
+    </label>
+
     <div class="hailey-employee-list" role="group" aria-label="{% if is_swedish %}Medarbetare från Hailey{% else %}Employees from Hailey{% endif %}">
       {% for employee in employees %}
         <label class="hailey-employee-row{% if not employee.selectable %} is-unavailable{% endif %}">
@@ -35,6 +40,9 @@
           </span>
         </label>
       {% endfor %}
+    </div>
+    <div class="hailey-import-no-results" data-hailey-no-results hidden>
+      {% if is_swedish %}Inga medarbetare matchar sökningen.{% else %}No employees match your search.{% endif %}
     </div>
   {% elif not error %}
     <div class="hailey-import-empty">{% if is_swedish %}Hailey returnerade inga medarbetare.{% else %}Hailey returned no employees.{% endif %}</div>

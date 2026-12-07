@@ -3968,11 +3968,47 @@ hideOutdatedState();
       });
     });
 
-    modalEl.addEventListener("change", (event) => {
-      if (!event.target.matches("[data-hailey-select-all]")) return;
-      modalEl.querySelectorAll('input[name="employee_ids"]:not(:disabled)').forEach((checkbox) => {
-        checkbox.checked = event.target.checked;
+    function syncHaileySelectAll(form) {
+      const selectAll = form.querySelector("[data-hailey-select-all]");
+      if (!selectAll) return;
+      const visibleChecks = [...form.querySelectorAll(".hailey-employee-row:not([hidden]) input[name='employee_ids']:not(:disabled)")];
+      const checkedCount = visibleChecks.filter((checkbox) => checkbox.checked).length;
+      selectAll.checked = visibleChecks.length > 0 && checkedCount === visibleChecks.length;
+      selectAll.indeterminate = checkedCount > 0 && checkedCount < visibleChecks.length;
+      selectAll.disabled = visibleChecks.length === 0;
+    }
+
+    function filterHaileyEmployees(form) {
+      const search = (form.querySelector("[data-hailey-search]")?.value || "").trim().toLocaleLowerCase();
+      const rows = [...form.querySelectorAll(".hailey-employee-row")];
+      let visibleCount = 0;
+      rows.forEach((row) => {
+        const searchableText = row.querySelector(".hailey-employee-copy")?.textContent.toLocaleLowerCase() || "";
+        row.hidden = Boolean(search) && !searchableText.includes(search);
+        if (!row.hidden) visibleCount += 1;
       });
+      const noResults = form.querySelector("[data-hailey-no-results]");
+      if (noResults) noResults.hidden = visibleCount > 0;
+      syncHaileySelectAll(form);
+    }
+
+    modalEl.addEventListener("input", (event) => {
+      if (!event.target.matches("[data-hailey-search]")) return;
+      filterHaileyEmployees(event.target.closest("#haileyEmployeeImportForm"));
+    });
+
+    modalEl.addEventListener("change", (event) => {
+      const form = event.target.closest("#haileyEmployeeImportForm");
+      if (!form) return;
+      if (event.target.matches("[data-hailey-select-all]")) {
+        const visibleChecks = form.querySelectorAll(".hailey-employee-row:not([hidden]) input[name='employee_ids']:not(:disabled)");
+        visibleChecks.forEach((checkbox) => {
+          checkbox.checked = event.target.checked;
+        });
+      }
+      if (event.target.matches("[data-hailey-select-all], .hailey-employee-checkbox")) {
+        syncHaileySelectAll(form);
+      }
     });
 
     modalEl.addEventListener("submit", async (event) => {

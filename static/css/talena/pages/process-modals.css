@@ -387,3 +387,42 @@
   opacity: .42;
   cursor: not-allowed;
 }
+
+
+/* Searchable Hailey employee list */
+.hailey-employee-search { position: relative; display: block; margin: -.1rem 0 0; }
+#addCandidateModal .hailey-import-form input[type="search"].hailey-import-search {
+  min-height: 42px !important;
+  padding: .62rem .8rem .62rem 2.45rem !important;
+  border: 1px solid #e8e1de !important;
+  border-radius: 11px !important;
+  background: #fff !important;
+  color: #302b28 !important;
+  font-size: .76rem !important;
+  box-shadow: none !important;
+}
+#addCandidateModal .hailey-import-form input[type="search"].hailey-import-search:focus {
+  border-color: #e3aaa3 !important;
+  box-shadow: 0 0 0 3px rgba(209,132,125,.13) !important;
+}
+.hailey-employee-search > i {
+  position: absolute;
+  top: 50%;
+  left: .85rem;
+  z-index: 1;
+  color: #938984;
+  font-size: .75rem;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.hailey-employee-row[hidden],
+.hailey-import-no-results[hidden] { display: none !important; }
+.hailey-import-no-results {
+  padding: .95rem;
+  border: 1px dashed #ded6d1;
+  border-radius: 11px;
+  color: #817873;
+  font-size: .75rem;
+  text-align: center;
+}
+.hailey-select-all .form-check-input:disabled { opacity: .4; cursor: not-allowed; }
