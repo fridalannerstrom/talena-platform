@@ -2,13 +2,12 @@ from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
+from django.http import HttpResponseForbidden
 from django.shortcuts import redirect, render
 from django.utils.translation import gettext as _
-from django.urls import reverse
-from django.http import HttpResponseRedirect
 from django.views.decorators.http import require_http_methods
 
-from apps.accounts.models import Company, CompanyHaileyIntegration, CompanyMember
+from apps.accounts.models import CompanyHaileyIntegration, CompanyMember
 from apps.core.utils.auth import is_admin as is_admin_user
 
 from .forms import AccountForm, ProfileImageForm
@@ -18,30 +17,28 @@ from .forms import AccountForm, ProfileImageForm
 @require_http_methods(["GET", "POST"])
 def integrations(request):
     user_is_admin = is_admin_user(request.user)
-    memberships = CompanyMember.objects.filter(user=request.user).select_related("company")
-    company = None
+    if user_is_admin:
+        return redirect("accounts:company_list")
 
-    if user_is_admin and request.GET.get("company_id"):
-        company = Company.objects.filter(pk=request.GET["company_id"]).first()
-    elif not user_is_admin:
-        membership = memberships.filter(role=CompanyMember.ROLE_ADMIN).first()
-        if membership:
-            company = membership.company
+    integration = CompanyHaileyIntegration.objects.filter(
+        company__memberships__user=request.user,
+        is_enabled=True,
+    ).select_related("company", "responsible_member__user").first()
+    if not integration:
+        return HttpResponseForbidden(_("No integrations are enabled for your company."))
 
-    if company and not user_is_admin and not memberships.filter(
-        company=company, role=CompanyMember.ROLE_ADMIN
-    ).exists():
-        company = None
-
-    integrations_companies = Company.objects.order_by("name") if user_is_admin else []
-    integration = None
+    company = integration.company
+    membership = CompanyMember.objects.filter(company=company, user=request.user).first()
+    if not membership:
+        return HttpResponseForbidden(_("You do not have access to this company integration."))
     error = ""
-    if company:
-        integration, _created = CompanyHaileyIntegration.objects.get_or_create(company=company)
+    can_manage = bool(integration and integration.responsible_member_id == membership.pk)
 
     if request.method == "POST":
-        if not company:
-            error = _("Only a company administrator can manage integrations.")
+        if not integration:
+            return HttpResponseForbidden(_("No integrations are enabled for this company."))
+        if not can_manage:
+            return HttpResponseForbidden(_("Only the assigned integration contact can manage the API key."))
         else:
             token = request.POST.get("api_token", "").strip()
             active = request.POST.get("is_active") == "on"
@@ -51,20 +48,15 @@ def integrations(request):
                 error = _("Add a Hailey API key before activating the integration.")
             else:
                 integration.is_active = active
-                integration.save()
+                integration.save(update_fields=["encrypted_api_token", "is_active", "updated_at"])
                 messages.success(request, _("Hailey integration settings saved."))
-                target = reverse("portal:integrations")
-                if user_is_admin:
-                    target = f"{target}?company_id={company.pk}"
-                return HttpResponseRedirect(target)
+                return redirect("portal:integrations")
 
     return render(request, "customer/portal/integrations.html", {
         "company": company,
-        "companies": integrations_companies,
         "integration": integration,
         "error": error,
-        "can_manage_integrations": bool(company),
-        "user_is_admin": user_is_admin,
+        "can_manage_integration": can_manage,
     })
 
 

@@ -253,6 +253,7 @@ TEMPLATES = [
 
                 # Talena migration onboarding
                 'apps.accounts.context_processors.migration_onboarding',
+                'apps.accounts.context_processors.customer_integrations_available',
                 'apps.processes.pinned_projects.pinned_projects',
             ],
         },

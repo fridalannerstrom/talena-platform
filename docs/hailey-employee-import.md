@@ -1,6 +1,6 @@
 # Hailey integration and employee import
 
-Each Talena company can connect its Hailey account from **Integrations**. A company admin enters the Hailey API key and activates the connection. The key is encrypted before it is stored. The API host defaults to the Hailey sandbox projection and can be overridden with `HAILEY_API_BASE_URL`.
+Talena admins enable Hailey for a company from its **Integrations** tab and assign a responsible company user. The customer-side **Integrations** page appears only after an integration is enabled. The assigned user enters the Hailey API key and activates the connection. The key is encrypted before it is stored. The API host defaults to the Hailey sandbox projection and can be overridden with `HAILEY_API_BASE_URL`.
 
 On a project, editors can select **Import → Import from Hailey**, choose employees, and add them to the project. The import stores only first name, last name, and company email in Talena. It does not import other Hailey employee fields or send assessment invitations. **Add candidate** always opens the manual entry form. Excel import is available from the Import menu.
 

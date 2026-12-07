@@ -7225,6 +7225,7 @@ def process_detail(request, pk):
     can_import_hailey = bool(
         can_edit
         and hailey_integration
+        and hailey_integration.is_enabled
         and hailey_integration.is_active
         and hailey_integration.is_configured
     )

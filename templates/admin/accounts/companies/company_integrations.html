@@ -1,0 +1,87 @@
+{% extends "admin/accounts/companies/company_base.html" %}
+{% load i18n %}
+
+{% block company_content %}
+{% get_current_language as current_language %}
+{% with sv=current_language|slice:":2" %}
+<section class="container-fluid px-0" style="max-width: 900px;">
+  <div class="mb-4">
+    <p class="text-muted small mb-1">{% if sv == 'sv' %}Företagsinställningar{% else %}Company settings{% endif %}</p>
+    <h2 class="h3 mb-1">{% if sv == 'sv' %}Integrationer{% else %}Integrations{% endif %}</h2>
+    <p class="text-muted mb-0">
+      {% if sv == 'sv' %}Välj vilka integrationer {{ company.name }} får använda och vem som ansvarar för anslutningen.{% else %}Choose which integrations {{ company.name }} can use and who is responsible for connecting them.{% endif %}
+    </p>
+  </div>
+
+  {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+
+  <section class="card border shadow-sm">
+    <div class="card-header bg-white d-flex align-items-center gap-3 py-3">
+      <span class="d-inline-flex align-items-center justify-content-center rounded bg-dark text-white" style="width: 38px;height:38px;">
+        <i class="fa-solid fa-link" aria-hidden="true"></i>
+      </span>
+      <div class="flex-grow-1">
+        <h3 class="h5 mb-0">Hailey</h3>
+        <div class="small text-muted">{% if sv == 'sv' %}Importera medarbetare till Talenas projekt{% else %}Import employees into Talena projects{% endif %}</div>
+      </div>
+      {% if integration.is_enabled %}
+        <span class="badge text-bg-success">{% if sv == 'sv' %}Tillgänglig för kunden{% else %}Available to customer{% endif %}</span>
+      {% else %}
+        <span class="badge text-bg-secondary">{% if sv == 'sv' %}Inte aktiverad{% else %}Not enabled{% endif %}</span>
+      {% endif %}
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="card-body p-4">
+        <div class="alert alert-info py-2">
+          {% if sv == 'sv' %}
+            När Hailey aktiveras visas sidan Integrationer i kundens Talena-meny. Den ansvariga användaren kan där lägga in API-nyckeln och aktivera själva anslutningen.
+          {% else %}
+            When Hailey is enabled, the Integrations page appears in the customer's Talena menu. The assigned user can add the API key and activate the connection there.
+          {% endif %}
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center border rounded p-3 mb-4">
+          <div>
+            <div class="fw-semibold">{% if sv == 'sv' %}Aktivera Hailey för företaget{% else %}Enable Hailey for this company{% endif %}</div>
+            <div class="small text-muted">{% if sv == 'sv' %}Gör Hailey tillgängligt i kundens arbetsyta.{% else %}Make Hailey available in the customer's workspace.{% endif %}</div>
+          </div>
+          <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" role="switch" id="haileyEnabled" name="is_enabled" {% if integration.is_enabled %}checked{% endif %}>
+            <label class="visually-hidden" for="haileyEnabled">{% if sv == 'sv' %}Aktivera Hailey{% else %}Enable Hailey{% endif %}</label>
+          </div>
+        </div>
+
+        <div class="mb-2">
+          <label for="haileyResponsibleMember" class="form-label fw-semibold">{% if sv == 'sv' %}Ansvarig användare{% else %}Responsible user{% endif %}</label>
+          <select class="form-select" id="haileyResponsibleMember" name="responsible_member">
+            <option value="">{% if sv == 'sv' %}Välj användare{% else %}Choose a user{% endif %}</option>
+            {% for membership in memberships %}
+              <option value="{{ membership.pk }}" {% if integration.responsible_member_id == membership.pk %}selected{% endif %}>
+                {{ membership.user.get_full_name|default:membership.user.email }} · {{ membership.user.email }}
+              </option>
+            {% endfor %}
+          </select>
+          <div class="form-text">{% if sv == 'sv' %}Bara den här användaren kan lägga in eller byta API-nyckeln och aktivera Hailey-anslutningen.{% else %}Only this user can add or replace the API key and activate the Hailey connection.{% endif %}</div>
+        </div>
+
+        <div class="small text-muted mt-3">
+          {% if integration.is_active %}
+            {% if sv == 'sv' %}Anslutningen är aktiverad och har en sparad API-nyckel.{% else %}The connection is active and has a saved API key.{% endif %}
+          {% elif integration.is_configured %}
+            {% if sv == 'sv' %}En API-nyckel är sparad, men anslutningen är inte aktiv.{% else %}An API key is saved, but the connection is inactive.{% endif %}
+          {% else %}
+            {% if sv == 'sv' %}Ingen API-nyckel är sparad ännu.{% else %}No API key has been saved yet.{% endif %}
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card-footer bg-white d-flex justify-content-end">
+        <button type="submit" class="btn btn-primary">{% if sv == 'sv' %}Spara integrationsinställningar{% else %}Save integration settings{% endif %}</button>
+      </div>
+    </form>
+  </section>
+</section>
+{% endwith %}
+{% endblock %}

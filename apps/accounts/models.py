@@ -150,6 +150,17 @@ class CompanyHaileyIntegration(models.Model):
         on_delete=models.CASCADE,
         related_name="hailey_integration",
     )
+    is_enabled = models.BooleanField(
+        default=False,
+        help_text="Whether this company is allowed to configure and use Hailey.",
+    )
+    responsible_member = models.ForeignKey(
+        "accounts.CompanyMember",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="responsible_integrations",
+    )
     encrypted_api_token = models.TextField(blank=True)
     is_active = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)

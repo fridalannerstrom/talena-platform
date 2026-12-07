@@ -86,6 +86,11 @@
        href="{% url 'accounts:company_branding_settings' company.pk %}">
       Branding
     </a>
+
+    <a class="company-nav__item {% if active == 'integrations' %}is-active{% endif %}"
+       href="{% url 'accounts:company_integrations' company.pk %}">
+      Integrations
+    </a>
   </div>
 </div>
 {% include "admin/accounts/companies/_company_rename_modal.html" %}

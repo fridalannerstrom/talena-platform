@@ -106,7 +106,7 @@ def process_import_hailey_employees(request, pk):
         return HttpResponseForbidden("You do not have permission to edit this project.")
 
     integration = getattr(company, "hailey_integration", None)
-    if not integration or not integration.is_active or not integration.is_configured:
+    if not integration or not integration.is_enabled or not integration.is_active or not integration.is_configured:
         return HttpResponseForbidden("Hailey integration is not active for this company.")
 
     try:

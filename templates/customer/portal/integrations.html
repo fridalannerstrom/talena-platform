@@ -1,5 +1,5 @@
 {% extends "../core/layouts/customer_base.html" %}
-{% load static i18n %}
+{% load i18n %}
 
 {% block content %}
 <div class="container-fluid py-4 px-4">
@@ -9,105 +9,90 @@
     <p class="text-muted mb-0">{% trans "Connect Talena with the tools your company uses." %}</p>
   </div>
 
-  {% if user_is_admin and not company %}
-    <section class="card border-0 shadow-sm">
-      <div class="card-body p-4">
-        <h2 class="h5">{% trans "Choose a company" %}</h2>
-        <div class="text-muted mb-3">{% trans "Integrations are configured separately for each company." %}</div>
-        <div class="d-flex flex-wrap gap-2">
-          {% for item in companies %}
-            <a class="btn btn-outline-secondary" href="?company_id={{ item.pk|urlencode }}">{{ item.name }}</a>
-          {% empty %}
-            <div class="text-muted">{% trans "No companies are available." %}</div>
-          {% endfor %}
-        </div>
-      </div>
-    </section>
-  {% elif company %}
+  {% if not integration %}
+    <div class="alert alert-info">{% trans "Your company does not have any integrations enabled yet." %}</div>
+  {% else %}
     <div class="small text-muted mb-3">{{ company.name }}</div>
     <section class="card border shadow-sm" style="max-width: 760px;">
       <div class="card-header bg-white d-flex align-items-center gap-2 py-3">
         <span class="d-inline-flex align-items-center justify-content-center rounded bg-dark text-white" style="width: 34px;height:34px;">
           <i class="fa-solid fa-link" aria-hidden="true"></i>
         </span>
-        <div>
+        <div class="flex-grow-1">
           <h2 class="h5 mb-0">Hailey</h2>
           <div class="small text-muted">{% trans "Import employees into Talena projects" %}</div>
         </div>
+        {% if integration.is_active %}
+          <span class="badge text-bg-success">{% trans "Active" %}</span>
+        {% elif integration.is_configured %}
+          <span class="badge text-bg-secondary">{% trans "Inactive" %}</span>
+        {% else %}
+          <span class="badge text-bg-secondary">{% trans "Not connected" %}</span>
+        {% endif %}
       </div>
       <div class="card-body p-4">
         <p class="text-muted mb-4">
-          {% trans "Connect your Hailey account with an API key. Once active, project editors can choose employees from Hailey when importing candidates." %}
+          {% trans "Import selected employees from Hailey into a project. Importing employees does not send assessments." %}
         </p>
-        <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
-          {% if integration.is_active %}
-            <span class="badge text-bg-success">{% trans "Active" %}</span>
-          {% elif integration.is_configured %}
-            <span class="badge text-bg-secondary">{% trans "Inactive" %}</span>
-          {% else %}
-            <span class="small text-muted">{% trans "Not connected" %}</span>
-          {% endif %}
-          <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#haileyIntegrationModal">
-            {% if integration.is_configured %}{% trans "Manage integration" %}{% else %}{% trans "Add integration" %}{% endif %}
-            <i class="fa-solid {% if integration.is_configured %}fa-gear{% else %}fa-plus{% endif %} ms-2" aria-hidden="true"></i>
-          </button>
-        </div>
+        {% if can_manage_integration %}
+          {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+          <div class="d-flex justify-content-end">
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#haileyIntegrationModal">
+              {% if integration.is_configured %}{% trans "Manage integration" %}{% else %}{% trans "Set up integration" %}{% endif %}
+            </button>
+          </div>
+        {% else %}
+          <div class="small text-muted">
+            {% trans "Integration settings are managed by" %}
+            {{ integration.responsible_member.user.get_full_name|default:integration.responsible_member.user.email }}.
+          </div>
+        {% endif %}
       </div>
     </section>
 
-    {% if user_is_admin %}
-      <div class="d-flex align-items-center gap-2 flex-wrap mt-3">
-        <span class="small text-muted">{% trans "Manage another company:" %}</span>
-        {% for item in companies %}
-          {% if item.pk != company.pk %}<a class="btn btn-sm btn-outline-secondary" href="?company_id={{ item.pk|urlencode }}">{{ item.name }}</a>{% endif %}
-        {% endfor %}
-      </div>
-    {% endif %}
-
-    <div class="modal fade" id="haileyIntegrationModal" tabindex="-1" aria-labelledby="haileyIntegrationModalTitle" aria-hidden="true" data-auto-open="{% if error %}true{% else %}false{% endif %}">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-          <form method="post">
-            <div class="modal-header">
-              <h2 class="modal-title h5" id="haileyIntegrationModalTitle">{% trans "Hailey integration" %}</h2>
-              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
-            </div>
-            <div class="modal-body">
-              {% csrf_token %}
-              {% if user_is_admin %}<input type="hidden" name="company_id" value="{{ company.pk }}">{% endif %}
-              {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
-              <div class="mb-4">
-                <label for="haileyApiToken" class="form-label fw-semibold">{% trans "Hailey API key" %}</label>
-                <input id="haileyApiToken" name="api_token" type="password" class="form-control" autocomplete="new-password" {% if not integration.is_configured %}required{% endif %} placeholder="{% if integration.is_configured %}{% trans 'Leave blank to keep the saved key' %}{% else %}{% trans 'Paste your Hailey API key' %}{% endif %}">
-                {% if integration.is_configured %}<div class="form-text">{% trans "An API key is saved. For security, it cannot be displayed. Enter a new key here to replace it." %}</div>{% endif %}
+    {% if can_manage_integration %}
+      <div class="modal fade" id="haileyIntegrationModal" tabindex="-1" aria-labelledby="haileyIntegrationModalTitle" aria-hidden="true" data-auto-open="{% if error %}true{% else %}false{% endif %}">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <form method="post">
+              <div class="modal-header">
+                <h2 class="modal-title h5" id="haileyIntegrationModalTitle">{% trans "Hailey integration" %}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
               </div>
-              <div class="d-flex justify-content-between align-items-center border rounded p-3">
-                <div>
-                  <div class="fw-semibold">{% trans "Active" %}</div>
-                  <div class="small text-muted">{% trans "Allow project editors to import employees from Hailey." %}</div>
+              <div class="modal-body">
+                {% csrf_token %}
+                {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+                <div class="mb-4">
+                  <label for="haileyApiToken" class="form-label fw-semibold">{% trans "Hailey API key" %}</label>
+                  <input id="haileyApiToken" name="api_token" type="password" class="form-control" autocomplete="new-password" {% if not integration.is_configured %}required{% endif %} placeholder="{% if integration.is_configured %}{% trans 'Leave blank to keep the saved key' %}{% else %}{% trans 'Paste your Hailey API key' %}{% endif %}">
+                  {% if integration.is_configured %}<div class="form-text">{% trans "An API key is saved. For security, it cannot be displayed. Enter a new key here to replace it." %}</div>{% endif %}
                 </div>
-                <div class="form-check form-switch mb-0">
-                  <input class="form-check-input" type="checkbox" role="switch" id="haileyActive" name="is_active" {% if integration.is_active %}checked{% endif %}>
-                  <label class="visually-hidden" for="haileyActive">{% trans "Activate Hailey integration" %}</label>
+                <div class="d-flex justify-content-between align-items-center border rounded p-3">
+                  <div>
+                    <div class="fw-semibold">{% trans "Connection active" %}</div>
+                    <div class="small text-muted">{% trans "Allow project editors to import employees from Hailey." %}</div>
+                  </div>
+                  <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="haileyActive" name="is_active" {% if integration.is_active %}checked{% endif %}>
+                    <label class="visually-hidden" for="haileyActive">{% trans "Activate Hailey connection" %}</label>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div class="modal-footer">
-              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
-              <button type="submit" class="btn btn-primary">{% trans "Save integration" %}</button>
-            </div>
-          </form>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
+                <button type="submit" class="btn btn-primary">{% trans "Save integration" %}</button>
+              </div>
+            </form>
+          </div>
         </div>
       </div>
-    </div>
-    <script>
-      document.addEventListener("DOMContentLoaded", () => {
-        const modal = document.getElementById("haileyIntegrationModal");
-        if (modal?.dataset.autoOpen === "true" && window.bootstrap) bootstrap.Modal.getOrCreateInstance(modal).show();
-      });
-    </script>
-  {% else %}
-    <div class="alert alert-info">{% trans "Only a company administrator can manage integrations." %}</div>
+      <script>
+        document.addEventListener("DOMContentLoaded", () => {
+          const modal = document.getElementById("haileyIntegrationModal");
+          if (modal?.dataset.autoOpen === "true" && window.bootstrap) bootstrap.Modal.getOrCreateInstance(modal).show();
+        });
+      </script>
+    {% endif %}
   {% endif %}
 </div>
 {% endblock %}

@@ -96,7 +96,7 @@ from .utils.permissions import get_user_accessible_accounts
 from django.contrib.auth.views import PasswordChangeView
 from django.urls import reverse_lazy
 
-from .models import Company, CompanyMember, OrgUnit, UserOrgUnitAccess, UserOrgUnitProjectAccess
+from .models import Company, CompanyHaileyIntegration, CompanyMember, OrgUnit, UserOrgUnitAccess, UserOrgUnitProjectAccess
 from .forms import (CompanyMemberAddForm, CompanyForm, CompanyInviteMemberForm,
                     OrgUnitAccessAddForm, CompanyNameForm, OrgUnitNameForm)
 
@@ -1746,6 +1746,47 @@ def company_detail(request, pk):
         "completed_candidates_count": completed_candidates_count,
 
         "latest_processes": latest_processes,
+    })
+
+
+@login_required
+@admin_required
+def company_integrations(request, company_pk):
+    company = get_object_or_404(Company, pk=company_pk)
+    integration, _created = CompanyHaileyIntegration.objects.get_or_create(company=company)
+    memberships = (
+        CompanyMember.objects
+        .filter(company=company, user__is_active=True)
+        .select_related("user")
+        .order_by("user__first_name", "user__last_name", "user__email")
+    )
+    error = ""
+
+    if request.method == "POST":
+        member_id = request.POST.get("responsible_member", "").strip()
+        responsible_member = memberships.filter(pk=member_id).first() if member_id else None
+        enabled = request.POST.get("is_enabled") == "on"
+
+        if enabled and responsible_member is None:
+            error = "Välj en ansvarig användare innan integrationen aktiveras."
+        else:
+            integration.is_enabled = enabled
+            integration.responsible_member = responsible_member
+            if not enabled:
+                integration.is_active = False
+            integration.save(update_fields=[
+                "is_enabled", "responsible_member", "is_active", "updated_at",
+            ])
+            messages.success(request, "Integrationsinställningarna har sparats.")
+            return redirect("accounts:company_integrations", company_pk=company.pk)
+
+    return render(request, "admin/accounts/companies/company_integrations.html", {
+        "company": company,
+        "integration": integration,
+        "memberships": memberships,
+        "error": error,
+        "active": "integrations",
+        "show_invite_button": False,
     })
 
 

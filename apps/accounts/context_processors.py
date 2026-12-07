@@ -1,4 +1,4 @@
-from apps.accounts.models import CompanyMember
+from apps.accounts.models import CompanyHaileyIntegration, CompanyMember
 from apps.core.utils.auth import is_admin
 from apps.processes.models import (
     HistoricalProcessCandidate,
@@ -94,3 +94,16 @@ def migration_onboarding(request):
             historical_candidate_count
         ),
     }
+
+
+def customer_integrations_available(request):
+    user = getattr(request, "user", None)
+    if not user or not user.is_authenticated or is_admin(user):
+        return {"customer_integrations_available": False}
+
+    has_company = CompanyMember.objects.filter(user=user).exists()
+    available = has_company and CompanyHaileyIntegration.objects.filter(
+        company__memberships__user=user,
+        is_enabled=True,
+    ).exists()
+    return {"customer_integrations_available": available}

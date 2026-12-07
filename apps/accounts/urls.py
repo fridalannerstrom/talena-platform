@@ -49,6 +49,7 @@ urlpatterns = [
     path("companies/", views.company_list, name="company_list"),
     path("companies/create/", views.company_create, name="company_create"),
     path("companies/<int:pk>/", views.company_detail, name="company_detail"),
+    path("companies/<int:company_pk>/integrations/", views.company_integrations, name="company_integrations"),
     path("companies/<int:company_pk>/rename/", views.company_rename, name="company_rename"),
     path(
         "companies/<int:company_pk>/orgunits/<int:unit_pk>/rename/",
