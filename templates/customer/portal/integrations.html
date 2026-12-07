@@ -3,7 +3,7 @@
 
 {% block extra_css %}
   {{ block.super }}
-  <link href="{% static 'css/talena/pages/integrations.css' %}?v=2026-12-07-1" rel="stylesheet">
+  <link href="{% static 'css/talena/pages/integrations.css' %}?v=2026-12-07-2" rel="stylesheet">
 {% endblock %}
 
 {% block content %}
@@ -12,19 +12,10 @@
 <main class="talena-integrations-page">
   <header class="integrations-page-header">
     <div class="integrations-page-heading">
-      <div class="integrations-eyebrow">
-        <span class="integrations-eyebrow-mark" aria-hidden="true"><i class="fa-solid fa-plug"></i></span>
-        {% if sv == 'sv' %}FÖRETAGSKONTO{% else %}COMPANY WORKSPACE{% endif %}
-      </div>
+      <div class="integrations-eyebrow">{% if sv == 'sv' %}TALENA · FÖRETAGSKONTO{% else %}TALENA · COMPANY WORKSPACE{% endif %}</div>
       <h1>{% if sv == 'sv' %}Integrationer{% else %}Integrations{% endif %}</h1>
-      <p>{% if sv == 'sv' %}Samla företagets verktyg och koppla dem till Talena.{% else %}Connect the tools your company uses with Talena.{% endif %}</p>
+      <p>{% if sv == 'sv' %}Koppla Talena till verktygen som ditt företag använder.{% else %}Connect Talena with the tools your company uses.{% endif %}</p>
     </div>
-    {% if integration %}
-      <div class="integrations-enabled-note">
-        <span class="integrations-enabled-dot" aria-hidden="true"></span>
-        {% if sv == 'sv' %}1 integration tillgänglig{% else %}1 integration available{% endif %}
-      </div>
-    {% endif %}
   </header>
 
   {% if not integration %}
@@ -34,75 +25,81 @@
       <p>{% if sv == 'sv' %}När en integration har aktiverats för företaget visas den här.{% else %}Integrations enabled for your company will appear here.{% endif %}</p>
     </section>
   {% else %}
-    <div class="integrations-company-label">
-      <span>{% if sv == 'sv' %}AKTIVERAD FÖR{% else %}ENABLED FOR{% endif %}</span>
+    <div class="integrations-company-line">
+      <span>{% if sv == 'sv' %}FÖRETAG{% else %}COMPANY{% endif %}</span>
       <strong>{{ company.name }}</strong>
     </div>
 
-    <article class="integration-card">
-      <div class="integration-card-topline"></div>
-      <header class="integration-card-header">
-        <div class="integration-brand">
-          <div class="integration-brand-mark" aria-hidden="true">
-            <span>H</span>
-          </div>
-          <div class="integration-brand-copy">
-            <h2>Hailey</h2>
-            <p>{% if sv == 'sv' %}HR-system{% else %}HR system{% endif %}</p>
-          </div>
-        </div>
-        {% if integration.is_active %}
-          <span class="integration-status integration-status--active"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>{% if sv == 'sv' %}Ansluten{% else %}Connected{% endif %}</span>
-        {% elif integration.is_configured %}
-          <span class="integration-status integration-status--inactive"><i class="fa-solid fa-pause" aria-hidden="true"></i>{% if sv == 'sv' %}Pausad{% else %}Paused{% endif %}</span>
-        {% else %}
-          <span class="integration-status integration-status--setup"><i class="fa-regular fa-clock" aria-hidden="true"></i>{% if sv == 'sv' %}Konfiguration behövs{% else %}Setup needed{% endif %}</span>
-        {% endif %}
-      </header>
+    <div class="integrations-section-heading">
+      <div>
+        <h2>{% if sv == 'sv' %}Alla integrationer{% else %}All integrations{% endif %}</h2>
+        <p>{% if sv == 'sv' %}Välj en integration för att komma igång.{% else %}Choose an integration to get started.{% endif %}</p>
+      </div>
+      <span class="integrations-count">1 {% if sv == 'sv' %}integration{% else %}integration{% endif %}</span>
+    </div>
 
-      <div class="integration-card-body">
-        <p class="integration-description">
-          {% if sv == 'sv' %}Hämta medarbetare från Hailey direkt till ett projekt i Talena. Du väljer själv vilka personer som ska läggas till.{% else %}Import employees from Hailey directly into a Talena project. You choose which people to add.{% endif %}
-        </p>
-
-        <div class="integration-benefit-row">
-          <span class="integration-benefit-icon" aria-hidden="true"><i class="fa-solid fa-user-check"></i></span>
-          <span>{% if sv == 'sv' %}Importen lägger till valda medarbetare. Inga tester skickas förrän du gör det från projektet.{% else %}Import adds the employees you select. Assessments are only sent later from the project.{% endif %}</span>
-        </div>
-
-        {% if can_manage_integration %}
-          <footer class="integration-card-footer">
-            <div class="integration-connection-copy">
-              <span class="integration-connection-indicator {% if integration.is_active %}is-active{% endif %}" aria-hidden="true"></span>
-              <div>
-                <strong>{% if integration.is_active %}{% if sv == 'sv' %}Anslutningen är aktiv{% else %}Connection is active{% endif %}{% elif integration.is_configured %}{% if sv == 'sv' %}Anslutningen är pausad{% else %}Connection is paused{% endif %}{% else %}{% if sv == 'sv' %}Anslut Hailey för att komma igång{% else %}Connect Hailey to get started{% endif %}{% endif %}</strong>
-                <span>{% if integration.is_configured %}{% if sv == 'sv' %}API-nyckeln är sparad säkert.{% else %}The API key is stored securely.{% endif %}{% else %}{% if sv == 'sv' %}Du behöver en API-nyckel från Hailey.{% else %}You will need an API key from Hailey.{% endif %}{% endif %}</span>
-              </div>
+    <section class="integration-grid" aria-label="{% if sv == 'sv' %}Tillgängliga integrationer{% else %}Available integrations{% endif %}">
+      <article class="integration-card">
+        <header class="integration-card-header">
+          <div class="integration-brand">
+            <div class="integration-brand-mark">
+              <img src="{% static 'images/hailey-logo.webp' %}" alt="Hailey" loading="lazy">
             </div>
-            <button type="button" class="btn integration-manage-button" data-bs-toggle="modal" data-bs-target="#haileyIntegrationModal">
-              {% if integration.is_configured %}{% if sv == 'sv' %}Hantera anslutning{% else %}Manage connection{% endif %}{% else %}{% if sv == 'sv' %}Konfigurera Hailey{% else %}Set up Hailey{% endif %}{% endif %}
-              <i class="fa-solid fa-arrow-right ms-2" aria-hidden="true"></i>
-            </button>
-          </footer>
-        {% else %}
-          <div class="integration-manager-note">
-            <span class="integration-manager-avatar" aria-hidden="true"><i class="fa-regular fa-user"></i></span>
-            <span>{% if sv == 'sv' %}Anslutningen hanteras av{% else %}Connection managed by{% endif %} <strong>{{ integration.responsible_member.user.get_full_name|default:integration.responsible_member.user.email }}</strong>.</span>
+            <div class="integration-brand-copy">
+              <h3>Hailey</h3>
+              <p>{% if sv == 'sv' %}HR · Medarbetardata{% else %}HR · Employee data{% endif %}</p>
+            </div>
           </div>
-        {% endif %}
-      </div>
-    </article>
 
-    <section class="integration-howto" aria-labelledby="integration-howto-title">
-      <div class="integration-howto-heading">
-        <span>{% if sv == 'sv' %}KOM IGÅNG{% else %}GET STARTED{% endif %}</span>
-        <h2 id="integration-howto-title">{% if sv == 'sv' %}Så fungerar importen{% else %}How importing works{% endif %}</h2>
-      </div>
-      <ol class="integration-steps">
-        <li><span>1</span><div><strong>{% if sv == 'sv' %}Anslut Hailey{% else %}Connect Hailey{% endif %}</strong><p>{% if sv == 'sv' %}Den ansvariga användaren lägger in företagets API-nyckel.{% else %}The assigned user adds the company's API key.{% endif %}</p></div></li>
-        <li><span>2</span><div><strong>{% if sv == 'sv' %}Välj ett projekt{% else %}Choose a project{% endif %}</strong><p>{% if sv == 'sv' %}Öppna Importera och välj Hailey.{% else %}Open Import and choose Hailey.{% endif %}</p></div></li>
-        <li><span>3</span><div><strong>{% if sv == 'sv' %}Välj medarbetare{% else %}Select employees{% endif %}</strong><p>{% if sv == 'sv' %}Markera vilka som ska läggas till i projektet.{% else %}Select who to add to the project.{% endif %}</p></div></li>
-      </ol>
+          {% if integration.is_active %}
+            <span class="integration-status integration-status--active"><span class="integration-status-dot"></span>{% if sv == 'sv' %}Aktiv{% else %}Active{% endif %}</span>
+          {% elif integration.is_configured %}
+            <span class="integration-status integration-status--inactive"><span class="integration-status-dot"></span>{% if sv == 'sv' %}Pausad{% else %}Paused{% endif %}</span>
+          {% else %}
+            <span class="integration-status integration-status--available">{% if sv == 'sv' %}Tillgänglig{% else %}Available{% endif %}</span>
+          {% endif %}
+        </header>
+
+        <div class="integration-card-body">
+          <p class="integration-description">
+            {% if sv == 'sv' %}Importera medarbetare från Hailey till ett projekt i Talena. Välj själv vilka personer du vill lägga till.{% else %}Import employees from Hailey into a Talena project. Choose who you want to add.{% endif %}
+          </p>
+          <div class="integration-benefit-row">
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+            <span>{% if sv == 'sv' %}Importen lägger bara till medarbetare. Inga tester skickas automatiskt.{% else %}Import only adds employees. No assessments are sent automatically.{% endif %}</span>
+          </div>
+
+          {% if can_manage_integration %}
+            {% if error %}<div class="alert alert-danger mt-3 mb-0" role="alert">{{ error }}</div>{% endif %}
+            <footer class="integration-card-footer">
+              <div class="integration-connection-copy">
+                {% if integration.is_active %}
+                  <span class="integration-live-indicator" aria-hidden="true"></span>
+                  <span>{% if sv == 'sv' %}Anslutningen är aktiv{% else %}Connection is active{% endif %}</span>
+                {% elif integration.is_configured %}
+                  <span class="integration-paused-indicator" aria-hidden="true"></span>
+                  <span>{% if sv == 'sv' %}Anslutningen är pausad{% else %}Connection is paused{% endif %}</span>
+                {% else %}
+                  <span>{% if sv == 'sv' %}Inte ansluten{% else %}Not connected{% endif %}</span>
+                {% endif %}
+              </div>
+              <button type="button" class="integration-add-button" data-bs-toggle="modal" data-bs-target="#haileyIntegrationModal">
+                {% if integration.is_configured %}
+                  {% if sv == 'sv' %}Hantera integration{% else %}Manage integration{% endif %}
+                {% else %}
+                  {% if sv == 'sv' %}Lägg till integration{% else %}Add integration{% endif %}
+                  <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                {% endif %}
+              </button>
+            </footer>
+          {% else %}
+            <footer class="integration-card-footer integration-card-footer--readonly">
+              <span>{% if sv == 'sv' %}Hanteras av{% else %}Managed by{% endif %} <strong>{{ integration.responsible_member.user.get_full_name|default:integration.responsible_member.user.email }}</strong></span>
+              {% if integration.is_active %}<span class="integration-live-indicator" aria-label="{% if sv == 'sv' %}Aktiv{% else %}Active{% endif %}"></span>{% endif %}
+            </footer>
+          {% endif %}
+        </div>
+      </article>
     </section>
 
     {% if can_manage_integration %}
@@ -111,9 +108,12 @@
           <div class="modal-content">
             <form method="post">
               <div class="modal-header">
-                <div>
-                  <div class="small text-muted mb-1">Hailey</div>
-                  <h2 class="modal-title h5" id="haileyIntegrationModalTitle">{% if sv == 'sv' %}Anslut integration{% else %}Connect integration{% endif %}</h2>
+                <div class="d-flex align-items-center gap-3">
+                  <span class="integration-modal-logo"><img src="{% static 'images/hailey-logo.webp' %}" alt="" aria-hidden="true"></span>
+                  <div>
+                    <div class="small text-muted mb-1">Hailey</div>
+                    <h2 class="modal-title h5" id="haileyIntegrationModalTitle">{% if sv == 'sv' %}Anslut integration{% else %}Connect integration{% endif %}</h2>
+                  </div>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% if sv == 'sv' %}Stäng{% else %}Close{% endif %}"></button>
               </div>
@@ -123,7 +123,7 @@
                 <div class="mb-4">
                   <label for="haileyApiToken" class="form-label fw-semibold">{% if sv == 'sv' %}API-nyckel från Hailey{% else %}Hailey API key{% endif %}</label>
                   <input id="haileyApiToken" name="api_token" type="password" class="form-control" autocomplete="new-password" {% if not integration.is_configured %}required{% endif %} placeholder="{% if integration.is_configured %}{% if sv == 'sv' %}Lämna tomt för att behålla nyckeln{% else %}Leave blank to keep the saved key{% endif %}{% else %}{% if sv == 'sv' %}Klistra in API-nyckeln{% else %}Paste the API key{% endif %}{% endif %}">
-                  {% if integration.is_configured %}<div class="form-text">{% if sv == 'sv' %}En nyckel är sparad krypterad. Ange en ny nyckel här om du vill byta den.{% else %}A key is saved encrypted. Enter a new key here to replace it.{% endif %}</div>{% endif %}
+                  {% if integration.is_configured %}<div class="form-text">{% if sv == 'sv' %}Nyckeln är sparad krypterad. Ange en ny här om du vill byta den.{% else %}The key is stored encrypted. Enter a new one here to replace it.{% endif %}</div>{% endif %}
                 </div>
                 <div class="integration-modal-switch">
                   <div><strong>{% if sv == 'sv' %}Aktivera anslutningen{% else %}Activate connection{% endif %}</strong><span>{% if sv == 'sv' %}Gör Hailey valbart från projektets importmeny.{% else %}Make Hailey available in the project import menu.{% endif %}</span></div>
@@ -135,7 +135,7 @@
               </div>
               <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% if sv == 'sv' %}Avbryt{% else %}Cancel{% endif %}</button>
-                <button type="submit" class="btn integration-manage-button">{% if sv == 'sv' %}Spara anslutning{% else %}Save connection{% endif %}</button>
+                <button type="submit" class="integration-add-button">{% if sv == 'sv' %}Spara anslutning{% else %}Save connection{% endif %}</button>
               </div>
             </form>
           </div>
