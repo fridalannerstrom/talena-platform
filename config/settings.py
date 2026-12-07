@@ -41,6 +41,9 @@ HAILEY_API_BASE_URL = os.getenv(
     "HAILEY_API_BASE_URL",
     "https://open-api-projection.hhrdemo.app",
 ).strip().rstrip("/")
+# Keep employee change callbacks dormant until the Hailey data-sharing setup
+# has been reviewed and the customer is ready to configure a callback URL.
+HAILEY_WEBHOOK_SYNC_ENABLED = env_bool("HAILEY_WEBHOOK_SYNC_ENABLED", "False")
 
 SECURE_SSL_REDIRECT = env_bool("DJANGO_SECURE_SSL_REDIRECT", "False")
 SESSION_COOKIE_SECURE = env_bool("DJANGO_SESSION_COOKIE_SECURE", "False")

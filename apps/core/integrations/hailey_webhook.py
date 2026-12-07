@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.http import JsonResponse
@@ -23,6 +24,9 @@ MAX_WEBHOOK_BODY_BYTES = 16_384
 @csrf_exempt
 @require_POST
 def hailey_employee_changed(request, webhook_token):
+    if not settings.HAILEY_WEBHOOK_SYNC_ENABLED:
+        return JsonResponse({"status": "disabled"}, status=404)
+
     # Hailey's documented callback has no signature header. The per-company
     # UUID in the URL acts as a high-entropy bearer secret.
     integration = CompanyHaileyIntegration.objects.filter(

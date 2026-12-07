@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
@@ -42,6 +43,8 @@ def integrations(request):
         if not can_manage:
             return HttpResponseForbidden(_("Only the assigned integration contact can manage the API key."))
         elif request.POST.get("rotate_webhook") == "1":
+            if not settings.HAILEY_WEBHOOK_SYNC_ENABLED:
+                return HttpResponseForbidden(_("Hailey webhooks are not enabled."))
             integration.webhook_token = uuid.uuid4()
             integration.save(update_fields=["webhook_token", "updated_at"])
             messages.success(request, _("A new Hailey webhook URL has been created. Update it in Hailey."))
@@ -69,7 +72,12 @@ def integrations(request):
                 "integrations:hailey_webhook",
                 kwargs={"webhook_token": integration.webhook_token},
             ))
-            if can_manage and integration.is_active and integration.is_configured
+            if (
+                settings.HAILEY_WEBHOOK_SYNC_ENABLED
+                and can_manage
+                and integration.is_active
+                and integration.is_configured
+            )
             else ""
         ),
     })
