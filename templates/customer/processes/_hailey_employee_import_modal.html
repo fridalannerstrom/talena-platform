@@ -1,54 +1,47 @@
 {% load i18n %}
-<form id="haileyEmployeeImportForm" method="post" action="{% url 'processes:process_import_hailey_employees' process.pk %}">
+<form id="haileyEmployeeImportForm" class="hailey-import-form" method="post" action="{% url 'processes:process_import_hailey_employees' process.pk %}">
   {% csrf_token %}
-  <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
-    <div>
-      <h2 class="h5 mb-1">{% if is_swedish %}Importera från Hailey{% else %}Import from Hailey{% endif %}</h2>
-      <p class="small text-muted mb-0">{% if is_swedish %}Välj medarbetare att lägga till i projektet. Inga tester skickas.{% else %}Choose employees to add to this project. No assessments are sent.{% endif %}</p>
-    </div>
-  </div>
+  <header class="hailey-import-heading">
+    <h2 class="h5 mb-1">{% if is_swedish %}Importera från Hailey{% else %}Import from Hailey{% endif %}</h2>
+    <p>{% if is_swedish %}Välj medarbetare att lägga till i projektet. Inga tester skickas.{% else %}Choose employees to add to this project. No assessments are sent.{% endif %}</p>
+  </header>
 
   {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
-  <div class="alert alert-info py-2 small">
-    {% if is_swedish %}Endast namn och företagets e-postadress sparas i Talena. Du kan skicka tester från projektet efter importen.{% else %}Only names and work email addresses are stored in Talena. You can send assessments from the project after importing.{% endif %}
+  <div class="hailey-import-note" role="note">
+    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+    <span>{% if is_swedish %}Endast namn och företagets e-postadress sparas i Talena. Du kan skicka tester från projektet efter importen.{% else %}Only names and work email addresses are stored in Talena. You can send assessments from the project after importing.{% endif %}</span>
   </div>
 
   {% if employees %}
-    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-      <div class="fw-semibold">{% if is_swedish %}Medarbetare{% else %}Employees{% endif %} ({{ employees|length }})</div>
-      <label class="small text-muted d-flex align-items-center gap-2">
-        <input class="form-check-input m-0" type="checkbox" data-hailey-select-all>
-        {% if is_swedish %}Välj alla valbara{% else %}Select all available{% endif %}
+    <div class="hailey-import-toolbar">
+      <div class="hailey-import-count">
+        <span>{% if is_swedish %}Medarbetare{% else %}Employees{% endif %}</span>
+        <span class="hailey-import-count__number">{{ employees|length }}</span>
+      </div>
+      <label class="hailey-select-all">
+        <input class="form-check-input" type="checkbox" data-hailey-select-all>
+        <span>{% if is_swedish %}Välj alla valbara{% else %}Select all available{% endif %}</span>
       </label>
     </div>
-    <div class="table-responsive border rounded" style="max-height: 52vh; overflow-y: auto;">
-      <table class="table table-hover align-middle mb-0">
-        <thead class="table-light sticky-top">
-          <tr>
-            <th class="ps-3" style="width: 3rem;"></th>
-            <th>{% if is_swedish %}Namn{% else %}Name{% endif %}</th>
-            <th>{% if is_swedish %}E-post{% else %}Email{% endif %}</th>
-            <th>{% if is_swedish %}Status{% else %}Status{% endif %}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for employee in employees %}
-            <tr class="{% if not employee.selectable %}text-muted{% endif %}">
-              <td class="ps-3"><input class="form-check-input" type="checkbox" name="employee_ids" value="{{ employee.employee_id }}" {% if not employee.selectable %}disabled{% endif %}></td>
-              <td><div class="fw-medium">{{ employee.first_name }} {{ employee.last_name }}</div>{% if employee.note %}<div class="small text-muted">{{ employee.note }}</div>{% endif %}</td>
-              <td>{{ employee.email|default:"—" }}</td>
-              <td>{{ employee.employment_status|default:"—" }}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+
+    <div class="hailey-employee-list" role="group" aria-label="{% if is_swedish %}Medarbetare från Hailey{% else %}Employees from Hailey{% endif %}">
+      {% for employee in employees %}
+        <label class="hailey-employee-row{% if not employee.selectable %} is-unavailable{% endif %}">
+          <input class="form-check-input hailey-employee-checkbox" type="checkbox" name="employee_ids" value="{{ employee.employee_id }}" {% if not employee.selectable %}disabled{% endif %}>
+          <span class="hailey-employee-copy">
+            <strong>{{ employee.first_name }} {{ employee.last_name }}</strong>
+            <span class="hailey-employee-email">{{ employee.email|default:"—" }}</span>
+            {% if employee.note and not employee.selectable %}<span class="hailey-employee-note">{{ employee.note }}</span>{% endif %}
+          </span>
+        </label>
+      {% endfor %}
     </div>
   {% elif not error %}
-    <div class="text-muted py-3">{% if is_swedish %}Hailey returnerade inga medarbetare.{% else %}Hailey returned no employees.{% endif %}</div>
+    <div class="hailey-import-empty">{% if is_swedish %}Hailey returnerade inga medarbetare.{% else %}Hailey returned no employees.{% endif %}</div>
   {% endif %}
 
   <div class="alert alert-danger mt-3 mb-0 d-none" role="alert" data-hailey-import-error></div>
-  <div class="d-flex justify-content-end gap-2 mt-3">
+  <div class="hailey-import-actions">
     <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">{% if is_swedish %}Avbryt{% else %}Cancel{% endif %}</button>
     <button class="btn btn-primary" type="submit" {% if not employees %}disabled{% endif %}>{% if is_swedish %}Lägg till valda{% else %}Add selected{% endif %}</button>
   </div>
