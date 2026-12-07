@@ -84,13 +84,14 @@
           <span>{% trans "Account settings" %}</span>
         </a>
 
+        {% get_current_language as integrations_sidebar_language %}
         {% if customer_integrations_available %}
           <a
             class="nav-link sidebar-link {% if request.resolver_match.url_name == 'integrations' %}active{% endif %}"
             href="{% url 'portal:integrations' %}"
           >
             <div class="nav-link-icon"><i data-feather="grid"></i></div>
-            <span>{% if LANGUAGE_CODE|slice:":2" == "sv" %}Integrationer{% else %}Integrations{% endif %}</span>
+            <span>{% if integrations_sidebar_language|slice:":2" == "sv" %}Integrationer{% else %}Integrations{% endif %}</span>
           </a>
         {% endif %}
 
