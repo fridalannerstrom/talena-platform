@@ -90,7 +90,7 @@
             href="{% url 'portal:integrations' %}"
           >
             <div class="nav-link-icon"><i data-feather="grid"></i></div>
-            <span>{% trans "Integrations" %}</span>
+            <span>{% if LANGUAGE_CODE|slice:":2" == "sv" %}Integrationer{% else %}Integrations{% endif %}</span>
           </a>
         {% endif %}
 
