@@ -390,30 +390,47 @@
 
 
 /* Searchable Hailey employee list */
-.hailey-employee-search { position: relative; display: block; margin: -.1rem 0 0; }
+.hailey-employee-search {
+  display: flex;
+  align-items: center;
+  gap: .62rem;
+  min-height: 44px;
+  margin: -.1rem 0 0;
+  padding: 0 .85rem;
+  border: 1px solid #e8e1de;
+  border-radius: 11px;
+  background: #fff;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.hailey-employee-search:focus-within {
+  border-color: #e3aaa3;
+  box-shadow: 0 0 0 3px rgba(209,132,125,.13);
+}
+.hailey-employee-search > i {
+  flex: 0 0 auto;
+  color: #938984;
+  font-size: .75rem;
+  pointer-events: none;
+}
 #addCandidateModal .hailey-import-form input[type="search"].hailey-import-search {
+  flex: 1 1 auto;
+  width: 100% !important;
+  min-width: 0;
+  height: 42px !important;
   min-height: 42px !important;
-  padding: .62rem .8rem .62rem 2.45rem !important;
-  border: 1px solid #e8e1de !important;
-  border-radius: 11px !important;
-  background: #fff !important;
+  margin: 0 !important;
+  padding: .5rem 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
   color: #302b28 !important;
   font-size: .76rem !important;
   box-shadow: none !important;
 }
 #addCandidateModal .hailey-import-form input[type="search"].hailey-import-search:focus {
-  border-color: #e3aaa3 !important;
-  box-shadow: 0 0 0 3px rgba(209,132,125,.13) !important;
-}
-.hailey-employee-search > i {
-  position: absolute;
-  top: 50%;
-  left: .85rem;
-  z-index: 1;
-  color: #938984;
-  font-size: .75rem;
-  pointer-events: none;
-  transform: translateY(-50%);
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
 }
 .hailey-employee-row[hidden],
 .hailey-import-no-results[hidden] { display: none !important; }
