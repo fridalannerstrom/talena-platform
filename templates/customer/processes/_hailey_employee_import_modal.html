@@ -1,9 +1,26 @@
 {% load i18n %}
-<form id="haileyEmployeeImportForm" class="hailey-import-form" method="post" action="{% url 'processes:process_import_hailey_employees' process.pk %}">
+<form
+  id="haileyEmployeeImportForm"
+  class="hailey-import-form"
+  method="post"
+  action="{% url 'processes:process_import_hailey_employees' process.pk %}"
+  data-success-added="{% if is_swedish %}{count} medarbetare har lagts till i projektet{% else %}{count} employees have been added to the project{% endif %}"
+  data-success-skipped="{% if is_swedish %}{count} fanns redan{% else %}{count} already existed{% endif %}"
+  data-success-automatic="{% if is_swedish %}Testinbjudningar skickas automatiskt enligt projektets inställning.{% else %}Assessment invitations are sent automatically based on the project setting.{% endif %}"
+  data-success-manual="{% if is_swedish %}Inga testinbjudningar har skickats automatiskt.{% else %}No assessment invitations have been sent automatically.{% endif %}"
+>
   {% csrf_token %}
   <header class="hailey-import-heading">
     <h2 class="h5 mb-1">{% if is_swedish %}Importera från Hailey{% else %}Import from Hailey{% endif %}</h2>
-    <p>{% if is_swedish %}Välj medarbetare att lägga till i projektet. Inga tester skickas.{% else %}Choose employees to add to this project. No assessments are sent.{% endif %}</p>
+    <p>
+      {% if is_swedish %}
+        Välj medarbetare att lägga till i projektet.
+        {% if automatic_invitation_enabled %}Testinbjudningar skickas automatiskt enligt projektets inställning.{% else %}Testinbjudningar skickas inte automatiskt.{% endif %}
+      {% else %}
+        Choose employees to add to this project.
+        {% if automatic_invitation_enabled %}Assessment invitations are sent automatically based on the project setting.{% else %}Assessment invitations are not sent automatically.{% endif %}
+      {% endif %}
+    </p>
   </header>
 
   {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}

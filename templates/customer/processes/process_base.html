@@ -4035,7 +4035,14 @@ hideOutdatedState();
 
         const count = Number(data.added_count || 0);
         const skipped = Number(data.skipped_count || 0);
-        const summary = `${count} medarbetare har lagts till i projektet${skipped ? `, ${skipped} fanns redan` : ""}. Inga tester har skickats.`;
+        const addedSummary = (form.dataset.successAdded || "{count} employees have been added to the project").replace("{count}", String(count));
+        const skippedSummary = skipped
+          ? `, ${(form.dataset.successSkipped || "{count} already existed").replace("{count}", String(skipped))}`
+          : "";
+        const invitationSummary = data.automatic_invitation_enabled
+          ? form.dataset.successAutomatic
+          : form.dataset.successManual;
+        const summary = `${addedSummary}${skippedSummary}. ${invitationSummary}`;
         errorBox.className = "alert alert-success mt-3 mb-0";
         errorBox.textContent = summary;
         setTimeout(() => {

@@ -63,7 +63,7 @@ urlpatterns = [
     ),
     path(
         "<int:pk>/import-hailey-employees/",
-        process_import_hailey_employees,
+        capture_automatic_candidate_invitations(process_import_hailey_employees),
         name="process_import_hailey_employees",
     ),
     path(

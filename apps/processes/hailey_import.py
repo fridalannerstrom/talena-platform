@@ -12,6 +12,7 @@ from apps.activity.models import ActivityEvent
 from apps.activity.services import log_event
 from apps.accounts.utils.org_access import get_company_for_user, user_can_edit_process
 from apps.core.integrations.hailey import HaileyApiError, HaileyClient
+from apps.processes.automatic_invitations import automatic_invitation_enabled
 from apps.core.utils.auth import is_admin
 from apps.processes.models import Candidate, TestInvitation, TestProcess
 
@@ -86,6 +87,7 @@ def _render_import_modal(request, process, *, employees=None, error="", status=2
         "employees": employees or [],
         "error": error,
         "is_swedish": (request.LANGUAGE_CODE or "").startswith("sv"),
+        "automatic_invitation_enabled": automatic_invitation_enabled(process),
     }, status=status)
     return response
 
@@ -93,7 +95,7 @@ def _render_import_modal(request, process, *, employees=None, error="", status=2
 @login_required
 @require_http_methods(["GET", "POST"])
 def process_import_hailey_employees(request, pk):
-    """Import selected Hailey employees into a project, without sending tests."""
+    """Import selected Hailey employees and honor the project auto-invitation setting."""
 
     process = get_object_or_404(TestProcess, pk=pk)
     if process.is_historical:
@@ -174,5 +176,6 @@ def process_import_hailey_employees(request, pk):
         "ok": True,
         "added_count": added_count,
         "skipped_count": skipped_count,
+        "automatic_invitation_enabled": automatic_invitation_enabled(process),
         "redirect_url": reverse("processes:process_detail", kwargs={"pk": process.pk}),
     })
