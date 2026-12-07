@@ -1,14 +1,6 @@
-.talena-integrations-page {
-  width: min(100% - 48px, 1240px);
-  margin: 0 auto;
-  padding: clamp(32px, 4vw, 52px) 0 72px;
-  color: #24211f;
-}
+.talena-integrations-page { color: #24211f; }
+.talena-integrations-page .settings-page-header { margin-bottom: 1.75rem; }
 
-.integrations-page-header { margin-bottom: 36px; }
-.integrations-eyebrow { margin-bottom: 9px; color: #a17d75; font-size: .67rem; font-weight: 750; letter-spacing: .13em; }
-.integrations-page-heading h1 { margin: 0; color: #201d1b; font-size: clamp(1.8rem, 3vw, 2.35rem); font-weight: 730; letter-spacing: -.045em; }
-.integrations-page-heading > p { margin: 8px 0 0; color: #77716e; font-size: .96rem; }
 .integrations-company-line { display: flex; align-items: baseline; gap: 9px; margin-bottom: 31px; }
 .integrations-company-line > span { color: #938782; font-size: .63rem; font-weight: 750; letter-spacing: .12em; }
 .integrations-company-line strong { color: #4b423f; font-size: .83rem; font-weight: 650; }

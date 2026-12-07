@@ -3,18 +3,21 @@
 
 {% block extra_css %}
   {{ block.super }}
-  <link href="{% static 'css/talena/pages/integrations.css' %}?v=2026-12-07-2" rel="stylesheet">
+  <link href="{% static 'css/talena/pages/account-settings.css' %}" rel="stylesheet">
+  <link href="{% static 'css/talena/pages/integrations.css' %}?v=2026-12-07-3" rel="stylesheet">
 {% endblock %}
 
 {% block content %}
 {% get_current_language as current_language %}
 {% with sv=current_language|slice:":2" %}
-<main class="talena-integrations-page">
-  <header class="integrations-page-header">
-    <div class="integrations-page-heading">
-      <div class="integrations-eyebrow">{% if sv == 'sv' %}TALENA · FÖRETAGSKONTO{% else %}TALENA · COMPANY WORKSPACE{% endif %}</div>
-      <h1>{% if sv == 'sv' %}Integrationer{% else %}Integrations{% endif %}</h1>
-      <p>{% if sv == 'sv' %}Koppla Talena till verktygen som ditt företag använder.{% else %}Connect Talena with the tools your company uses.{% endif %}</p>
+<main class="container-fluid talena-settings-page talena-integrations-page">
+  <header class="settings-page-header">
+    <div>
+      <p class="settings-page-kicker">Talena</p>
+      <h1 class="settings-page-title">{% if sv == 'sv' %}Integrationer{% else %}Integrations{% endif %}</h1>
+      <p class="settings-page-description">
+        {% if sv == 'sv' %}Koppla Talena till verktygen som ditt företag använder.{% else %}Connect Talena with the tools your company uses.{% endif %}
+      </p>
     </div>
   </header>
 
