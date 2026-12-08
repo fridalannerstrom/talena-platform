@@ -1,3 +1,6 @@
+import re
+import unicodedata
+
 from django.db import transaction
 
 from apps.accounts.models import CompanyMember, OrgUnit, UserOrgUnitAccess
@@ -5,6 +8,22 @@ from apps.accounts.models import CompanyMember, OrgUnit, UserOrgUnitAccess
 
 DEFAULT_ORG_UNIT_NAME = "Main account"
 DEFAULT_ORG_UNIT_CODE = "MAIN"
+
+
+def generate_org_unit_code(company, name):
+    """Create a readable, unique unit code from its name within a company."""
+    normalized_name = unicodedata.normalize("NFKD", name)
+    ascii_name = normalized_name.encode("ascii", "ignore").decode("ascii")
+    base_code = re.sub(r"[^A-Z0-9]+", "_", ascii_name.upper()).strip("_") or "UNIT"
+    max_length = OrgUnit._meta.get_field("unit_code").max_length
+
+    suffix_number = 1
+    while True:
+        suffix = "" if suffix_number == 1 else f"_{suffix_number}"
+        code = f"{base_code[:max_length - len(suffix)]}{suffix}"
+        if not OrgUnit.objects.filter(company=company, unit_code__iexact=code).exists():
+            return code
+        suffix_number += 1
 
 
 def get_or_create_main_org_unit(company):
