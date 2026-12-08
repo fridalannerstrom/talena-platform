@@ -55,7 +55,10 @@
 .communication-styles-report__self-list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .75rem;
+  grid-template-rows: repeat(4, auto);
+  grid-auto-flow: column;
+  column-gap: .75rem;
+  row-gap: .55rem;
 }
 
 .communication-styles-report__self-card,
@@ -68,8 +71,9 @@
 
 .communication-styles-report__self-card {
   display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
   align-content: start;
-  gap: .55rem;
   padding: .8rem;
 }
 
@@ -194,6 +198,14 @@
 @media (max-width: 991.98px) {
   .communication-styles-report__self-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+    grid-auto-flow: row;
+  }
+
+  .communication-styles-report__self-card {
+    grid-row: auto;
+    grid-template-rows: auto;
+    gap: .55rem;
   }
 }
 
