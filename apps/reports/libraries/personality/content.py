@@ -1346,7 +1346,7 @@ INDICATOR_PROFILE_CONTENT = {
         label_sv="Planering och organisering",
         label_en="Planning and Organising",
         low_pole=_localized(
-            "Använder hellre ett spontant tillvägagångssätt än att planera i förväg",
+            "Använder ett spontant tillvägagångssätt hellre än att planera i förväg",
             "Spontaneous in approach rather than planning in advance.",
         ),
         score_1_2=_localized(
