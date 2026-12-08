@@ -25,12 +25,12 @@
               <p>{% if communication_language|slice:":2" == "sv" %}{{ style.communication_report_copy.profile.sv.description }}{% else %}{{ style.communication_report_copy.profile.en.description }}{% endif %}</p>
             </div>
             <div class="communication-styles-report__self-detail">
-              <h5>{% if communication_language|slice:":2" == "sv" %}Förtroendet stärks när andra{% else %}Trust grows when others{% endif %}</h5>
-              <p>{% if communication_language|slice:":2" == "sv" %}{{ style.communication_report_copy.profile.sv.build_trust }}{% else %}{{ style.communication_report_copy.profile.en.build_trust }}{% endif %}</p>
+              <h5>{% if communication_language|slice:":2" == "sv" %}Så kan andra bygga förtroende hos dig{% else %}How others can build trust with you{% endif %}</h5>
+              <p>{% if communication_language|slice:":2" == "sv" %}Förtroendet stärks när andra {{ style.communication_report_copy.profile.sv.build_trust }}{% else %}Trust grows when others {{ style.communication_report_copy.profile.en.build_trust }}{% endif %}</p>
             </div>
             <div class="communication-styles-report__self-detail">
-              <h5>{% if communication_language|slice:":2" == "sv" %}Det kan skapa skav när andra{% else %}It may create friction when others{% endif %}</h5>
-              <p>{% if communication_language|slice:":2" == "sv" %}{{ style.communication_report_copy.profile.sv.irritation }}{% else %}{{ style.communication_report_copy.profile.en.irritation }}{% endif %}</p>
+              <h5>{% if communication_language|slice:":2" == "sv" %}Det som kan irritera dig{% else %}What may irritate you{% endif %}</h5>
+              <p>{% if communication_language|slice:":2" == "sv" %}Det kan skapa irritation när andra {{ style.communication_report_copy.profile.sv.irritation }}{% else %}Others may cause irritation if they {{ style.communication_report_copy.profile.en.irritation }}{% endif %}</p>
             </div>
           </article>
         {% endfor %}
@@ -42,7 +42,7 @@
 
   <section class="communication-styles-report__others" aria-labelledby="communication-styles-others-title">
     <div class="communication-styles-report__others-heading">
-      <h3 id="communication-styles-others-title">{% if communication_language|slice:":2" == "sv" %}När du kommunicerar med andra{% else %}When you communicate with others{% endif %}</h3>
+      <h3 id="communication-styles-others-title">{% if communication_language|slice:":2" == "sv" %}Tips i mötet med andra stilar{% else %}Tips for communicating with other styles{% endif %}</h3>
       <p>{% if communication_language|slice:":2" == "sv" %}Här får du fasta tips för hur du kan anpassa samtalet till olika kommunikationsstilar.{% else %}These fixed suggestions show how you can adapt your communication to different styles.{% endif %}</p>
     </div>
 
@@ -52,11 +52,11 @@
           <h4>{{ style.title }}</h4>
           <p class="communication-styles-report__other-description">{% if communication_language|slice:":2" == "sv" %}{{ style.communication_report_copy.others.sv.description }}{% else %}{{ style.communication_report_copy.others.en.description }}{% endif %}</p>
           <div class="communication-styles-report__other-detail">
-            <h5>{% if communication_language|slice:":2" == "sv" %}Du kan bygga förtroende genom att{% else %}You can build trust by{% endif %}</h5>
+            <h5>{% if communication_language|slice:":2" == "sv" %}Så kan du bygga förtroende{% else %}How you can build trust{% endif %}</h5>
             <p>{% if communication_language|slice:":2" == "sv" %}{{ style.communication_report_copy.others.sv.build_trust }}{% else %}{{ style.communication_report_copy.others.en.build_trust }}{% endif %}</p>
           </div>
           <div class="communication-styles-report__other-detail">
-            <h5>{% if communication_language|slice:":2" == "sv" %}Du kan skapa skav om du{% else %}You can create friction by{% endif %}</h5>
+            <h5>{% if communication_language|slice:":2" == "sv" %}Det här kan skapa irritation{% else %}What may cause irritation{% endif %}</h5>
             <p>{% if communication_language|slice:":2" == "sv" %}{{ style.communication_report_copy.others.sv.friction }}{% else %}{{ style.communication_report_copy.others.en.friction }}{% endif %}</p>
           </div>
         </article>
