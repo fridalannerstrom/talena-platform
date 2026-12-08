@@ -1,50 +1,162 @@
 .communication-styles-report {
   display: grid;
-  gap: 1.15rem;
+  gap: 1.5rem;
 }
 
 .communication-styles-report__header {
-  margin-bottom: .15rem;
+  margin-bottom: -.2rem;
 }
 
 .communication-styles-report__title {
   margin: 0;
   color: var(--talena-ink);
-  font-size: clamp(1.45rem, 2.4vw, 2rem);
+  font-size: clamp(1.55rem, 2.5vw, 2.1rem);
   font-weight: 720;
   line-height: 1.15;
 }
 
-.communication-styles-report__intro {
-  padding: 1rem 1.1rem;
+.communication-styles-report__self,
+.communication-styles-report__others {
+  padding: 1.15rem;
+  border: 1px solid var(--talena-border);
+  border-radius: 14px;
+}
+
+.communication-styles-report__self {
+  background: #fcf8f6;
+}
+
+.communication-styles-report__section-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  margin: 0 .1rem 1rem;
+}
+
+.communication-styles-report__section-heading h3,
+.communication-styles-report__others-heading h3 {
+  margin: 0;
+  color: var(--talena-ink);
+  font-size: 1.12rem;
+  font-weight: 720;
+  line-height: 1.25;
+}
+
+.communication-styles-report__section-heading p,
+.communication-styles-report__others-heading p {
+  max-width: 900px;
+  margin: .25rem 0 0;
+  color: var(--talena-text-muted);
+  font-size: .82rem;
+  line-height: 1.55;
+}
+
+.communication-styles-report__self-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .75rem;
+}
+
+.communication-styles-report__self-card,
+.communication-styles-report__other-card {
+  min-width: 0;
   border: 1px solid var(--talena-border);
   border-radius: 12px;
-  background: #faf9f7;
+  background: rgba(255, 255, 255, .76);
 }
 
-.communication-styles-report__intro h3 {
-  margin: 0 0 .35rem;
+.communication-styles-report__self-card {
+  display: grid;
+  align-content: start;
+  gap: .55rem;
+  padding: .8rem;
+}
+
+.communication-styles-report__self-card > h4,
+.communication-styles-report__other-card > h4 {
+  margin: 0;
   color: var(--talena-ink);
-  font-size: .9rem;
-  font-weight: 700;
+  font-size: 1rem;
+  font-weight: 720;
+  line-height: 1.25;
 }
 
-.communication-styles-report__intro p,
-.communication-styles-report__copy p,
-.communication-styles-report__note {
+.communication-styles-report__self-detail {
+  padding: .62rem .68rem;
+  border-radius: 9px;
+  background: #f7f4f1;
+}
+
+.communication-styles-report__self-detail h5,
+.communication-styles-report__other-detail h5 {
+  margin: 0 0 .12rem;
+  color: var(--talena-ink);
+  font-size: .75rem;
+  font-weight: 720;
+  line-height: 1.35;
+}
+
+.communication-styles-report__self-detail p,
+.communication-styles-report__other-detail p {
   margin: 0;
   color: var(--talena-text-muted);
-  font-size: .78rem;
-  line-height: 1.6;
+  font-size: .76rem;
+  line-height: 1.5;
 }
 
-.communication-styles-report__limited {
-  margin: .8rem 0 0;
-  padding: .7rem .75rem;
-  border-radius: 9px;
+.communication-styles-report__no-prominent {
+  margin: 0;
+  padding: .85rem;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--talena-text-muted);
+  font-size: .8rem;
+  line-height: 1.55;
+}
+
+.communication-styles-report__others {
+  background: #f5f8f5;
+}
+
+.communication-styles-report__others-heading {
+  margin: 0 .1rem 1rem;
+}
+
+.communication-styles-report__others-heading h3 {
+  font-size: clamp(1.2rem, 2vw, 1.45rem);
+}
+
+.communication-styles-report__others-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .7rem;
+}
+
+.communication-styles-report__other-card {
+  padding: .8rem;
+  background: rgba(255, 255, 255, .82);
+}
+
+.communication-styles-report__other-description {
+  margin: .2rem 0 .55rem;
+  color: var(--talena-text-muted);
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+.communication-styles-report__other-detail {
+  margin-top: .45rem;
+  padding: .56rem .65rem;
+  border-radius: 8px;
+  background: #f1f4f0;
+}
+
+.communication-styles-report__note {
+  margin: -.35rem 0 0;
+  padding: .75rem .9rem;
   background: #faf9f7;
   color: var(--talena-text-muted);
-  font-size: .72rem;
+  font-size: .76rem;
   line-height: 1.55;
 }
 
@@ -77,143 +189,20 @@
   line-height: 1.6;
 }
 
-.communication-styles-report__list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .85rem;
-}
-
-.communication-styles-report__card {
-  min-width: 0;
-  padding: 1rem;
-  border: 1px solid var(--talena-border);
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: var(--talena-shadow-xs);
-}
-
-.communication-styles-report__card-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: .75rem;
-}
-
-.communication-styles-report__eyebrow {
-  display: block;
-  margin-bottom: .15rem;
-  color: var(--talena-text-subtle);
-  font-size: .62rem;
-  font-weight: 700;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-}
-
-.communication-styles-report__card-heading h3 {
-  margin: 0;
-  color: var(--talena-ink);
-  font-size: .98rem;
-  font-weight: 710;
-}
-
-.communication-styles-report__score {
-  flex: 0 0 auto;
-  color: var(--talena-text-muted);
-  font-size: .74rem;
-  font-weight: 700;
-}
-
-.communication-styles-report__scale {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: .22rem;
-  margin-top: .75rem;
-}
-
-.communication-styles-report__scale span {
-  height: 7px;
-  border-radius: 99px;
-  background: #efedeb;
-}
-
-.communication-styles-report__scale span.is-filled {
-  background: var(--team-style-accent, #dfaaa2);
-}
-
-.communication-styles-report__scale span.is-marker {
-  outline: 2px solid #fff;
-  box-shadow: 0 0 0 2px var(--team-style-marker, #bd8179);
-}
-
-.communication-styles-report__scale-labels {
-  display: flex;
-  justify-content: space-between;
-  margin-top: .25rem;
-  color: var(--talena-text-subtle);
-  font-size: .62rem;
-}
-
-.communication-styles-report__copy {
-  margin-top: .85rem;
-  padding-top: .75rem;
-  border-top: 1px solid var(--talena-border);
-}
-
-.communication-styles-report__copy h4 {
-  margin: 0 0 .3rem;
-  color: var(--talena-ink);
-  font-size: .76rem;
-  font-weight: 700;
-}
-
-.communication-styles-report__tips {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: .45rem;
-  margin-top: .75rem;
-}
-
-.communication-styles-report__tip {
-  min-width: 0;
-  padding: .65rem .75rem;
-  border: 1px solid var(--talena-border);
-  border-radius: 9px;
-  background: #faf9f7;
-}
-
-.communication-styles-report__tip h4 {
-  display: flex;
-  align-items: center;
-  gap: .35rem;
-  margin: 0 0 .3rem;
-  color: var(--talena-ink);
-  font-size: .7rem;
-  font-weight: 700;
-}
-
-.communication-styles-report__tip h4 svg {
-  flex: 0 0 auto;
-  width: 14px;
-  height: 14px;
-  color: var(--talena-coral-strong);
-}
-
-.communication-styles-report__tip p {
-  margin: 0;
-  color: var(--talena-text-muted);
-  font-size: .72rem;
-  line-height: 1.55;
-}
-
-.communication-styles-report__note {
-  padding: .8rem 1rem;
-  border-left: 3px solid var(--talena-coral-strong);
-  background: #faf9f7;
+@media (max-width: 991.98px) {
+  .communication-styles-report__self-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 767.98px) {
-  .communication-styles-report__list {
-    grid-template-columns: 1fr;
+  .communication-styles-report__self,
+  .communication-styles-report__others {
+    padding: .8rem;
   }
 
+  .communication-styles-report__self-list,
+  .communication-styles-report__others-list {
+    grid-template-columns: 1fr;
+  }
 }
