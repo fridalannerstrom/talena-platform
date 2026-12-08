@@ -130,6 +130,7 @@ from apps.processes.services.send_tests import send_assessments_and_emails
 User = get_user_model()
 
 from apps.accounts.utils.org_units import (
+    generate_org_unit_code,
     get_or_create_main_org_unit,
     ensure_user_has_default_orgunit,
 )
@@ -2193,7 +2194,11 @@ def company_account_structure(request, pk):
             if orgunit_form.is_valid():
                 unit = orgunit_form.save(commit=False)
                 unit.company = company
-                unit.save()
+                with transaction.atomic():
+                    company = Company.objects.select_for_update().get(pk=company.pk)
+                    unit.company = company
+                    unit.unit_code = generate_org_unit_code(company, unit.name)
+                    unit.save()
                 messages.success(request, f"Enhet '{unit.name}' skapad.")
                 return redirect("accounts:company_account_structure", pk=company.pk)
             messages.error(request, "Kunde inte skapa enhet. Kontrollera fälten.")
@@ -2201,6 +2206,7 @@ def company_account_structure(request, pk):
     return render(request, "admin/accounts/companies/company_account_structure.html", {
         "company": company,
         "orgunit_form": orgunit_form,
+        "existing_unit_codes": list(all_units.values_list("unit_code", flat=True)),
         "root_units": root_units,
         "children_map": children_map,
         "active": "structure",
