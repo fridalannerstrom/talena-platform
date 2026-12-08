@@ -1,97 +1,66 @@
 {% load i18n %}
 {% get_current_language as communication_language %}
 
-<section class="communication-styles-report" aria-label="{% if communication_language|slice:":2" == "sv" %}Kommunikationsstilar i teamet{% else %}Communication styles in the team{% endif %}">
-  {% if team_style_profile.available %}
-    <header class="communication-styles-report__header">
-      <div class="communication-styles-report__heading">
-        <div class="insight-summary-kicker">{% if communication_language|slice:":2" == "sv" %}Team{% else %}Team{% endif %}</div>
-        <h2 class="communication-styles-report__title">{% if communication_language|slice:":2" == "sv" %}Kommunikationsstilar i teamet{% else %}Communication styles in the team{% endif %}</h2>
+<section class="communication-styles-report" aria-label="{% if communication_language|slice:":2" == "sv" %}Kommunikationsstilar{% else %}Communication styles{% endif %}">
+  <header class="communication-styles-report__header">
+    <div class="communication-styles-report__heading">
+      <div class="insight-summary-kicker">{% if communication_language|slice:":2" == "sv" %}Kommunikation{% else %}Communication{% endif %}</div>
+      <h2 class="communication-styles-report__title">{% if communication_language|slice:":2" == "sv" %}Kommunikationsstilar{% else %}Communication styles{% endif %}</h2>
+    </div>
+  </header>
+
+  <section class="communication-styles-report__self" aria-labelledby="communication-styles-self-title">
+    <div class="communication-styles-report__section-heading">
+      <h3 id="communication-styles-self-title">{% if communication_language|slice:":2" == "sv" %}Så kommunicerar andra bäst med dig{% else %}How others can best communicate with you{% endif %}</h3>
+      <p>{% if communication_language|slice:":2" == "sv" %}Råden utgår från dina tre mest framträdande kommunikationsstilar.{% else %}The suggestions are based on your three most prominent communication styles.{% endif %}</p>
+    </div>
+
+    {% if team_style_profile.top_styles %}
+      <div class="communication-styles-report__self-list">
+        {% for style in team_style_profile.top_styles %}
+          <article class="communication-styles-report__self-card team-style-profile-card--{{ style.quadrant_key }}">
+            <h4>{{ style.title }}</h4>
+            <div class="communication-styles-report__self-detail">
+              <h5>{% if communication_language|slice:":2" == "sv" %}Så kan det märkas hos dig{% else %}How it may show up in you{% endif %}</h5>
+              <p>{% if communication_language|slice:":2" == "sv" %}{{ style.communication_report_copy.profile.sv.description }}{% else %}{{ style.communication_report_copy.profile.en.description }}{% endif %}</p>
+            </div>
+            <div class="communication-styles-report__self-detail">
+              <h5>{% if communication_language|slice:":2" == "sv" %}Förtroendet stärks när andra{% else %}Trust grows when others{% endif %}</h5>
+              <p>{% if communication_language|slice:":2" == "sv" %}{{ style.communication_report_copy.profile.sv.build_trust }}{% else %}{{ style.communication_report_copy.profile.en.build_trust }}{% endif %}</p>
+            </div>
+            <div class="communication-styles-report__self-detail">
+              <h5>{% if communication_language|slice:":2" == "sv" %}Det kan skapa skav när andra{% else %}It may create friction when others{% endif %}</h5>
+              <p>{% if communication_language|slice:":2" == "sv" %}{{ style.communication_report_copy.profile.sv.irritation }}{% else %}{{ style.communication_report_copy.profile.en.irritation }}{% endif %}</p>
+            </div>
+          </article>
+        {% endfor %}
       </div>
-    </header>
+    {% else %}
+      <p class="communication-styles-report__no-prominent">{% if communication_language|slice:":2" == "sv" %}De tre främsta stilarna visas när det finns teamstilsresultat från ett personlighetstest.{% else %}Your top three styles appear when Personality team-style results are available.{% endif %}</p>
+    {% endif %}
+  </section>
 
-    <section class="communication-styles-report__intro" aria-labelledby="communication-styles-intro-title">
-      <h3 id="communication-styles-intro-title">{% if communication_language|slice:":2" == "sv" %}Så kan du kommunicera med kandidaten{% else %}How to communicate with the candidate{% endif %}</h3>
-      <p>
-        {% if communication_language|slice:":2" == "sv" %}
-          Beskrivningen visar hur kandidaten kan tänkas kommunicera utifrån sina teamstilsresultat. Råden ger förslag på hur du kan kommunicera med och skapa förtroende hos kandidaten. Texterna är generella för respektive teamstil, inte individuellt skrivna. Råd visas bara när teamstilen är framträdande (4–5 av 5).
-        {% else %}
-          The description shows how the candidate may communicate based on their team-style results. The advice suggests ways you can communicate with the candidate and build trust. The text is general for each team style, not written specifically for the candidate. Advice is shown only when the style is prominent (4–5 out of 5).
-        {% endif %}
-      </p>
-    </section>
+  <section class="communication-styles-report__others" aria-labelledby="communication-styles-others-title">
+    <div class="communication-styles-report__others-heading">
+      <h3 id="communication-styles-others-title">{% if communication_language|slice:":2" == "sv" %}När du kommunicerar med andra{% else %}When you communicate with others{% endif %}</h3>
+      <p>{% if communication_language|slice:":2" == "sv" %}Här får du fasta tips för hur du kan anpassa samtalet till olika kommunikationsstilar.{% else %}These fixed suggestions show how you can adapt your communication to different styles.{% endif %}</p>
+    </div>
 
-    <div class="communication-styles-report__list">
-      {% for style in team_style_profile.styles %}
-        <article class="communication-styles-report__card team-style-profile-card--{{ style.quadrant_key }}">
-          <div class="communication-styles-report__card-heading">
-            <div>
-              <span class="communication-styles-report__eyebrow">{% if communication_language|slice:":2" == "sv" %}Teamstil{% else %}Team style{% endif %}</span>
-              <h3>{{ style.title }}</h3>
-            </div>
-            <span class="communication-styles-report__score">{{ style.display_value }} / 5</span>
+    <div class="communication-styles-report__others-list">
+      {% for style in team_style_profile.communication_report_styles %}
+        <article class="communication-styles-report__other-card team-style-profile-card--{{ style.quadrant_key }}">
+          <h4>{{ style.title }}</h4>
+          <p class="communication-styles-report__other-description">{% if communication_language|slice:":2" == "sv" %}{{ style.communication_report_copy.others.sv.description }}{% else %}{{ style.communication_report_copy.others.en.description }}{% endif %}</p>
+          <div class="communication-styles-report__other-detail">
+            <h5>{% if communication_language|slice:":2" == "sv" %}Du kan bygga förtroende genom att{% else %}You can build trust by{% endif %}</h5>
+            <p>{% if communication_language|slice:":2" == "sv" %}{{ style.communication_report_copy.others.sv.build_trust }}{% else %}{{ style.communication_report_copy.others.en.build_trust }}{% endif %}</p>
           </div>
-
-          <div class="communication-styles-report__scale" aria-hidden="true">
-            {% for segment in style.scale_segments %}
-              <span class="{% if segment <= style.display_value %}is-filled{% endif %}{% if segment == style.display_value %} is-marker{% endif %}"></span>
-            {% endfor %}
+          <div class="communication-styles-report__other-detail">
+            <h5>{% if communication_language|slice:":2" == "sv" %}Du kan skapa skav om du{% else %}You can create friction by{% endif %}</h5>
+            <p>{% if communication_language|slice:":2" == "sv" %}{{ style.communication_report_copy.others.sv.friction }}{% else %}{{ style.communication_report_copy.others.en.friction }}{% endif %}</p>
           </div>
-          <div class="communication-styles-report__scale-labels">
-            {% if communication_language|slice:":2" == "sv" %}
-              <span>Mindre framträdande</span><span>Mer framträdande</span>
-            {% else %}
-              <span>Less prominent</span><span>More prominent</span>
-            {% endif %}
-          </div>
-
-          {% if style.relevance.key == "prominent" %}
-            <div class="communication-styles-report__copy">
-              <h4>{% if communication_language|slice:":2" == "sv" %}Generell kommunikationstendens för stilen{% else %}General communication tendency for this style{% endif %}</h4>
-              <p>{{ style.communication_tendency }}</p>
-            </div>
-
-            <div class="communication-styles-report__tips">
-              <section class="communication-styles-report__tip">
-                <h4>
-                  <i data-feather="shield" aria-hidden="true"></i>
-                  {% if communication_language|slice:":2" == "sv" %}Bygg förtroende genom att{% else %}Build trust by{% endif %}
-                </h4>
-                <p>{{ style.build_trust }}</p>
-              </section>
-              <section class="communication-styles-report__tip">
-                <h4>
-                  <i data-feather="x-circle" aria-hidden="true"></i>
-                  {% if communication_language|slice:":2" == "sv" %}Försök undvika{% else %}Try to avoid{% endif %}
-                </h4>
-                <p>{{ style.avoid }}</p>
-              </section>
-            </div>
-          {% else %}
-            <p class="communication-styles-report__limited">
-              {% if style.relevance.key == "situational" %}
-                {% if communication_language|slice:":2" == "sv" %}Den här teamstilen ligger ungefär i mitten. Därför visas inga särskilda råd för den.{% else %}This team style is around the middle of the profile, so no specific advice is shown for it.{% endif %}
-              {% else %}
-                {% if communication_language|slice:":2" == "sv" %}Den här teamstilen är mindre framträdande i resultatet. Därför visas inga råd för den.{% else %}This team style is less prominent in the results, so no advice is shown for it.{% endif %}
-              {% endif %}
-            </p>
-          {% endif %}
         </article>
       {% endfor %}
     </div>
-
-    <p class="communication-styles-report__note">
-      {% if communication_language|slice:":2" == "sv" %}
-        Resultatet beskriver möjliga preferenser, inte ett fast beteende. Teamrapporten visar teamstilsprofilen; den här rapporten fördjupar hur stilarna kan ta sig uttryck i kommunikationen inom ett team.
-      {% else %}
-        The result describes possible preferences, not fixed behaviour. The Team report shows the team-style profile; this report explores how those styles may show up in communication within a team.
-      {% endif %}
-    </p>
-  {% else %}
-    <div class="communication-styles-report__empty">
-      <i data-feather="message-circle" aria-hidden="true"></i>
-      <h3>{% if communication_language|slice:":2" == "sv" %}Kommunikationsstilar är inte tillgängliga ännu{% else %}Communication styles are not available yet{% endif %}</h3>
-      <p>{% if communication_language|slice:":2" == "sv" %}Ett personlighetstest med teamstilsresultat behövs för att visa hur teamstilar kan hänga ihop med kommunikation i ett team.{% else %}A Personality assessment with team-style results is needed to show how styles may relate to communication in a team.{% endif %}</p>
-    </div>
-  {% endif %}
+  </section>
 </section>
