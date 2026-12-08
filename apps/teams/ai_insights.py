@@ -40,8 +40,10 @@ def _individual_team_style_results(member_profiles, language):
             if score.get("score") is not None
         ]
         missing_styles = [
-            TEAM_STYLE_LABELS.get(style, {}).get(language, style)
-            for style in (score.get("style") for score in member.get("scores") or [])
+            TEAM_STYLE_LABELS.get(
+                score.get("style"), {}
+            ).get(language, score.get("style"))
+            for score in member.get("scores") or []
             if score.get("score") is None
         ]
         results.append({
