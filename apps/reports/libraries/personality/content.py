@@ -19,13 +19,15 @@ def _indicator(
     score_4_7,
     score_8,
     score_9_10,
+    low_pole=None,
+    high_pole=None,
 ):
-    """Build one indicator entry without duplicating pole text."""
+    """Build an indicator entry with optional source-specific pole labels."""
     return {
         "label_sv": label_sv,
         "label_en": label_en,
-        "low_pole": score_1_2,
-        "high_pole": score_9_10,
+        "low_pole": low_pole or score_1_2,
+        "high_pole": high_pole or score_9_10,
         "score_texts": {
             "1_2": score_1_2,
             "3": score_3,
@@ -479,6 +481,10 @@ INDICATOR_PROFILE_CONTENT = {
     "Teamwork": _indicator(
         label_sv="Grupparbete",
         label_en="Teamwork",
+        low_pole=_localized(
+            "Föredrar att arbeta oberoende av andra",
+            "Prefers to work independently from others.",
+        ),
         score_1_2=_localized(
             "Ointresserad av arbetsuppgifter som kräver grupparbete.",
             "Is uninterested in tasks that require teamwork."
@@ -512,6 +518,10 @@ INDICATOR_PROFILE_CONTENT = {
     "Agreeableness": _indicator(
         label_sv="Tillmötesgående",
         label_en="Agreeableness",
+        high_pole=_localized(
+            "Tillmötesgående och tycker det är lätt att samarbeta med andra",
+            "Agreeable and finds it easy to get along with others.",
+        ),
         score_1_2=_localized(
             "Säger sannolikt ifrån vid meningsskiljaktigheter",
             (
@@ -1335,6 +1345,10 @@ INDICATOR_PROFILE_CONTENT = {
     "Planning and Organising": _indicator(
         label_sv="Planering och organisering",
         label_en="Planning and Organising",
+        low_pole=_localized(
+            "Använder hellre ett spontant tillvägagångssätt än att planera i förväg",
+            "Spontaneous in approach rather than planning in advance.",
+        ),
         score_1_2=_localized(
             "Använder hellre ett spontant tillvägagångssätt än att planera i förväg",
             "Prefers a flexible approach rather than planning tasks in advance."
@@ -2401,6 +2415,10 @@ INDICATOR_PROFILE_CONTENT = {
     "Avoiding Attention": _indicator(
         label_sv="Undviker uppmärksamhet",
         label_en="Avoiding Attention",
+        high_pole=_localized(
+            "Undviker att stå i centrum i grupper",
+            "Avoids being the centre of attention in a group.",
+        ),
         score_1_2=_localized(
             "Gillar att prata om sina egna framgångar",
             (
@@ -2589,6 +2607,14 @@ INDICATOR_PROFILE_CONTENT = {
     "Controlling Stress": _indicator(
         label_sv="Stresshantering",
         label_en="Controlling Stress",
+        low_pole=_localized(
+            "Har en tendens att visa känslor i påfrestande situationer",
+            "Tends to show feelings readily under pressure.",
+        ),
+        high_pole=_localized(
+            "Kan behärska sig vid påfrestningar",
+            "Able to control feelings when under pressure.",
+        ),
         score_1_2=_localized(
             "Visar sina känslor och blir ängslig vid påfrestningar",
             "May readily show emotion in stressful and challenging situations."
@@ -2628,6 +2654,14 @@ INDICATOR_PROFILE_CONTENT = {
     "Calm": _indicator(
         label_sv="Lugn",
         label_en="Calm",
+        low_pole=_localized(
+            "Uppvisar regelbundet viss ängslan för andra",
+            "Regularly shows some anxiety to others.",
+        ),
+        high_pole=_localized(
+            "Brukar behålla lugnet i de flesta situationer",
+            "Tends to remain calm in most situations.",
+        ),
         score_1_2=_localized(
             "Har en tendens att visa känslor i påfrestande situationer",
             (
