@@ -95,6 +95,7 @@
   font-size: .75rem;
   font-weight: 720;
   line-height: 1.35;
+  text-wrap: balance;
 }
 
 .communication-styles-report__self-detail p,
