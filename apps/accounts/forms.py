@@ -95,15 +95,13 @@ class OrgUnitForm(forms.ModelForm):
 
     class Meta:
         model = OrgUnit
-        fields = ["name", "unit_code", "parent"]
+        fields = ["name", "parent"]
         widgets = {
             "name": forms.TextInput(attrs={"class": "form-control", "placeholder": "T.ex. District 12"}),
-            "unit_code": forms.TextInput(attrs={"class": "form-control", "placeholder": "T.ex. D12"}),
             "parent": forms.Select(attrs={"class": "form-select"}),
         }
         labels = {
             "name": "Enhetsnamn",
-            "unit_code": "Enhetskod",
             "parent": "Överliggande enhet (valfritt)",
         }
 
