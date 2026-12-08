@@ -19,13 +19,15 @@ def _indicator(
     score_4_7,
     score_8,
     score_9_10,
+    low_pole=None,
+    high_pole=None,
 ):
-    """Build one indicator entry without duplicating pole text."""
+    """Build an indicator entry with optional source-specific pole labels."""
     return {
         "label_sv": label_sv,
         "label_en": label_en,
-        "low_pole": score_1_2,
-        "high_pole": score_9_10,
+        "low_pole": low_pole or score_1_2,
+        "high_pole": high_pole or score_9_10,
         "score_texts": {
             "1_2": score_1_2,
             "3": score_3,
@@ -479,6 +481,10 @@ INDICATOR_PROFILE_CONTENT = {
     "Teamwork": _indicator(
         label_sv="Grupparbete",
         label_en="Teamwork",
+        low_pole=_localized(
+            "Föredrar att arbeta oberoende av andra",
+            "Prefers to work independently from others.",
+        ),
         score_1_2=_localized(
             "Ointresserad av arbetsuppgifter som kräver grupparbete.",
             "Is uninterested in tasks that require teamwork."
@@ -512,6 +518,10 @@ INDICATOR_PROFILE_CONTENT = {
     "Agreeableness": _indicator(
         label_sv="Tillmötesgående",
         label_en="Agreeableness",
+        high_pole=_localized(
+            "Tillmötesgående och tycker det är lätt att samarbeta med andra",
+            "Agreeable and finds it easy to get along with others.",
+        ),
         score_1_2=_localized(
             "Säger sannolikt ifrån vid meningsskiljaktigheter",
             (
@@ -1335,6 +1345,10 @@ INDICATOR_PROFILE_CONTENT = {
     "Planning and Organising": _indicator(
         label_sv="Planering och organisering",
         label_en="Planning and Organising",
+        low_pole=_localized(
+            "Använder ett spontant tillvägagångssätt hellre än att planera i förväg",
+            "Spontaneous in approach rather than planning in advance.",
+        ),
         score_1_2=_localized(
             "Använder hellre ett spontant tillvägagångssätt än att planera i förväg",
             "Prefers a flexible approach rather than planning tasks in advance."
@@ -2401,6 +2415,10 @@ INDICATOR_PROFILE_CONTENT = {
     "Avoiding Attention": _indicator(
         label_sv="Undviker uppmärksamhet",
         label_en="Avoiding Attention",
+        high_pole=_localized(
+            "Undviker att stå i centrum i grupper",
+            "Avoids being the centre of attention in a group.",
+        ),
         score_1_2=_localized(
             "Gillar att prata om sina egna framgångar",
             (
@@ -2589,6 +2607,14 @@ INDICATOR_PROFILE_CONTENT = {
     "Controlling Stress": _indicator(
         label_sv="Stresshantering",
         label_en="Controlling Stress",
+        low_pole=_localized(
+            "Har en tendens att visa känslor i påfrestande situationer",
+            "Tends to show feelings readily under pressure.",
+        ),
+        high_pole=_localized(
+            "Kan behärska sig vid påfrestningar",
+            "Able to control feelings when under pressure.",
+        ),
         score_1_2=_localized(
             "Visar sina känslor och blir ängslig vid påfrestningar",
             "May readily show emotion in stressful and challenging situations."
@@ -2628,6 +2654,14 @@ INDICATOR_PROFILE_CONTENT = {
     "Calm": _indicator(
         label_sv="Lugn",
         label_en="Calm",
+        low_pole=_localized(
+            "Uppvisar regelbundet viss ängslan för andra",
+            "Regularly shows some anxiety to others.",
+        ),
+        high_pole=_localized(
+            "Brukar behålla lugnet i de flesta situationer",
+            "Tends to remain calm in most situations.",
+        ),
         score_1_2=_localized(
             "Har en tendens att visa känslor i påfrestande situationer",
             (
@@ -2871,3 +2905,231 @@ INDICATOR_PROFILE_CONTENT = {
     ),
 
 }
+
+
+# English indicator pole labels from the SOVA Trait and Indicator Profile.
+# These are kept separate from score-band interpretations because the two
+# sections use different wording in the source report.
+ENGLISH_INDICATOR_POLES = {
+    "Sensitivity": (
+        "Avoids letting other people's feelings influence their actions.",
+        "Shows sensitivity to the needs of others.",
+    ),
+    "Teamwork": (
+        "Prefers to work independently from others.",
+        "Prefers working as part of a group.",
+    ),
+    "Agreeableness": (
+        "Likely to express themselves if they disagree with others.",
+        "Agreeable and finds it easy to get along with others.",
+    ),
+    "Tolerance": (
+        "Finds it challenging to tolerate others' imperfections.",
+        "Empathises with other people and is tolerant of them.",
+    ),
+    "Listening": (
+        "Can find it tiring to listen to others talk about their problems.",
+        "Enjoys listening to others and hearing their perspective.",
+    ),
+    "Warmth": (
+        "Takes time to build rapport and connection with others.",
+        "Builds rapport and shows warmth towards others.",
+    ),
+    "Developing Others": (
+        "Prefers to let people develop independently.",
+        "Enjoys helping others develop and grow.",
+    ),
+    "Helpfulness": (
+        "Firm in their expectations of others.",
+        "Helpful and supportive to others.",
+    ),
+    "Considerate": (
+        "Focused on tasks at hand rather than investing time in supporting others.",
+        "Invests time and anticipates how they can best support others.",
+    ),
+    "Open Communication": (
+        "Prefers to communicate with people similar to themselves.",
+        "Comfortable communicating with a wide range of people.",
+    ),
+    "Building Networks": (
+        "Focuses on a close group of trusted friends and colleagues.",
+        "Builds a wide network of people they can rely on.",
+    ),
+    "Initiating Contact": (
+        "May be uncomfortable initiating contact with new people.",
+        "Enjoys initiating contact with new people.",
+    ),
+    "Energetic": (
+        "Prefers to work at a steady and measured pace.",
+        "Driven and looks for many activities to undertake.",
+    ),
+    "Enthusiastic": (
+        "Considered and deliberate in taking action.",
+        "Enthusiastic and quick to take action.",
+    ),
+    "Risk Appetite": (
+        "Shows caution and considers all possibilities before acting.",
+        "Makes decisions quickly and readily takes risks.",
+    ),
+    "Persuading": (
+        "Can feel uncomfortable having to persuade others to their viewpoint.",
+        "Enjoys persuading and convincing others.",
+    ),
+    "Desire to Lead": (
+        "Follows instructions and is comfortable following the lead of others.",
+        "Likes to take the lead in most situations.",
+    ),
+    "Assertive": (
+        "Careful not to assert their views on others.",
+        "Confident and assertive in expressing views and opinions.",
+    ),
+    "Competitive": (
+        "Avoids situations that involve competing with others.",
+        "Competitive and focused on winning.",
+    ),
+    "Challenge": (
+        "Prefers a flexible approach rather than pursuing defined goals.",
+        "Highly motivated by challenging goals.",
+    ),
+    "Self-Discipline": (
+        "May become distracted from pursuing specific goals.",
+        "Self-disciplined and focused in pursuit of goals.",
+    ),
+    "Planning and Organising": (
+        "Spontaneous in approach rather than planning in advance.",
+        "Carefully plans and organises tasks.",
+    ),
+    "Attention to Detail": (
+        "May become easily bored by detailed tasks.",
+        "Shows attention to detail and is focused on accuracy.",
+    ),
+    "Keeping Promises": (
+        "Tolerant of small mistakes or changing timelines.",
+        "Delivers on commitments to others.",
+    ),
+    "Data Focus": (
+        "Shows less interest in working with statistics and data.",
+        "Enjoys working with statistics and data to help solve problems.",
+    ),
+    "Evaluating": (
+        "May be disinterested in tasks requiring critical analysis.",
+        "Comfortable critically evaluating most situations.",
+    ),
+    "Analysing Problems": (
+        "Takes an intuitive approach to solving problems.",
+        "Takes an analytical approach to solving problems.",
+    ),
+    "Strategic Thinking": (
+        "Prefers working with operational details rather than complex problems.",
+        "Enjoys finding solutions to complex problems.",
+    ),
+    "Conceptual": (
+        "Focused on practical details rather than conceptual ideas.",
+        "Conceptual in approach and enjoys exploring multiple perspectives.",
+    ),
+    "Curiosity": (
+        "May be disinterested in having to learn about new approaches.",
+        "Shows curiosity to learn about new approaches and techniques.",
+    ),
+    "Innovating": (
+        "Prefers to use tried and tested methods to solve problems.",
+        "Enjoys finding innovative ways to solve problems.",
+    ),
+    "Generating Ideas": (
+        "May find it challenging to generate new ideas or solutions.",
+        "Comfortable generating new ideas and solutions.",
+    ),
+    "Experimenting": (
+        "Tends to stick to existing approaches.",
+        "Readily experiments with different approaches.",
+    ),
+    "Adapting to Change": (
+        "May take time to adapt to new situations.",
+        "Adapts quickly to new challenges.",
+    ),
+    "Flexible": (
+        "Takes a firm viewpoint in most situations.",
+        "Takes a flexible view as situations change.",
+    ),
+    "Variety": (
+        "Prefers a stable and predictable pattern of activity.",
+        "Prefers a lot of variety and may become bored by routine.",
+    ),
+    "Adhering to Rules": (
+        "Bends or breaks rules when needed to get things done.",
+        "Careful to adhere closely to rules and guidelines.",
+    ),
+    "Candid": (
+        "Prefers to be less direct in their communication with others.",
+        "Candid and frank in communicating their views to others.",
+    ),
+    "Earnest": (
+        "Comfortable flattering others to help achieve a goal.",
+        "Tends to be very clear in their views of people and earnest in their approach.",
+    ),
+    "Egalitarian": (
+        "Prefers their status to be respected by others.",
+        "Prefers to be treated the same as others regardless of status.",
+    ),
+    "Collective": (
+        "Enjoys having their qualities recognised by others.",
+        "Prefers to be part of the group rather than receive special recognition.",
+    ),
+    "Avoiding Status": (
+        "Expects to be acknowledged for their status.",
+        "Has little need for their status to be acknowledged by others.",
+    ),
+    "Humble": (
+        "Expects to receive due appreciation from others.",
+        "Sees themselves as no different from others.",
+    ),
+    "Modest": (
+        "Enjoys talking about their successes.",
+        "Modest about their achievements.",
+    ),
+    "Avoiding Attention": (
+        "Comfortable being the centre of attention in a group.",
+        "Avoids being the centre of attention in a group.",
+    ),
+    "Tough Minded": (
+        "Sensitive to criticism from others.",
+        "Tough-minded and not easily affected by criticism.",
+    ),
+    "Recovering": (
+        "Can take some time to bounce back from setbacks.",
+        "Quick to recover from setbacks.",
+    ),
+    "Optimistic": (
+        "Often worries or is pessimistic when things go wrong.",
+        "Responds optimistically to most challenges.",
+    ),
+    "Controlling Stress": (
+        "Tends to show feelings readily under pressure.",
+        "Able to control feelings when under pressure.",
+    ),
+    "Calm": (
+        "Regularly shows some anxiety to others.",
+        "Tends to remain calm in most situations.",
+    ),
+    "Composed": (
+        "May sometimes lose their composure under pressure.",
+        "Stays composed even in emotionally charged situations.",
+    ),
+    "Self-Reliant": (
+        "Likes to have a lot of support from others around them.",
+        "Self-reliant and needs little support from others.",
+    ),
+    "Self-Contained": (
+        "Enjoys sharing their feelings and receiving support from others.",
+        "Prefers to work independently with little need for support.",
+    ),
+    "Thinking Independently": (
+        "Seeks advice and input from others before making decisions.",
+        "Makes decisions independently without needing input from others.",
+    ),
+}
+
+for _indicator_name, (_low_pole_en, _high_pole_en) in ENGLISH_INDICATOR_POLES.items():
+    _indicator_content = INDICATOR_PROFILE_CONTENT[_indicator_name]
+    _indicator_content["low_pole"]["en"] = _low_pole_en
+    _indicator_content["high_pole"]["en"] = _high_pole_en

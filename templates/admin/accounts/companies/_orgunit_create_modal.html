@@ -17,8 +17,11 @@
           </div>
 
           <div class="mb-3">
-            <label class="form-label">Unit code</label>
-            {{ orgunit_form.unit_code }}
+            <label class="form-label" for="orgUnitCodePreview">Unit code preview</label>
+            <input type="text" id="orgUnitCodePreview" class="form-control" readonly>
+            <div class="form-text">
+              Generated from the unit name. If the code already exists, a number is added automatically.
+            </div>
           </div>
 
           <div class="mb-3">
@@ -40,3 +43,40 @@
     </div>
   </div>
 </div>
+
+{{ existing_unit_codes|json_script:"existing-org-unit-codes" }}
+<script>
+  (() => {
+    const nameInput = document.getElementById("id_name");
+    const codePreview = document.getElementById("orgUnitCodePreview");
+    const existingCodesElement = document.getElementById("existing-org-unit-codes");
+    if (!nameInput || !codePreview || !existingCodesElement) return;
+
+    const existingCodes = new Set(
+      JSON.parse(existingCodesElement.textContent).map((code) => code.toUpperCase())
+    );
+
+    function previewCode(name) {
+      const base = name.normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toUpperCase()
+        .replace(/[^A-Z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "") || "UNIT";
+
+      let suffix = 1;
+      let candidate = base.slice(0, 50);
+      while (existingCodes.has(candidate.toUpperCase())) {
+        suffix += 1;
+        const ending = "_" + suffix;
+        candidate = base.slice(0, 50 - ending.length) + ending;
+      }
+      return candidate;
+    }
+
+    const updatePreview = () => {
+      codePreview.value = nameInput.value.trim() ? previewCode(nameInput.value) : "";
+    };
+    nameInput.addEventListener("input", updatePreview);
+    updatePreview();
+  })();
+</script>
