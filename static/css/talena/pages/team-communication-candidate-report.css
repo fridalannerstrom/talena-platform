@@ -87,9 +87,11 @@
 }
 
 .communication-styles-report__self-detail {
-  padding: .62rem .68rem;
-  border-radius: 9px;
-  background: #f7f4f1;
+  padding: .62rem .1rem;
+}
+
+.communication-styles-report__self-detail + .communication-styles-report__self-detail {
+  border-top: 1px solid var(--talena-border);
 }
 
 .communication-styles-report__self-detail h5,
