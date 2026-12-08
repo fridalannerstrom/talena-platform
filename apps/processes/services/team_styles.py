@@ -327,6 +327,221 @@ TEAM_STYLE_CONFIG = [
 ]
 
 
+# All copy below paraphrases only the SOVA report's last two pages. "profile"
+# reverses the interaction advice for the candidate's three highest styles;
+# "others" is the fixed guidance for all eight styles.
+COMMUNICATION_REPORT_COPY = {
+    "connector": {
+        "profile": {
+            "sv": {
+                "description": "Du är vänlig och pratsam, skapar nya kontakter och bygger relationer. Du har ofta bra kontroll över omgivningen.",
+                "build_trust": "visar tydligt vad hen vill, är flexibel och ger dig tid att prata. Hen visar uppskattning för ditt sällskap, frågar hur du mår och låter dig visa dina känslor.",
+                "irritation": "styr eller tar över samtalet, undanhåller information, visar lågt engagemang eller använder en kall eller avfärdande ton.",
+            },
+            "en": {
+                "description": "You are friendly and talkative, make new contacts and build relationships. You often keep a good overview of your surroundings.",
+                "build_trust": "clearly state what they want, are flexible and give you time to talk. They show appreciation for your company, ask how you are and let you express your feelings.",
+                "irritation": "steers or takes over the conversation, withholds information, shows little engagement or uses a cold or dismissive tone.",
+            },
+        },
+        "others": {
+            "sv": {
+                "description": "Personen är ofta vänlig och pratsam, skapar nya kontakter och bygger relationer. Hen har ofta bra kontroll över omgivningen.",
+                "build_trust": "tydligt visa vad du vill, vara flexibel och ge personen tid att prata. Visa uppskattning för personens sällskap, fråga hur personen mår och låt hen visa sina känslor.",
+                "friction": "styra eller ta över samtalet, undanhålla information, visa lågt engagemang eller använda en kall eller avfärdande ton.",
+            },
+            "en": {
+                "description": "This person is often friendly and talkative, makes new contacts and builds relationships. They often keep a good overview of their surroundings.",
+                "build_trust": "clearly state what you want, be flexible and give the person time to talk. Show appreciation for their company, ask how they are and let them express their feelings.",
+                "friction": "steer or take over the conversation, withhold information, show little engagement or use a cold or dismissive tone.",
+            },
+        },
+    },
+    "catalyst": {
+        "profile": {
+            "sv": {
+                "description": "Du är pratsam och impulsiv, använder gärna händerna när du pratar och blandar lätt in känslor. Du är inte alltid så försiktig med tiden.",
+                "build_trust": "visar positivt engagemang, är flexibel och ger dig utrymme för kreativitet. Hen frågar efter dina åsikter och visar att hen uppskattar dina idéer.",
+                "irritation": "kritiserar dina idéer utan att vara konstruktiv, fastnar i många detaljer, fakta och teoretiska diskussioner eller inte visar entusiasm för dina idéer.",
+            },
+            "en": {
+                "description": "You are talkative and impulsive, use your hands when speaking and may bring emotions into the conversation. You are not always careful with time.",
+                "build_trust": "show positive interest, are flexible and make room for your creativity. They ask for your views and show that they like your ideas.",
+                "irritation": "criticise your ideas without being constructive, get caught up in details, facts and theoretical discussions, or show little enthusiasm for your ideas.",
+            },
+        },
+        "others": {
+            "sv": {
+                "description": "Personen kan vara pratsam och impulsiv, använda händerna mycket när hen pratar och lätt blanda in känslor. Hen är inte alltid så försiktig med tiden.",
+                "build_trust": "visa positivt engagemang, vara flexibel och ge utrymme för kreativitet. Fråga efter personens åsikter och visa att du uppskattar idéerna.",
+                "friction": "kritisera personens idéer utan att vara konstruktiv, lägga tid på många detaljer, fakta och teoretiska diskussioner eller inte visa iver över idéerna.",
+            },
+            "en": {
+                "description": "This person may be talkative and impulsive, use their hands a lot when speaking and bring emotions into the conversation. They are not always careful with time.",
+                "build_trust": "show positive interest, be flexible and make room for creativity. Ask for their views and show that you like their ideas.",
+                "friction": "criticise their ideas without being constructive, spend time on many details, facts and theoretical discussions, or show little enthusiasm for their ideas.",
+            },
+        },
+    },
+    "director": {
+        "profile": {
+            "sv": {
+                "description": "Du pratar gärna om uppgiften och strategi. Ibland kan du uppfattas som avlägsen eller oberörd när relationer diskuteras.",
+                "build_trust": "är tydliga, rationella och affärsmässiga. De tar inte upp personliga saker om du inte själv tar initiativet.",
+                "irritation": "inte fokuserar på uppgiften, pratar för mycket om personliga saker eller inte levererar det som efterfrågas.",
+            },
+            "en": {
+                "description": "You talk about the task and enjoy discussing strategy. You may seem distant or unaffected when relationships are discussed.",
+                "build_trust": "are clear, rational and businesslike. They avoid personal topics unless you bring them up.",
+                "irritation": "do not focus on the task, talk too much about personal matters or fail to deliver what is requested.",
+            },
+        },
+        "others": {
+            "sv": {
+                "description": "Personen pratar gärna om uppgiften och strategi. Hen kan uppfattas som avlägsen eller oberörd när relationer diskuteras.",
+                "build_trust": "vara tydlig, affärsmässig och rationell. Ta inte upp personliga saker om personen inte själv tar initiativet.",
+                "friction": "inte fokusera på uppgiften, prata för mycket om personliga saker eller inte leverera det som efterfrågas.",
+            },
+            "en": {
+                "description": "This person talks about the task and enjoys discussing strategy. They may seem distant or unaffected when relationships are discussed.",
+                "build_trust": "be clear, businesslike and rational. Avoid personal topics unless the person brings them up.",
+                "friction": "not focus on the task, talk too much about personal matters or fail to deliver what is requested.",
+            },
+        },
+    },
+    "energiser": {
+        "profile": {
+            "sv": {
+                "description": "Du pratar snabbt, gör ett starkt första intryck och kan vara otålig. Du är ärlig och försöker gärna kontrollera situationen.",
+                "build_trust": "håller ett högt tempo och fokuserar på de viktigaste detaljerna. De visar självförtroende, låter dig vara delaktig i beslut och respekterar din tid.",
+                "irritation": "inte reagerar tillräckligt snabbt, talar långsamt eller försiktigt, pratar om obetydliga saker eller verkar tankspridda.",
+            },
+            "en": {
+                "description": "You speak quickly, make a strong first impression and can be impatient. You are honest and may try to control the situation.",
+                "build_trust": "keep up a fast pace and focus on the most important details. They show confidence, involve you in decisions and respect your time.",
+                "irritation": "do not respond quickly enough, speak slowly or cautiously, talk about unimportant things or seem absent-minded.",
+            },
+        },
+        "others": {
+            "sv": {
+                "description": "Personen pratar snabbt, gör ett starkt första intryck och kan vara otålig. Hen är ärlig och försöker gärna kontrollera situationen.",
+                "build_trust": "hålla ett högt tempo och fokusera på de viktigaste detaljerna. Visa självförtroende, låt personen vara delaktig i beslut och slösa inte personens tid. Fokusera på att vara snabb och effektiv.",
+                "friction": "inte reagera tillräckligt snabbt, tala långsamt eller försiktigt, prata om obetydliga saker eller verka tankspridd.",
+            },
+            "en": {
+                "description": "This person speaks quickly, makes a strong first impression and can be impatient. They are honest and may try to control the situation.",
+                "build_trust": "keep up a fast pace and focus on the most important details. Show confidence, involve them in decisions and respect their time. Be quick and efficient.",
+                "friction": "not respond quickly enough, speak slowly or cautiously, talk about unimportant things or seem absent-minded.",
+            },
+        },
+    },
+    "architect": {
+        "profile": {
+            "sv": {
+                "description": "Du är konkret och handlingsinriktad, frågar hur ni ska gå vidare, delar upp stora strategier och agerar. Du arbetar gärna självständigt utan att behöva leda andra.",
+                "build_trust": "är specifika och visar hur arbetet ska gå till. De har en tydlig plan, pratar om sådant som påverkar gruppen och låter dig ta över när det behövs.",
+                "irritation": "pratar för mycket strategi utan en plan, ändrar kurs efter att arbetet har påbörjats, ändrar villkoren för snabbt eller har orealistiska tidsramar.",
+            },
+            "en": {
+                "description": "You are practical and action-oriented, ask how to move forward, break strategies down and act. You work independently without needing to lead others.",
+                "build_trust": "are specific and show how the work will proceed. They have a clear plan, discuss what affects the group and let you take the lead when appropriate.",
+                "irritation": "talk too much strategy without a plan, change course after work has started, change conditions too quickly or set unrealistic timeframes.",
+            },
+        },
+        "others": {
+            "sv": {
+                "description": "Personen är konkret och handlingsinriktad, frågar hur ni ska gå vidare och delar upp stora strategier i handling. Hen arbetar gärna självständigt och behöver inte leda andra.",
+                "build_trust": "vara specifik och visa hur arbetet ska gå till. Ha en tydlig plan, prata om sådant som påverkar gruppen och ta fram tydliga handlings- och utvecklingsplaner.",
+                "friction": "prata för mycket strategi utan en plan, ändra kurs när arbetet har påbörjats, ändra villkoren för snabbt eller vara orealistisk med tidsramar.",
+            },
+            "en": {
+                "description": "This person is practical and action-oriented, asks how to move forward and turns strategies into action. They work independently and do not need to lead others.",
+                "build_trust": "be specific and show how the work will proceed. Have a clear plan, discuss what affects the group and prepare clear action and development plans.",
+                "friction": "talk too much strategy without a plan, change course after work has started, change conditions too quickly or set unrealistic timeframes.",
+            },
+        },
+    },
+    "harmoniser": {
+        "profile": {
+            "sv": {
+                "description": "Du är tålmodig, bryr dig om hur kollegor mår och kommunicerar så att alla känner sig delaktiga. Du fokuserar på att gruppen ska må bra och är ofta omtänksam.",
+                "build_trust": "visar att de bryr sig, tänker på individerna i gruppen och visar uppskattning. De fokuserar på lojalitet och är tydliga när något är brådskande.",
+                "irritation": "bara fokuserar på uppgiften när relationer skaver, inte engagerar sig personligen, är ovänliga eller föraktfulla eller kräver för mycket av dig när du redan är pressad.",
+            },
+            "en": {
+                "description": "You are patient, care about colleagues and communicate in a way that includes everyone. You focus on the group's wellbeing and are often considerate.",
+                "build_trust": "show that they care, consider individuals in the group and show appreciation. They focus on loyalty and make urgency clear.",
+                "irritation": "focus only on the task when relationships are strained, avoid personal engagement, act in an unfriendly or contemptuous way, or demand too much when you are already under pressure.",
+            },
+        },
+        "others": {
+            "sv": {
+                "description": "Personen är tålmodig och omtänksam. Hen bryr sig om hur kollegor mår, vill att alla ska känna sig delaktiga och fokuserar på att gruppen ska må bra.",
+                "build_trust": "visa att du bryr dig och tänka på individerna i gruppen. Visa uppskattning och fokusera på lojalitet. Var tydlig när något är brådskande.",
+                "friction": "bara fokusera på uppgiften när någon inte mår bra i relationen, inte engagera dig personligen, vara ovänlig eller föraktfull eller kräva för mycket av personer som redan ligger på gränsen.",
+            },
+            "en": {
+                "description": "This person is patient and considerate. They care about colleagues, want everyone to feel included and focus on the group's wellbeing.",
+                "build_trust": "show that you care and consider individuals in the group. Show appreciation and focus on loyalty. Make urgency clear.",
+                "friction": "focus only on the task when someone is struggling in a relationship, avoid personal engagement, act in an unfriendly or contemptuous way, or demand too much from people already at their limit.",
+            },
+        },
+    },
+    "analyst": {
+        "profile": {
+            "sv": {
+                "description": "Du hänvisar till och frågar om fakta och statistik, är försiktig när tillförlitliga uppgifter saknas och använder gester sparsamt. Du granskar kritiskt och kan vara skeptisk till lovord.",
+                "build_trust": "är konkreta och faktainriktade, undviker påträngande personliga frågor, är förberedda och försiktiga och hjälper dig att känna dig trygg i att fatta rätt beslut.",
+                "irritation": "är spontana utan att hänvisa till fakta vid viktiga beslut, är vårdslösa eller oorganiserade, översäljer idéer eller ställer orealistiska krav på tidsramar.",
+            },
+            "en": {
+                "description": "You refer to and ask about facts and statistics, are cautious when reliable information is missing and use few gestures. You review things critically and may be sceptical of praise.",
+                "build_trust": "are concrete and factual, avoid intrusive personal questions, are prepared and careful, and help you feel confident in making the right decision.",
+                "irritation": "act spontaneously without referring to facts for important decisions, are careless or disorganised, oversell ideas or set unrealistic timeframes.",
+            },
+        },
+        "others": {
+            "sv": {
+                "description": "Personen hänvisar till och frågar om fakta och statistik, är försiktig när tillförlitliga uppgifter saknas och använder gester sparsamt. Hen granskar kritiskt och kan vara skeptisk till lovord.",
+                "build_trust": "vara konkret och faktainriktad. Undvik påträngande personliga frågor, var kreativ när informationen är bekräftad, var förberedd och försiktig och hjälp personen att känna sig trygg i sitt beslut.",
+                "friction": "vara spontan och inte hänvisa till fakta vid viktiga beslut, vara vårdslös eller oorganiserad, översälja idéer eller vara för krävande och orealistisk om tidsramar.",
+            },
+            "en": {
+                "description": "This person refers to and asks about facts and statistics, is cautious when reliable information is missing and uses few gestures. They review things critically and may be sceptical of praise.",
+                "build_trust": "be concrete and factual. Avoid intrusive personal questions, be creative when information is confirmed, be prepared and careful, and help them feel confident in their decision.",
+                "friction": "be spontaneous and avoid facts when important decisions are made, be careless or disorganised, oversell ideas, or be too demanding and unrealistic about timeframes.",
+            },
+        },
+    },
+    "auditor": {
+        "profile": {
+            "sv": {
+                "description": "Du är tålmodig och lättsam, slutför det du har påbörjat och presenterar information systematiskt. Du kan vara tillbakadragen, försiktig och metodisk.",
+                "build_trust": "skapar en vänlig miljö, är lugna och försiktiga och presenterar information systematiskt. De förklarar skälen till ändringar, visar uppskattning och fokuserar på säkerhet och uppföljning.",
+                "irritation": "är otydliga med tidsfrister, inte engagerar sig personligen, är dominanta eller krävande utan att förklara varför eller kräver snabba svar.",
+            },
+            "en": {
+                "description": "You are patient and easy-going, finish what you start and present information systematically. You may be reserved, careful and methodical.",
+                "build_trust": "create a friendly environment, are calm and careful, and present information systematically. They explain changes, show appreciation and focus on safety and follow-up.",
+                "irritation": "are unclear about deadlines, avoid personal engagement, act dominantly or demandingly without explaining why, or demand quick answers.",
+            },
+        },
+        "others": {
+            "sv": {
+                "description": "Personen är tålmodig och lättsam, slutför det hen har påbörjat och presenterar information systematiskt. Hen kan vara tillbakadragen, försiktig och metodisk.",
+                "build_trust": "skapa en vänlig miljö och vara lugn och försiktig. Presentera information systematiskt, förklara skäl och fördelar om ändringar behövs, visa uppskattning och fokusera på säkerhet och uppföljning. Var tydlig när något är brådskande.",
+                "friction": "vara otydlig med tidsfrister, inte engagera dig personligen, vara dominant eller krävande utan att förklara varför eller kräva snabba svar.",
+            },
+            "en": {
+                "description": "This person is patient and easy-going, finishes what they start and presents information systematically. They may be reserved, careful and methodical.",
+                "build_trust": "create a friendly environment and be calm and careful. Present information systematically, explain the reasons and benefits for changes, show appreciation and focus on safety and follow-up. Make urgency clear.",
+                "friction": "be unclear about deadlines, avoid personal engagement, be dominant or demanding without explaining why, or demand quick answers.",
+            },
+        },
+    },
+}
+
+
 def _normalise_name(value):
     return " ".join(
         str(value or "")
@@ -597,6 +812,9 @@ def build_team_style_profile(personality_competencies, *, svg_id_prefix="team-st
             ),
             "build_trust": _(config["build_trust"]),
             "avoid": _(config["avoid"]),
+            "communication_report_copy": COMMUNICATION_REPORT_COPY[
+                config["key"]
+            ],
         }
         source = None
 
@@ -696,6 +914,26 @@ def build_team_style_profile(personality_competencies, *, svg_id_prefix="team-st
             style["config_index"],
         ),
     )
+    prominent_styles = [
+        style
+        for style in ranked_styles
+        if style["relevance"]["key"] == "prominent"
+    ]
+    top_styles = ranked_styles[:3]
+    styles_by_key = {style["key"]: style for style in chart_styles}
+    communication_report_styles = [
+        styles_by_key[key]
+        for key in (
+            "connector",
+            "catalyst",
+            "director",
+            "energiser",
+            "architect",
+            "harmoniser",
+            "analyst",
+            "auditor",
+        )
+    ]
 
     polygon_points = " ".join(
         f'{style["chart_x"]},{style["chart_y"]}'
@@ -762,6 +1000,9 @@ def build_team_style_profile(personality_competencies, *, svg_id_prefix="team-st
         "available": bool(available_styles),
         "complete": len(available_styles) == len(TEAM_STYLE_CONFIG),
         "styles": ranked_styles,
+        "prominent_styles": prominent_styles,
+        "top_styles": top_styles,
+        "communication_report_styles": communication_report_styles,
         "chart_styles": chart_styles,
         "chart_svg": (
             _build_candidate_team_style_svg(chart_styles, svg_id_prefix=svg_id_prefix)
