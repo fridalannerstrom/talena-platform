@@ -1340,3 +1340,23 @@
 .talena-candidate-pdf-stage[data-candidate-pdf-report="after-overview"] :is(.talena-overview-actions,.talena-candidate-pdf-toolbar,.after-interview-overall__sources,.after-interview-overall__generate) {
   display:none!important;
 }
+
+/* #554: interview guide format picker, aligned with the existing PDF action. */
+[data-candidate-insights-workspace] .talena-candidate-download-menu {
+  position:absolute; top:calc(100% + 8px); right:0; z-index:20;
+  min-width:190px; padding:5px; border:1px solid #e7e9ec; border-radius:12px;
+  background:#fff; box-shadow:0 10px 28px rgba(23,19,18,.14);
+}
+[data-candidate-insights-workspace] .talena-candidate-download-menu[hidden] {display:none!important;}
+[data-candidate-insights-workspace] .talena-candidate-download-menu__item {
+  display:block; width:100%; padding:9px 11px; border:0; border-radius:8px;
+  background:transparent; color:#252a2d; text-align:left; font:inherit;
+  font-size:.84rem; cursor:pointer;
+}
+[data-candidate-insights-workspace] .talena-candidate-download-menu__item:hover,
+[data-candidate-insights-workspace] .talena-candidate-download-menu__item:focus-visible {
+  outline:0; background:#fff2ef; color:#a84940;
+}
+[data-candidate-insights-workspace] .talena-candidate-download-trigger[aria-expanded="true"] {
+  border-color:#b9bdc4; background:#f7f8f9;
+}
