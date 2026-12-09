@@ -1,5 +1,6 @@
 {% extends "customer/core/layouts/customer_base.html" %}
 {% load static i18n %}
+{% get_current_language as LANGUAGE_CODE %}
 
 {% block title %}
   {% trans "Activity" %} | Talena
@@ -18,7 +19,7 @@
       <p class="activity-page-eyebrow">{% trans "Workspace activity" %}</p>
       <h1 class="activity-page-title">{% trans "Activity" %}</h1>
       <p class="activity-page-description">
-        {% trans "Activity across the projects you have access to." %}
+        {% if LANGUAGE_CODE|slice:":2" == "sv" %}Det här är aktivitetshistorik, inte en inkorg för aviseringar.{% else %}This is an activity history, not a notification inbox.{% endif %}
       </p>
     </div>
 
@@ -28,13 +29,64 @@
     </a>
   </header>
 
+  <form method="get" class="activity-filters card card-body mb-4">
+    <div class="row g-3 align-items-end">
+      <div class="col-12 col-md-3">
+        <label class="form-label" for="activityScope">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Omfattning{% else %}Scope{% endif %}</label>
+        <select class="form-select" id="activityScope" name="scope">
+          <option value="mine" {% if scope == "mine" %}selected{% endif %}>{% if LANGUAGE_CODE|slice:":2" == "sv" %}Mina projekt{% else %}My projects{% endif %}</option>
+          <option value="company" {% if scope == "company" %}selected{% endif %}>{% if LANGUAGE_CODE|slice:":2" == "sv" %}Hela företaget{% else %}Whole company{% endif %}</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-3">
+        <label class="form-label" for="activityProject">{% trans "Project" %}</label>
+        <select class="form-select" id="activityProject" name="project">
+          <option value="">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Alla projekt{% else %}All projects{% endif %}</option>
+          {% for project in projects %}
+            <option value="{{ project.pk }}" {% if selected_project == project.pk|stringformat:"s" %}selected{% endif %}>{{ project.project_name_snapshot|default:project.project_code|default:project.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-3">
+        <label class="form-label" for="activityType">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Aktivitetstyp{% else %}Activity type{% endif %}</label>
+        <select class="form-select" id="activityType" name="type">
+          <option value="">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Alla aktivitetstyper{% else %}All activity types{% endif %}</option>
+          {% for value, label in activity_types %}
+            <option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-3">
+        <label class="form-label" for="activityPerson">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Person{% else %}Person{% endif %}</label>
+        <select class="form-select" id="activityPerson" name="person">
+          <option value="">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Alla{% else %}Everyone{% endif %}</option>
+          {% for person in people %}
+            <option value="{{ person.id }}" {% if selected_person == person.id|stringformat:"s" %}selected{% endif %}>{{ person.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label" for="activityFrom">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Från{% else %}From{% endif %}</label>
+        <input class="form-control" type="date" id="activityFrom" name="from" value="{{ date_from }}">
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label" for="activityTo">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Till{% else %}To{% endif %}</label>
+        <input class="form-control" type="date" id="activityTo" name="to" value="{{ date_to }}">
+      </div>
+      <div class="col-12 col-md-3">
+        <button class="btn btn-primary" type="submit">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Filtrera{% else %}Apply filters{% endif %}</button>
+        <a class="btn btn-link" href="{% url 'core:customer_activity' %}?scope={{ scope }}">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Rensa{% else %}Clear{% endif %}</a>
+      </div>
+    </div>
+  </form>
+
   <section class="activity-summary-bar" aria-labelledby="activity-list-title">
     <div>
       <h2 class="activity-summary-title" id="activity-list-title">
-        {% trans "All activity" %}
+        {% trans "All activity" %} · {% if scope == "mine" %}{% if LANGUAGE_CODE|slice:":2" == "sv" %}Mina projekt{% else %}My projects{% endif %}{% else %}{% if LANGUAGE_CODE|slice:":2" == "sv" %}Hela företaget{% else %}Whole company{% endif %}{% endif %}
       </h2>
       <p class="activity-summary-copy">
-        {% trans "A chronological log of activity across your accessible projects." %}
+        {% if LANGUAGE_CODE|slice:":2" == "sv" %}Kronologisk aktivitetshistorik för vald omfattning.{% else %}A chronological activity history for the selected scope.{% endif %}
       </p>
     </div>
 
@@ -93,6 +145,7 @@
 
               <div class="activity-copy">
                 <div class="activity-meta-row">
+                  <span class="activity-actor">{{ event.actor_display }}</span>
                   <span
                     class="activity-badge
                       {% if event.verb == 'invite_sent' %}is-invite
@@ -162,7 +215,7 @@
         <div>
           {% if page_obj.has_previous %}
             <a
-              href="?page={{ page_obj.previous_page_number }}"
+              href="?{{ filter_query }}{% if filter_query %}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
               class="activity-pagination-link"
             >
               <i data-feather="chevron-left" aria-hidden="true"></i>
@@ -178,7 +231,7 @@
         <div class="activity-pagination-next">
           {% if page_obj.has_next %}
             <a
-              href="?page={{ page_obj.next_page_number }}"
+              href="?{{ filter_query }}{% if filter_query %}&amp;{% endif %}page={{ page_obj.next_page_number }}"
               class="activity-pagination-link"
             >
               {% trans "Next" %}
@@ -191,7 +244,7 @@
 
   {% else %}
     <div class="activity-empty">
-      {% trans "No activity yet." %}
+      {% if LANGUAGE_CODE|slice:":2" == "sv" %}Ingen aktivitet matchar filtreringen.{% else %}No activity matches these filters.{% endif %}
     </div>
   {% endif %}
 

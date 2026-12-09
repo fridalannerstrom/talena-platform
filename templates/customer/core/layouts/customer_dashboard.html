@@ -249,10 +249,15 @@
       <div class="dashboard-panel-header">
         <div>
           <h2>{% trans "Recent activity" %}</h2>
-          <p>{% trans "Activity across your active projects" %}</p>
+          <p>{% if activity_scope == "mine" %}{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Aktivitet i dina projekt{% else %}Activity in your projects{% endif %}{% else %}{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Aktivitet i hela företaget{% else %}Activity across the company{% endif %}{% endif %}</p>
         </div>
 
-        <a href="{% url 'core:customer_activity' %}" class="dashboard-text-link">
+        <div class="dashboard-activity-actions">
+          <div class="btn-group btn-group-sm" role="group" aria-label="{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Omfattning för aktivitet{% else %}Activity scope{% endif %}">
+            <a href="?scope=mine" class="btn {% if activity_scope == 'mine' %}btn-primary{% else %}btn-outline-secondary{% endif %}" aria-pressed="{% if activity_scope == 'mine' %}true{% else %}false{% endif %}">{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Mina projekt{% else %}My projects{% endif %}</a>
+            <a href="?scope=company" class="btn {% if activity_scope == 'company' %}btn-primary{% else %}btn-outline-secondary{% endif %}" aria-pressed="{% if activity_scope == 'company' %}true{% else %}false{% endif %}">{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Hela företaget{% else %}Whole company{% endif %}</a>
+          </div>
+          <a href="{% url 'core:customer_activity' %}?scope={{ activity_scope }}" class="dashboard-text-link">
           {% trans "View all" %}
           <i data-feather="arrow-right"></i>
         </a>
@@ -298,6 +303,7 @@
               <div class="recent-activity-title">
                 {{ event.message }}
               </div>
+              <div class="recent-activity-process">{{ event.actor_display }}</div>
 
               {% if event.process %}
                 <div class="recent-activity-process">

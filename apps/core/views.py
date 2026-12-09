@@ -63,6 +63,7 @@ from apps.projects.models import ProjectMeta
 from apps.accounts.models import Company, OrgUnit, CompanyMember, UserInvite
 
 from django.core.paginator import Paginator
+from django.utils.dateparse import parse_date
 
 User = get_user_model()
 
@@ -150,11 +151,22 @@ def customer_dashboard(request):
 
     accessible_process_ids = accessible_processes.values_list("id", flat=True)
 
+    activity_scope = request.GET.get("scope", "mine")
+    if activity_scope not in {"mine", "company"}:
+        activity_scope = "mine"
+
+    activity_processes = accessible_processes
+    if activity_scope == "mine":
+        activity_processes = activity_processes.filter(
+            Q(created_by=request.user) | Q(org_unit_id__in=own_ids)
+        )
+    activity_process_ids = activity_processes.values_list("id", flat=True)
+
     activity_events = (
         customer_visible_activity(
             ActivityEvent.objects.filter(
                 company=company,
-                process_id__in=accessible_process_ids,
+                process_id__in=activity_process_ids,
             )
         )
         .select_related("actor", "process", "candidate", "invitation")
@@ -218,6 +230,7 @@ def customer_dashboard(request):
             "processes": latest_processes,
             "stats": stats,
             "activity_events": activity_events,
+            "activity_scope": activity_scope,
             "meta_by_key": meta_by_key,
             "unread_comments": unread_comment_count(request.user),
         }
@@ -225,36 +238,22 @@ def customer_dashboard(request):
 
 
 @login_required
-@login_required
 def customer_activity(request):
-    """
-    Show activity from all test processes the current user
-    has permission to access.
-    """
-
+    """Show a filterable history of activity in projects the user can access."""
     company_id = (
         CompanyMember.objects
         .filter(user=request.user)
         .values_list("company_id", flat=True)
         .first()
     )
+    company = get_object_or_404(Company, pk=company_id)
 
-    company = get_object_or_404(
-        Company,
-        pk=company_id,
-    )
-
-    permissions = get_effective_orgunit_permissions(
-        request.user,
-        company,
-    )
-
+    permissions = get_effective_orgunit_permissions(request.user, company)
     own_org_unit_ids = [
         org_unit_id
         for org_unit_id, permission in permissions.items()
         if permission == "own"
     ]
-
     accessible_org_unit_ids = [
         org_unit_id
         for org_unit_id, permission in permissions.items()
@@ -263,46 +262,86 @@ def customer_activity(request):
 
     process_filter = Q(company=company) & (
         Q(org_unit_id__in=accessible_org_unit_ids)
-        |
-        Q(
-            org_unit_id__in=own_org_unit_ids,
-            created_by=request.user,
-        )
+        | Q(org_unit_id__in=own_org_unit_ids, created_by=request.user)
     )
+    accessible_processes = filter_processes_for_user(
+        TestProcess.objects.filter(process_filter),
+        request.user,
+        company,
+    ).order_by("name", "id")
 
-    accessible_process_ids = (
-        filter_processes_for_user(
-            TestProcess.objects.filter(process_filter),
-            request.user,
-            company,
+    scope = request.GET.get("scope", "mine")
+    if scope not in {"mine", "company"}:
+        scope = "mine"
+
+    scoped_processes = accessible_processes
+    if scope == "mine":
+        scoped_processes = scoped_processes.filter(
+            Q(created_by=request.user) | Q(org_unit_id__in=own_org_unit_ids)
         )
-        .values_list("id", flat=True)
-    )
 
-    activity_queryset = (
+    activity_queryset = customer_visible_activity(
+        ActivityEvent.objects.filter(
+            company=company,
+            process_id__in=scoped_processes.values_list("id", flat=True),
+        )
+    ).select_related("actor", "process", "candidate", "invitation")
+
+    project_id = request.GET.get("project", "").strip()
+    if project_id.isdigit() and scoped_processes.filter(pk=project_id).exists():
+        activity_queryset = activity_queryset.filter(process_id=project_id)
+    else:
+        project_id = ""
+
+    verb = request.GET.get("type", "").strip()
+    valid_verbs = {value for value, _label in ActivityEvent.Verb.choices}
+    if verb in valid_verbs:
+        activity_queryset = activity_queryset.filter(verb=verb)
+    else:
+        verb = ""
+
+    actor_id = request.GET.get("person", "").strip()
+    if actor_id.isdigit():
+        activity_queryset = activity_queryset.filter(actor_id=actor_id)
+    else:
+        actor_id = ""
+
+    date_from = parse_date(request.GET.get("from", ""))
+    date_to = parse_date(request.GET.get("to", ""))
+    if date_from:
+        activity_queryset = activity_queryset.filter(created_at__date__gte=date_from)
+    if date_to:
+        activity_queryset = activity_queryset.filter(created_at__date__lte=date_to)
+
+    people_rows = (
         customer_visible_activity(
             ActivityEvent.objects.filter(
                 company=company,
-                process_id__in=accessible_process_ids,
+                process_id__in=scoped_processes.values_list("id", flat=True),
             )
         )
-        .select_related(
-            "actor",
-            "process",
-            "candidate",
-            "invitation",
-        )
-        .order_by("-created_at")
+        .values("actor_id", "actor__first_name", "actor__last_name", "actor__email", "actor_name")
+        .distinct()
+        .order_by("actor__first_name", "actor__last_name", "actor_name")[:200]
     )
+    people = []
+    for row in people_rows:
+        display_name = " ".join(
+            part for part in (row["actor__first_name"], row["actor__last_name"]) if part
+        ) or row["actor__email"] or row["actor_name"] or ""
+        if row["actor_id"] and display_name:
+            people.append({"id": row["actor_id"], "name": display_name})
 
-    paginator = Paginator(
-        activity_queryset,
-        25,
-    )
+    is_swedish = getattr(request, "LANGUAGE_CODE", "en").startswith("sv")
+    activity_types = [
+        (value, label if is_swedish else value.replace("_", " ").capitalize())
+        for value, label in ActivityEvent.Verb.choices
+    ]
 
-    page_obj = paginator.get_page(
-        request.GET.get("page")
-    )
+    paginator = Paginator(activity_queryset.order_by("-created_at", "-pk"), 30)
+    page_obj = paginator.get_page(request.GET.get("page"))
+    query_params = request.GET.copy()
+    query_params.pop("page", None)
 
     return render(
         request,
@@ -310,9 +349,18 @@ def customer_activity(request):
         {
             "activity_events": page_obj.object_list,
             "page_obj": page_obj,
+            "scope": scope,
+            "projects": scoped_processes,
+            "selected_project": project_id,
+            "activity_types": activity_types,
+            "selected_type": verb,
+            "people": people,
+            "selected_person": actor_id,
+            "date_from": date_from.isoformat() if date_from else "",
+            "date_to": date_to.isoformat() if date_to else "",
+            "filter_query": query_params.urlencode(),
         },
     )
-
 
 @login_required
 def admin_dashboard(request):
