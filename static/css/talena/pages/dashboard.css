@@ -732,3 +732,35 @@
     justify-content: flex-start;
   }
 }
+
+
+/* Keep the activity panel readable when it moves into the narrow dashboard column. */
+@media (max-width: 900px) {
+  .dashboard-activity-panel-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+  }
+
+  .dashboard-activity-panel-wrap .dashboard-panel-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dashboard-activity-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .dashboard-activity-panel-wrap .recent-activity-list,
+  .dashboard-activity-panel-wrap .recent-activity-item,
+  .dashboard-activity-panel-wrap .recent-activity-card {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .dashboard-activity-panel-wrap .recent-activity-title {
+    overflow-wrap: anywhere;
+  }
+}
