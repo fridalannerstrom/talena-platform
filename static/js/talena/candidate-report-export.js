@@ -184,21 +184,25 @@
     return String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
   }
-  function wordParagraph(text, style = "BodyText") {
+  function wordParagraph(text, style = "BodyText", listId = null) {
     const lines = String(text || "").split(/\n+/).map(line => line.trim()).filter(Boolean);
     if (!lines.length) return "";
+    const list = listId
+      ? '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="' + listId + '"/></w:numPr>'
+      : "";
     const runs = lines.map((line, index) =>
       (index ? "<w:r><w:br/></w:r>" : "") +
       "<w:r><w:t xml:space=\"preserve\">" + xmlEscape(line) + "</w:t></w:r>"
     ).join("");
-    return "<w:p><w:pPr><w:pStyle w:val=\"" + style +
-      "\"/></w:pPr>" + runs + "</w:p>";
+    return "<w:p><w:pPr><w:pStyle w:val=\"" + style + "\"/>" + list +
+      "</w:pPr>" + runs + "</w:p>";
   }
   function wordText(node) {
     return (node?.innerText || node?.textContent || "").replace(/\s+/g, " ").trim();
   }
   function wordBlocks(reportContent, label) {
     const blocks = [];
+    let listId = 0;
     const root = reportContent.querySelector(".combined-question-sections");
     if (!root) throw Error(copy.wordError);
     const description = reportContent.querySelector(".combined-questions-main-header p");
@@ -222,47 +226,55 @@
             if (node.querySelector(".personality-questions-context-note__title") &&
                 !node.matches("[data-interview-common-guidance]")) return;
             const text = wordText(node);
-            if (text) blocks.push({text, style:"Callout"});
+            if (text) blocks.push({text, style:"BodyText"});
           });
         const transitionTitle = guidance.querySelectorAll(".personality-questions-context-note__title")[1];
         const transition = guidance.querySelector(".fst-italic");
         if (transitionTitle) blocks.push({text:wordText(transitionTitle), style:"Label"});
-        if (transition) blocks.push({text:wordText(transition), style:"Callout"});
+        if (transition) blocks.push({text:wordText(transition), style:"BodyText"});
       }
 
       const staticQuestions = section.querySelector(".interview-static-questions");
       if (staticQuestions) {
         const staticTitle = staticQuestions.querySelector(".interview-static-questions__title");
         if (staticTitle) blocks.push({text:wordText(staticTitle), style:"Heading2"});
-        staticQuestions.querySelectorAll(".interview-static-questions__item").forEach((item, index) => {
+        const group = ++listId;
+        staticQuestions.querySelectorAll(".interview-static-questions__item").forEach(item => {
           const question = wordText(item.querySelector(".interview-static-questions__text") || item);
-          if (question) blocks.push({text:(index + 1) + ". " + question, style:"Question"});
+          if (question) blocks.push({text:question, style:"ListItem", listId:group});
         });
       }
 
       const aiHeading = section.querySelector(".interview-ai-question-heading");
       if (aiHeading) blocks.push({text:wordText(aiHeading), style:"Heading2"});
-      section.querySelectorAll(".personality-question-card").forEach((card, index) => {
-        const question = wordText(card.querySelector(".personality-question-card__text"));
-        if (question) blocks.push({text:(index + 1) + ". " + question, style:"Question"});
-        const traits = card.querySelector(".personality-question-card__traits");
-        if (traits && wordText(traits))
-          blocks.push({text:(sv ? "Fokus: " : "Focus: ") + wordText(traits), style:"Label"});
-        card.querySelectorAll(".personality-question-card__detail").forEach(detail => {
-          const title = detail.querySelector(".personality-question-card__detail-title");
-          const text = detail.querySelector(".personality-question-card__detail-text");
-          if (title && wordText(title)) blocks.push({text:wordText(title), style:"Label"});
-          if (text && wordText(text)) blocks.push({text:wordText(text), style:"BodyText"});
+      const cards = [...section.querySelectorAll(".personality-question-card")];
+      if (cards.length) {
+        const group = ++listId;
+        cards.forEach(card => {
+          const question = wordText(card.querySelector(".personality-question-card__text"));
+          if (question) blocks.push({text:question, style:"ListItem", listId:group});
+          const traits = card.querySelector(".personality-question-card__traits");
+          if (traits && wordText(traits))
+            blocks.push({text:(sv ? "Fokus: " : "Focus: ") + wordText(traits), style:"Label"});
+          card.querySelectorAll(".personality-question-card__detail").forEach(detail => {
+            const title = detail.querySelector(".personality-question-card__detail-title");
+            const text = detail.querySelector(".personality-question-card__detail-text");
+            if (title && wordText(title)) blocks.push({text:wordText(title), style:"Label"});
+            if (text && wordText(text)) blocks.push({text:wordText(text), style:"BodyText"});
+          });
         });
-      });
+      }
     });
 
     const disclaimer = reportContent.querySelector(".purpose-fit-disclaimer");
     if (disclaimer) {
       const text = wordText(disclaimer);
-      if (text) blocks.push({text, style:"Callout"});
+      if (text) blocks.push({text, style:"BodyText"});
     }
-    return blocks.map(block => wordParagraph(block.text, block.style)).join("");
+    return {
+      paragraphs: blocks.map(block => wordParagraph(block.text, block.style, block.listId)).join(""),
+      listCount: listId
+    };
   }
   async function exportWord(id) {
     const item = byId.get(id);
@@ -275,7 +287,8 @@
     try {
       await window.TalenaReportPackageCore.ensure("zip");
       const content = await copyContent(getSource(item), id);
-      const paragraphs = wordBlocks(content, item.label);
+      const wordDocument = wordBlocks(content, item.label);
+      const paragraphs = wordDocument.paragraphs;
       const zip = new window.JSZip();
       zip.file("[Content_Types].xml",
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
@@ -283,7 +296,8 @@
         '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
         '<Default Extension="xml" ContentType="application/xml"/>' +
         '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
-        '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+        '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+        '<Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>');
       zip.file("_rels/.rels",
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
         '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
@@ -294,35 +308,44 @@
         '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Aptos" w:hAnsi="Aptos"/><w:lang w:val="' + (sv ? "sv-SE" : "en-US") + '"/></w:rPr></w:rPrDefault>' +
         '<w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
         '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/>' +
-        '<w:rPr><w:rFonts w:ascii="Aptos" w:hAnsi="Aptos"/><w:color w:val="34343A"/><w:sz w:val="21"/></w:rPr></w:style>' +
+        '<w:rPr><w:rFonts w:ascii="Aptos" w:hAnsi="Aptos"/><w:sz w:val="21"/></w:rPr></w:style>' +
         '<w:style w:type="paragraph" w:styleId="Eyebrow"><w:name w:val="Eyebrow"/><w:basedOn w:val="Normal"/>' +
-        '<w:pPr><w:spacing w:after="80"/></w:pPr><w:rPr><w:b/><w:color w:val="C86A67"/><w:sz w:val="17"/><w:caps/></w:rPr></w:style>' +
+        '<w:pPr><w:spacing w:after="80"/></w:pPr><w:rPr><w:b/><w:sz w:val="17"/><w:caps/></w:rPr></w:style>' +
         '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/>' +
-        '<w:pPr><w:keepNext/><w:spacing w:after="100"/></w:pPr><w:rPr><w:b/><w:color w:val="202026"/><w:sz w:val="38"/></w:rPr></w:style>' +
+        '<w:pPr><w:keepNext/><w:spacing w:after="100"/></w:pPr><w:rPr><w:b/><w:sz w:val="38"/></w:rPr></w:style>' +
         '<w:style w:type="paragraph" w:styleId="Subtitle"><w:name w:val="Subtitle"/><w:basedOn w:val="Normal"/>' +
-        '<w:pPr><w:spacing w:after="360"/></w:pPr><w:rPr><w:color w:val="686873"/><w:sz w:val="22"/></w:rPr></w:style>' +
-        '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/>' +
-        '<w:pPr><w:keepNext/><w:spacing w:before="360" w:after="140"/><w:shd w:fill="FFF1EF"/><w:ind w:left="140"/></w:pPr>' +
-        '<w:rPr><w:b/><w:color w:val="A94D49"/><w:sz w:val="30"/></w:rPr></w:style>' +
-        '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/>' +
-        '<w:pPr><w:keepNext/><w:spacing w:before="220" w:after="80"/></w:pPr><w:rPr><w:b/><w:color w:val="34343A"/><w:sz w:val="23"/></w:rPr></w:style>' +
-        '<w:style w:type="paragraph" w:styleId="Question"><w:name w:val="Question"/><w:basedOn w:val="Normal"/>' +
-        '<w:pPr><w:keepNext/><w:spacing w:before="180" w:after="100"/><w:ind w:left="180"/><w:shd w:fill="F7F6F4"/></w:pPr>' +
-        '<w:rPr><w:b/><w:color w:val="25252B"/><w:sz w:val="23"/></w:rPr></w:style>' +
+        '<w:pPr><w:spacing w:after="300"/></w:pPr><w:rPr><w:sz w:val="22"/></w:rPr></w:style>' +
+        '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:qFormat/>' +
+        '<w:pPr><w:keepNext/><w:spacing w:before="340" w:after="100"/><w:outlineLvl w:val="0"/></w:pPr>' +
+        '<w:rPr><w:b/><w:sz w:val="30"/></w:rPr></w:style>' +
+        '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:qFormat/>' +
+        '<w:pPr><w:keepNext/><w:spacing w:before="220" w:after="70"/><w:outlineLvl w:val="1"/></w:pPr>' +
+        '<w:rPr><w:b/><w:sz w:val="23"/></w:rPr></w:style>' +
+        '<w:style w:type="paragraph" w:styleId="ListItem"><w:name w:val="List Item"/><w:basedOn w:val="Normal"/>' +
+        '<w:pPr><w:keepNext/><w:spacing w:before="120" w:after="80"/></w:pPr>' +
+        '<w:rPr><w:b/><w:sz w:val="22"/></w:rPr></w:style>' +
         '<w:style w:type="paragraph" w:styleId="Label"><w:name w:val="Label"/><w:basedOn w:val="Normal"/>' +
-        '<w:pPr><w:keepNext/><w:spacing w:before="70" w:after="30"/><w:ind w:left="180"/></w:pPr>' +
-        '<w:rPr><w:b/><w:color w:val="A94D49"/><w:sz w:val="19"/></w:rPr></w:style>' +
-        '<w:style w:type="paragraph" w:styleId="Callout"><w:name w:val="Callout"/><w:basedOn w:val="Normal"/>' +
-        '<w:pPr><w:spacing w:before="50" w:after="100"/><w:ind w:left="180" w:right="140"/><w:shd w:fill="F5F7F6"/></w:pPr>' +
-        '<w:rPr><w:color w:val="515A59"/><w:sz w:val="20"/></w:rPr></w:style>' +
+        '<w:pPr><w:keepNext/><w:spacing w:before="80" w:after="20"/><w:ind w:left="420"/></w:pPr>' +
+        '<w:rPr><w:b/><w:sz w:val="19"/></w:rPr></w:style>' +
         '<w:style w:type="paragraph" w:styleId="BodyText"><w:name w:val="Body Text"/><w:basedOn w:val="Normal"/>' +
-        '<w:pPr><w:spacing w:after="100"/><w:ind w:left="180" w:right="120"/></w:pPr>' +
-        '<w:rPr><w:color w:val="45454D"/><w:sz w:val="20"/></w:rPr></w:style>' +
+        '<w:pPr><w:spacing w:after="100"/><w:ind w:left="420" w:right="140"/></w:pPr>' +
+        '<w:rPr><w:sz w:val="20"/></w:rPr></w:style>' +
         '</w:styles>');
       zip.file("word/_rels/document.xml.rels",
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
         '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
-        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+        '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/></Relationships>');
+      const numbering = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+        '<w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="singleLevel"/>' +
+        '<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/>' +
+        '<w:lvlJc w:val="left"/><w:pPr><w:tabs><w:tab w:val="num" w:pos="420"/></w:tabs>' +
+        '<w:ind w:left="420" w:hanging="240"/></w:pPr></w:lvl></w:abstractNum>'];
+      for (let listId = 1; listId <= wordDocument.listCount; listId++)
+        numbering.push('<w:num w:numId="' + listId + '"><w:abstractNumId w:val="0"/></w:num>');
+      numbering.push('</w:numbering>');
+      zip.file("word/numbering.xml", numbering.join(""));
       zip.file("word/document.xml",
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
         '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' +
