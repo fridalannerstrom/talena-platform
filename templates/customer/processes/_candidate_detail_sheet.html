@@ -241,6 +241,11 @@
                         <div>
                           <div class="candidate-inline-title">{{ item.activity|default:"-" }}</div>
                           <div class="candidate-inline-meta">{% trans "Assessment included in this project" %}</div>
+                          {% if item.status == "completed" and item.completed_at %}
+                            <div class="candidate-inline-meta">
+                              {% if LANGUAGE_CODE|slice:":2" == "sv" %}Slutfört: {% else %}Completed: {% endif %}{{ item.completed_at|date:"Y-m-d H:i" }}
+                            </div>
+                          {% endif %}
                         </div>
 
                         {% if item.status == "completed" %}

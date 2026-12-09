@@ -11,7 +11,7 @@ authorized candidate sheet at the matching result area.
       data-test-key="{{ cell.key }}"
       data-has-percentile="{% if cell.has_percentile %}true{% else %}false{% endif %}"
       data-has-shortcut="{% if cell.has_shortcut %}true{% else %}false{% endif %}"
-      title="{{ cell.title }}"
+      title="{{ cell.title }}{% if cell.completed_at %} — {% if LANGUAGE_CODE|slice:":2" == "sv" %}Slutfört: {% else %}Completed: {% endif %}{{ cell.completed_at|date:"Y-m-d H:i" }}{% endif %}"
       role="{% if cell.has_percentile or cell.has_shortcut %}group{% else %}img{% endif %}"
       aria-label="{{ cell.title }}"
       tabindex="{% if cell.has_percentile or cell.has_shortcut %}-1{% else %}0{% endif %}">
@@ -34,8 +34,8 @@ authorized candidate sheet at the matching result area.
           class="talena-assessment-state__percentile"
           data-assessment-percentile-button
           data-focus-test-key="{{ cell.key }}"
-          title="{{ cell.title }}"
-          aria-label="{{ cell.title }}"
+          title="{{ cell.title }}{% if cell.completed_at %} — {% if LANGUAGE_CODE|slice:":2" == "sv" %}Slutfört: {% else %}Completed: {% endif %}{{ cell.completed_at|date:"Y-m-d H:i" }}{% endif %}"
+          aria-label="{{ cell.title }}{% if cell.completed_at %} — {% if LANGUAGE_CODE|slice:":2" == "sv" %}Slutfört: {% else %}Completed: {% endif %}{{ cell.completed_at|date:"Y-m-d H:i" }}{% endif %}"
           {% if not cell.has_percentile %}hidden{% endif %}>{{ cell.percentile|default_if_none:"" }}</button>
   <span class="visually-hidden talena-assessment-state__label">{{ cell.label }}</span>
 </span>
