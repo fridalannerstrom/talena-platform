@@ -252,13 +252,13 @@
 
 <script>
   (function () {
-    document.addEventListener("click", async function (event) {
-      const toggle = event.target.closest("[data-activity-scope-toggle]");
-      if (!toggle) return;
+    document.addEventListener("change", async function (event) {
+      const scopeSelect = event.target.closest("[data-activity-scope-select]");
+      if (!scopeSelect) return;
 
-      event.preventDefault();
       const panel = document.querySelector("[data-dashboard-activity-panel]");
-      const requestedUrl = new URL(toggle.href, window.location.href);
+      const requestedUrl = new URL(window.location.href);
+      requestedUrl.searchParams.set("scope", scopeSelect.value);
       if (!panel) {
         window.location.assign(requestedUrl.href);
         return;

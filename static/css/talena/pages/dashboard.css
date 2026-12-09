@@ -848,3 +848,36 @@
     justify-self: end;
   }
 }
+
+
+.dashboard-activity-actions {
+  grid-template-columns: minmax(0, 185px) auto;
+  justify-content: space-between;
+}
+
+.dashboard-activity-scope-select {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0.35rem 1.8rem 0.35rem 0.7rem;
+  border: 1px solid var(--talena-border);
+  border-radius: var(--talena-radius-pill);
+  background-color: #fff;
+  color: var(--talena-text-muted);
+  font-size: 0.67rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.dashboard-activity-scope-select:focus {
+  border-color: var(--talena-coral-strong);
+  outline: 2px solid rgba(233, 94, 82, 0.14);
+  outline-offset: 1px;
+}
+
+@media (max-width: 380px) {
+  .dashboard-activity-actions {
+    grid-template-columns: minmax(0, 185px) auto;
+    justify-content: space-between;
+  }
+}

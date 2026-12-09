@@ -10,10 +10,16 @@
         </div>
 
         <div class="dashboard-activity-actions">
-          <div class="btn-group btn-group-sm" role="group" aria-label="{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Omfattning för aktivitet{% else %}Activity scope{% endif %}">
-            <a href="?scope=mine" data-activity-scope-toggle class="btn {% if activity_scope == 'mine' %}btn-primary{% else %}btn-outline-secondary{% endif %}" aria-pressed="{% if activity_scope == 'mine' %}true{% else %}false{% endif %}">{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Mina projekt{% else %}My projects{% endif %}</a>
-            <a href="?scope=company" data-activity-scope-toggle class="btn {% if activity_scope == 'company' %}btn-primary{% else %}btn-outline-secondary{% endif %}" aria-pressed="{% if activity_scope == 'company' %}true{% else %}false{% endif %}">{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Hela företaget{% else %}Whole company{% endif %}</a>
-          </div>
+          <label class="visually-hidden" for="dashboardActivityScope">{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Visa aktivitet för{% else %}Show activity for{% endif %}</label>
+          <select
+            id="dashboardActivityScope"
+            class="dashboard-activity-scope-select"
+            data-activity-scope-select
+            aria-label="{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Visa aktivitet för{% else %}Show activity for{% endif %}"
+          >
+            <option value="mine" {% if activity_scope == "mine" %}selected{% endif %}>{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Mina projekt{% else %}My projects{% endif %}</option>
+            <option value="company" {% if activity_scope == "company" %}selected{% endif %}>{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Hela företaget{% else %}Whole company{% endif %}</option>
+          </select>
           <a href="{% url 'core:customer_activity' %}?scope={{ activity_scope }}" class="dashboard-text-link">
           {% trans "View all" %}
           <i data-feather="arrow-right"></i>
