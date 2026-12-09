@@ -220,6 +220,17 @@ def customer_dashboard(request):
         "completed": completed_count,
     }
 
+    activity_context = {
+        "activity_events": activity_events,
+        "activity_scope": activity_scope,
+    }
+    if request.headers.get("x-requested-with") == "XMLHttpRequest":
+        return render(
+            request,
+            "customer/core/partials/_dashboard_activity.html",
+            activity_context,
+        )
+
     return render(
         request,
         "customer/core/layouts/customer_dashboard.html",
@@ -229,8 +240,7 @@ def customer_dashboard(request):
             "total_processes": total_processes,
             "processes": latest_processes,
             "stats": stats,
-            "activity_events": activity_events,
-            "activity_scope": activity_scope,
+            **activity_context,
             "meta_by_key": meta_by_key,
             "unread_comments": unread_comment_count(request.user),
         }

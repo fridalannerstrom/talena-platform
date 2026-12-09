@@ -764,3 +764,10 @@
     overflow-wrap: anywhere;
   }
 }
+
+
+#dashboard-activity-panel[aria-busy="true"] {
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}

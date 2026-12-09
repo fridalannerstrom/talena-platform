@@ -244,95 +244,50 @@
     </section>
 
 
-    <!-- RECENT ACTIVITY -->
-    <section class="dashboard-panel dashboard-activity-panel-wrap">
-      <div class="dashboard-panel-header">
-        <div>
-          <h2>{% trans "Recent activity" %}</h2>
-          <p>{% if activity_scope == "mine" %}{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Aktivitet i dina projekt{% else %}Activity in your projects{% endif %}{% else %}{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Aktivitet i hela företaget{% else %}Activity across the company{% endif %}{% endif %}</p>
-        </div>
-
-        <div class="dashboard-activity-actions">
-          <div class="btn-group btn-group-sm" role="group" aria-label="{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Omfattning för aktivitet{% else %}Activity scope{% endif %}">
-            <a href="?scope=mine" class="btn {% if activity_scope == 'mine' %}btn-primary{% else %}btn-outline-secondary{% endif %}" aria-pressed="{% if activity_scope == 'mine' %}true{% else %}false{% endif %}">{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Mina projekt{% else %}My projects{% endif %}</a>
-            <a href="?scope=company" class="btn {% if activity_scope == 'company' %}btn-primary{% else %}btn-outline-secondary{% endif %}" aria-pressed="{% if activity_scope == 'company' %}true{% else %}false{% endif %}">{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Hela företaget{% else %}Whole company{% endif %}</a>
-          </div>
-          <a href="{% url 'core:customer_activity' %}?scope={{ activity_scope }}" class="dashboard-text-link">
-          {% trans "View all" %}
-          <i data-feather="arrow-right"></i>
-        </a>
-        </div>
-      </div>
-
-      <div class="recent-activity-list">
-        {% for event in activity_events|slice:":5" %}
-          <div class="recent-activity-item">
-
-            {% if event.process %}
-              <a href="{% url 'processes:process_detail' event.process.pk %}" class="recent-activity-card">
-            {% else %}
-              <div class="recent-activity-card">
-            {% endif %}
-
-              <div class="recent-activity-head">
-                <span
-                  class="recent-activity-badge
-                    {% if event.verb == 'invite_sent' %}is-invite
-                    {% elif event.verb == 'candidate_added' %}is-added
-                    {% elif event.verb == 'status_changed' %}is-status
-                    {% elif event.verb == 'process_created' %}is-created
-                    {% else %}is-default{% endif %}"
-                >
-                  {% if event.verb == "invite_sent" %}
-                    {% trans "Invitation sent" %}
-                  {% elif event.verb == "candidate_added" %}
-                    {% trans "Candidate added" %}
-                  {% elif event.verb == "status_changed" %}
-                    {% trans "Status updated" %}
-                  {% elif event.verb == "process_created" %}
-                    {% trans "Project created" %}
-                  {% else %}
-                    {% trans "Activity" %}
-                  {% endif %}
-                </span>
-
-                <span class="recent-activity-time">
-                  {{ event.created_at|date:"Y-m-d H:i" }}
-                </span>
-              </div>
-
-              <div class="recent-activity-title">
-                {{ event.message }}
-              </div>
-              <div class="recent-activity-process">{{ event.actor_display }}</div>
-
-              {% if event.process %}
-                <div class="recent-activity-process">
-                  {% trans "Project:" %}
-                  {{ event.process.project_name_snapshot|default:event.process.project_code|default:event.process.name }}
-                </div>
-              {% endif %}
-
-            {% if event.process %}
-              </a>
-            {% else %}
-              </div>
-            {% endif %}
-          </div>
-
-        {% empty %}
-          <div class="recent-activity-empty">
-            {% trans "No activity yet." %}
-          </div>
-        {% endfor %}
-      </div>
-    </section>
+    {% include "customer/core/partials/_dashboard_activity.html" %}
 
   </div>
 
 </div>
 
 <script>
+  (function () {
+    document.addEventListener("click", async function (event) {
+      const toggle = event.target.closest("[data-activity-scope-toggle]");
+      if (!toggle) return;
+
+      event.preventDefault();
+      const panel = document.querySelector("[data-dashboard-activity-panel]");
+      const requestedUrl = new URL(toggle.href, window.location.href);
+      if (!panel) {
+        window.location.assign(requestedUrl.href);
+        return;
+      }
+
+      panel.setAttribute("aria-busy", "true");
+      try {
+        const response = await fetch(requestedUrl.href, {
+          headers: {
+            "X-Requested-With": "XMLHttpRequest",
+            "Accept": "text/html"
+          }
+        });
+        if (!response.ok) throw new Error("Activity could not be refreshed");
+
+        const html = await response.text();
+        const documentFromResponse = new DOMParser().parseFromString(html, "text/html");
+        const updatedPanel = documentFromResponse.querySelector("[data-dashboard-activity-panel]");
+        if (!updatedPanel) throw new Error("Activity panel was not returned");
+
+        panel.replaceWith(updatedPanel);
+        window.history.replaceState(window.history.state, "", requestedUrl.href);
+        if (window.feather) window.feather.replace();
+      } catch (error) {
+        window.location.assign(requestedUrl.href);
+      }
+    });
+  })();
+
   (function () {
     const now = new Date();
     const hour = now.getHours();
