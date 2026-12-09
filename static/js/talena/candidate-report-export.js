@@ -15,13 +15,19 @@
     unavailable: "PDF tillgänglig när innehållet är klart.",
     outdated: "Uppdatera tolkningen före export.",
     error: "PDF:en kunde inte skapas. Försök igen.",
-    success: "PDF-rapporten har laddats ner."
+    success: "PDF-rapporten har laddats ner.",
+    wordBusy: "Skapar Word-dokument…", wordError: "Word-dokumentet kunde inte skapas. Försök igen.",
+    wordSuccess: "Word-dokumentet har laddats ner.",
+    pdfChoice: "Ladda ner som PDF", wordChoice: "Ladda ner som Word"
   } : {
     action: "Download PDF report", busy: "Creating PDF…",
     unavailable: "PDF available when the content is ready.",
     outdated: "Update the interpretation before exporting.",
     error: "The PDF could not be created. Please try again.",
-    success: "PDF report downloaded."
+    success: "PDF report downloaded.",
+    wordBusy: "Creating Word document…", wordError: "The Word document could not be created. Please try again.",
+    wordSuccess: "Word document downloaded.",
+    pdfChoice: "Download as PDF", wordChoice: "Download as Word"
   };
   const title = sv ? {
     overview: "Överblick", personality: "Personlighet", motivation: "Motivation",
@@ -170,6 +176,100 @@
     return name && reportTitle
       ? name + " - " + reportTitle + ".pdf"
       : "talena-" + item.id + ".pdf";
+  }
+  function reportWordFilename(item) {
+    return reportFilename(item).replace(/\.pdf$/i, ".docx");
+  }
+  function xmlEscape(value) {
+    return String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  }
+  function wordParagraph(text, style = "Normal") {
+    const lines = String(text || "").split(/\n+/).map(line => line.trim()).filter(Boolean);
+    return lines.map(line => "<w:p><w:pPr><w:pStyle w:val=\"" + style +
+      "\"/></w:pPr><w:r><w:t xml:space=\"preserve\">" + xmlEscape(line) +
+      "</w:t></w:r></w:p>").join("");
+  }
+  function wordBlocks(reportContent, label) {
+    const blocks = [{text:label, style:"Title"}];
+    const root = reportContent.querySelector(".combined-question-sections");
+    if (!root) throw Error(copy.wordError);
+    root.querySelectorAll(":scope > section").forEach(section => {
+      const heading = section.querySelector(".combined-question-section__title");
+      if (heading) blocks.push({text:heading.innerText || heading.textContent, style:"Heading1"});
+      const description = section.querySelector(".combined-question-section__header p");
+      if (description?.innerText.trim()) blocks.push({text:description.innerText.trim(), style:"Normal"});
+      const guidance = section.querySelector(".interview-guidance-disclosure");
+      if (guidance) {
+        const guidanceText = (guidance.innerText || guidance.textContent).trim();
+        if (guidanceText) blocks.push({text:guidanceText, style:"Normal"});
+      }
+      section.querySelectorAll(".interview-static-questions__item, .personality-question-card")
+        .forEach((card, index) => {
+          const content = (card.innerText || card.textContent || "")
+            .replace(/\b(?:Uppdatera fråga|Uppdatera endast denna fråga|Regenerate question|Regenerate only this question)\b/gi, "")
+            .split(/\n+/).map(line => line.trim()).filter(Boolean).join("\n");
+          if (content) blocks.push({text:content, style:"Normal"});
+        });
+    });
+    const disclaimer = reportContent.querySelector(".purpose-fit-disclaimer");
+    if (disclaimer) {
+      const text = (disclaimer.innerText || disclaimer.textContent || "").trim();
+      if (text) blocks.push({text, style:"Normal"});
+    }
+    return blocks.map(block => wordParagraph(block.text, block.style)).join("");
+  }
+  async function exportWord(id) {
+    const item = byId.get(id);
+    if (id !== "combined-interview-questions" || !item || !isReady(item))
+      throw Error(copy.unavailable);
+    if (exporting) throw Error(copy.busy);
+    if (!window.TalenaReportPackageCore?.ensure) throw Error(copy.wordError);
+    const downloadName = reportWordFilename(item);
+    exporting = true;
+    try {
+      await window.TalenaReportPackageCore.ensure("zip");
+      const content = await copyContent(getSource(item), id);
+      const paragraphs = wordBlocks(content, item.label);
+      const zip = new window.JSZip();
+      zip.file("[Content_Types].xml",
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+        '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+      zip.file("_rels/.rels",
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+      zip.file("word/styles.xml",
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+        '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/>' +
+        '<w:rPr><w:rFonts w:ascii="Aptos" w:hAnsi="Aptos"/><w:sz w:val="22"/></w:rPr></w:style>' +
+        '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/>' +
+        '<w:pPr><w:spacing w:after="300"/></w:pPr><w:rPr><w:b/><w:sz w:val="36"/></w:rPr></w:style>' +
+        '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/>' +
+        '<w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/></w:pPr>' +
+        '<w:rPr><w:b/><w:sz w:val="28"/></w:rPr></w:style></w:styles>');
+      zip.file("word/document.xml",
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' +
+        paragraphs +
+        '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>' +
+        '</w:body></w:document>');
+      const blob = await zip.generateAsync({type:"blob",
+        mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        compression:"DEFLATE", compressionOptions:{level:3}});
+      const url = URL.createObjectURL(blob);
+      const link = create("a");
+      try {
+        link.href = url; link.download = downloadName; document.body.append(link);
+        link.click(); link.remove();
+      } finally { window.setTimeout(() => URL.revokeObjectURL(url), 30000); }
+      return blob;
+    } finally { exporting = false; }
   }
   function getPackageFilename(format) {
     if (!["pdf", "zip"].includes(format)) throw Error("Unsupported package format");
@@ -604,6 +704,71 @@
     const message = create("span", "talena-candidate-pdf-message");
     message.setAttribute("role", "status");
     message.setAttribute("aria-live", "polite");
+    if (item.id === "combined-interview-questions") {
+      const menu = create("div", "talena-candidate-download-menu");
+      menu.hidden = true;
+      menu.setAttribute("role", "menu");
+      const options = [
+        {format:"pdf", label:copy.pdfChoice, run:() => exportReport(item.id)},
+        {format:"word", label:copy.wordChoice, run:() => exportWord(item.id)}
+      ];
+      options.forEach(option => {
+        const choice = create("button", "talena-candidate-download-menu__item", option.label);
+        choice.type = "button";
+        choice.setAttribute("role", "menuitem");
+        choice.dataset.downloadFormat = option.format;
+        menu.append(choice);
+      });
+      button.classList.add("talena-candidate-download-trigger");
+      button.setAttribute("aria-haspopup", "menu");
+      button.setAttribute("aria-expanded", "false");
+      button.setAttribute("aria-label", sv ? "Ladda ner intervjufrågor" : "Download interview questions");
+      button.title = button.getAttribute("aria-label");
+      toolbar.append(button, menu);
+      button.addEventListener("click", event => {
+        event.stopPropagation();
+        const open = menu.hidden;
+        menu.hidden = !open;
+        button.setAttribute("aria-expanded", String(open));
+      });
+      menu.addEventListener("click", async event => {
+        const choice = event.target.closest("[data-download-format]");
+        if (!choice || button.disabled || exporting) return;
+        menu.hidden = true;
+        button.setAttribute("aria-expanded", "false");
+        button.disabled = true;
+        button.setAttribute("aria-busy", "true");
+        button.classList.add("is-loading");
+        message.textContent = "";
+        message.classList.remove("is-error");
+        try {
+          await options.find(option => option.format === choice.dataset.downloadFormat).run();
+          message.textContent = choice.dataset.downloadFormat === "word" ? copy.wordSuccess : copy.success;
+        } catch (_) {
+          message.textContent = choice.dataset.downloadFormat === "word" ? copy.wordError : copy.error;
+          message.classList.add("is-error");
+        } finally {
+          button.disabled = !isReady(item);
+          button.removeAttribute("aria-busy");
+          button.classList.remove("is-loading");
+        }
+      });
+      document.addEventListener("click", event => {
+        if (!toolbar.contains(event.target)) {
+          menu.hidden = true;
+          button.setAttribute("aria-expanded", "false");
+        }
+      });
+      button.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+          menu.hidden = true;
+          button.setAttribute("aria-expanded", "false");
+        }
+      });
+      toolbar.append(message);
+      placeToolbar(source, item, toolbar);
+      return;
+    }
     toolbar.append(button, message);
     placeToolbar(source, item, toolbar);
 
@@ -639,7 +804,9 @@
       const ready = isReady(item);
       if (!exporting) button.disabled = !ready;
       const unavailable = item.outdated?.(getSource(item)) ? copy.outdated : copy.unavailable;
-      button.title = ready ? copy.action : unavailable;
+      const actionLabel = item.id === "combined-interview-questions"
+        ? (sv ? "Ladda ner intervjufrågor" : "Download interview questions") : copy.action;
+      button.title = ready ? actionLabel : unavailable;
       button.setAttribute("aria-label", button.title);
       if (!status) return;
       if (!ready && !status.textContent.trim())
