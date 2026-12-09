@@ -4,7 +4,7 @@
 {% block company_content %}
 {% get_current_language as current_language %}
 {% with sv=current_language|slice:":2" %}
-<section class="container-fluid px-0" style="max-width: 900px;">
+<section class="container-fluid px-0" >
   <header class="mb-4">
     <p class="text-muted small mb-1">{% if sv == 'sv' %}Företagsinställningar{% else %}Company settings{% endif %}</p>
     <h2 class="h3 mb-1">{% if sv == 'sv' %}Integrationer{% else %}Integrations{% endif %}</h2>
