@@ -1,9 +1,8 @@
 {% extends "customer/core/layouts/customer_base.html" %}
 {% load static i18n %}
-{% get_current_language as LANGUAGE_CODE %}
 
 {% block title %}
-  {% if LANGUAGE_CODE|slice:":2" == "sv" %}Aktivitet{% else %}Activity{% endif %} | Talena
+  {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Aktivitet{% else %}Activity{% endif %} | Talena
 {% endblock %}
 
 {% block extra_css %}
@@ -16,66 +15,66 @@
 
   <header class="activity-page-header">
     <div>
-      <p class="activity-page-eyebrow">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Aktivitetshistorik{% else %}Workspace activity{% endif %}</p>
-      <h1 class="activity-page-title">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Aktivitet{% else %}Activity{% endif %}</h1>
+      <p class="activity-page-eyebrow">{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Aktivitetshistorik{% else %}Workspace activity{% endif %}</p>
+      <h1 class="activity-page-title">{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Aktivitet{% else %}Activity{% endif %}</h1>
       <p class="activity-page-description">
-        {% if LANGUAGE_CODE|slice:":2" == "sv" %}Det här är aktivitetshistorik, inte en inkorg för aviseringar.{% else %}This is an activity history, not a notification inbox.{% endif %}
+        {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Det här är aktivitetshistorik, inte en inkorg för aviseringar.{% else %}This is an activity history, not a notification inbox.{% endif %}
       </p>
     </div>
 
     <a href="{% url 'core:customer_dashboard' %}" class="activity-back-link">
       <i data-feather="arrow-left" aria-hidden="true"></i>
-      {% if LANGUAGE_CODE|slice:":2" == "sv" %}Tillbaka till översikten{% else %}Back to dashboard{% endif %}
+      {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Tillbaka till översikten{% else %}Back to dashboard{% endif %}
     </a>
   </header>
 
   <form method="get" class="activity-filters card card-body mb-4">
     <div class="row g-3 align-items-end">
       <div class="col-12 col-md-3">
-        <label class="form-label" for="activityScope">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Omfattning{% else %}Scope{% endif %}</label>
+        <label class="form-label" for="activityScope">{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Omfattning{% else %}Scope{% endif %}</label>
         <select class="form-select" id="activityScope" name="scope">
-          <option value="mine" {% if scope == "mine" %}selected{% endif %}>{% if LANGUAGE_CODE|slice:":2" == "sv" %}Mina projekt{% else %}My projects{% endif %}</option>
-          <option value="company" {% if scope == "company" %}selected{% endif %}>{% if LANGUAGE_CODE|slice:":2" == "sv" %}Hela företaget{% else %}Whole company{% endif %}</option>
+          <option value="mine" {% if scope == "mine" %}selected{% endif %}>{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Mina projekt{% else %}My projects{% endif %}</option>
+          <option value="company" {% if scope == "company" %}selected{% endif %}>{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Hela företaget{% else %}Whole company{% endif %}</option>
         </select>
       </div>
       <div class="col-12 col-md-3">
-        <label class="form-label" for="activityProject">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Projekt{% else %}Project{% endif %}</label>
+        <label class="form-label" for="activityProject">{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Projekt{% else %}Project{% endif %}</label>
         <select class="form-select" id="activityProject" name="project">
-          <option value="">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Alla projekt{% else %}All projects{% endif %}</option>
+          <option value="">{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Alla projekt{% else %}All projects{% endif %}</option>
           {% for project in projects %}
             <option value="{{ project.pk }}" {% if selected_project == project.pk|stringformat:"s" %}selected{% endif %}>{{ project.project_name_snapshot|default:project.project_code|default:project.name }}</option>
           {% endfor %}
         </select>
       </div>
       <div class="col-12 col-md-3">
-        <label class="form-label" for="activityType">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Aktivitetstyp{% else %}Activity type{% endif %}</label>
+        <label class="form-label" for="activityType">{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Aktivitetstyp{% else %}Activity type{% endif %}</label>
         <select class="form-select" id="activityType" name="type">
-          <option value="">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Alla aktivitetstyper{% else %}All activity types{% endif %}</option>
+          <option value="">{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Alla aktivitetstyper{% else %}All activity types{% endif %}</option>
           {% for value, label in activity_types %}
             <option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>
           {% endfor %}
         </select>
       </div>
       <div class="col-12 col-md-3">
-        <label class="form-label" for="activityPerson">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Person{% else %}Person{% endif %}</label>
+        <label class="form-label" for="activityPerson">{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Person{% else %}Person{% endif %}</label>
         <select class="form-select" id="activityPerson" name="person">
-          <option value="">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Alla{% else %}Everyone{% endif %}</option>
+          <option value="">{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Alla{% else %}Everyone{% endif %}</option>
           {% for person in people %}
             <option value="{{ person.id }}" {% if selected_person == person.id|stringformat:"s" %}selected{% endif %}>{{ person.name }}</option>
           {% endfor %}
         </select>
       </div>
       <div class="col-6 col-md-3">
-        <label class="form-label" for="activityFrom">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Från{% else %}From{% endif %}</label>
+        <label class="form-label" for="activityFrom">{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Från{% else %}From{% endif %}</label>
         <input class="form-control" type="date" id="activityFrom" name="from" value="{{ date_from }}">
       </div>
       <div class="col-6 col-md-3">
-        <label class="form-label" for="activityTo">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Till{% else %}To{% endif %}</label>
+        <label class="form-label" for="activityTo">{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Till{% else %}To{% endif %}</label>
         <input class="form-control" type="date" id="activityTo" name="to" value="{{ date_to }}">
       </div>
       <div class="col-12 col-md-3">
-        <button class="btn btn-primary" type="submit">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Filtrera{% else %}Apply filters{% endif %}</button>
-        <a class="btn btn-link" href="{% url 'core:customer_activity' %}?scope={{ scope }}">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Rensa{% else %}Clear{% endif %}</a>
+        <button class="btn btn-primary" type="submit">{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Filtrera{% else %}Apply filters{% endif %}</button>
+        <a class="btn btn-link" href="{% url 'core:customer_activity' %}?scope={{ scope }}">{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Rensa{% else %}Clear{% endif %}</a>
       </div>
     </div>
   </form>
@@ -83,15 +82,15 @@
   <section class="activity-summary-bar" aria-labelledby="activity-list-title">
     <div>
       <h2 class="activity-summary-title" id="activity-list-title">
-        {% if LANGUAGE_CODE|slice:":2" == "sv" %}All aktivitet{% else %}All activity{% endif %} · {% if scope == "mine" %}{% if LANGUAGE_CODE|slice:":2" == "sv" %}Mina projekt{% else %}My projects{% endif %}{% else %}{% if LANGUAGE_CODE|slice:":2" == "sv" %}Hela företaget{% else %}Whole company{% endif %}{% endif %}
+        {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}All aktivitet{% else %}All activity{% endif %} · {% if scope == "mine" %}{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Mina projekt{% else %}My projects{% endif %}{% else %}{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Hela företaget{% else %}Whole company{% endif %}{% endif %}
       </h2>
       <p class="activity-summary-copy">
-        {% if LANGUAGE_CODE|slice:":2" == "sv" %}Kronologisk aktivitetshistorik för vald omfattning.{% else %}A chronological activity history for the selected scope.{% endif %}
+        {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Kronologisk aktivitetshistorik för vald omfattning.{% else %}A chronological activity history for the selected scope.{% endif %}
       </p>
     </div>
 
     <span class="activity-count-pill">
-      {% if LANGUAGE_CODE|slice:":2" == "sv" %}
+      {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}
         {% if page_obj.paginator.count == 1 %}{{ page_obj.paginator.count }} registrerad händelse{% else %}{{ page_obj.paginator.count }} registrerade händelser{% endif %}
       {% else %}
         {% if page_obj.paginator.count == 1 %}{{ page_obj.paginator.count }} recorded event{% else %}{{ page_obj.paginator.count }} recorded events{% endif %}
@@ -156,25 +155,25 @@
                       {% endif %}"
                   >
                     {% if event.verb == "invite_sent" %}
-                      {% if LANGUAGE_CODE|slice:":2" == "sv" %}Inbjudan skickad{% else %}Invitation sent{% endif %}
+                      {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Inbjudan skickad{% else %}Invitation sent{% endif %}
                     {% elif event.verb == "candidate_added" %}
-                      {% if LANGUAGE_CODE|slice:":2" == "sv" %}Kandidat tillagd{% else %}Candidate added{% endif %}
+                      {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Kandidat tillagd{% else %}Candidate added{% endif %}
                     {% elif event.verb == "candidate_removed" %}
-                      {% if LANGUAGE_CODE|slice:":2" == "sv" %}Kandidat borttagen{% else %}Candidate removed{% endif %}
+                      {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Kandidat borttagen{% else %}Candidate removed{% endif %}
                     {% elif event.verb == "test_started" %}
-                      {% if LANGUAGE_CODE|slice:":2" == "sv" %}Test påbörjat{% else %}Assessment started{% endif %}
+                      {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Test påbörjat{% else %}Assessment started{% endif %}
                     {% elif event.verb == "test_completed" %}
-                      {% if LANGUAGE_CODE|slice:":2" == "sv" %}Test slutfört{% else %}Assessment completed{% endif %}
+                      {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Test slutfört{% else %}Assessment completed{% endif %}
                     {% elif event.verb == "all_tests_completed" %}
-                      {% if LANGUAGE_CODE|slice:":2" == "sv" %}Alla tester slutförda{% else %}All assessments completed{% endif %}
+                      {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Alla tester slutförda{% else %}All assessments completed{% endif %}
                     {% elif event.verb == "status_changed" %}
-                      {% if LANGUAGE_CODE|slice:":2" == "sv" %}Status uppdaterad{% else %}Status updated{% endif %}
+                      {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Status uppdaterad{% else %}Status updated{% endif %}
                     {% elif event.verb == "process_created" %}
-                      {% if LANGUAGE_CODE|slice:":2" == "sv" %}Projekt skapat{% else %}Project created{% endif %}
+                      {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Projekt skapat{% else %}Project created{% endif %}
                     {% elif event.verb == "process_archived" %}
-                      {% if LANGUAGE_CODE|slice:":2" == "sv" %}Projekt arkiverat{% else %}Project archived{% endif %}
+                      {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Projekt arkiverat{% else %}Project archived{% endif %}
                     {% else %}
-                      {% if LANGUAGE_CODE|slice:":2" == "sv" %}Aktivitet{% else %}Activity{% endif %}
+                      {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Aktivitet{% else %}Activity{% endif %}
                     {% endif %}
                   </span>
                 </div>
@@ -185,7 +184,7 @@
 
                 {% if event.process %}
                   <div class="activity-process">
-                    {% if LANGUAGE_CODE|slice:":2" == "sv" %}Projekt:{% else %}Project:{% endif %}
+                    {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Projekt:{% else %}Project:{% endif %}
                     {{ event.process.project_name_snapshot|default:event.process.project_code|default:event.process.name }}
                   </div>
                 {% endif %}
@@ -211,7 +210,7 @@
     </div>
 
     {% if page_obj.has_other_pages %}
-      <nav class="activity-pagination" aria-label="{% if LANGUAGE_CODE|slice:":2" == "sv" %}Aktivitetsidor{% else %}Activity pages{% endif %}">
+      <nav class="activity-pagination" aria-label="{% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Aktivitetsidor{% else %}Activity pages{% endif %}">
         <div>
           {% if page_obj.has_previous %}
             <a
@@ -219,13 +218,13 @@
               class="activity-pagination-link"
             >
               <i data-feather="chevron-left" aria-hidden="true"></i>
-              {% if LANGUAGE_CODE|slice:":2" == "sv" %}Föregående{% else %}Previous{% endif %}
+              {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Föregående{% else %}Previous{% endif %}
             </a>
           {% endif %}
         </div>
 
         <div class="activity-pagination-status">
-          {% if LANGUAGE_CODE|slice:":2" == "sv" %}Sida{% else %}Page{% endif %} {{ page_obj.number }} {% if LANGUAGE_CODE|slice:":2" == "sv" %}av{% else %}of{% endif %} {{ page_obj.paginator.num_pages }}
+          {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Sida{% else %}Page{% endif %} {{ page_obj.number }} {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}av{% else %}of{% endif %} {{ page_obj.paginator.num_pages }}
         </div>
 
         <div class="activity-pagination-next">
@@ -234,7 +233,7 @@
               href="?{{ filter_query }}{% if filter_query %}&amp;{% endif %}page={{ page_obj.next_page_number }}"
               class="activity-pagination-link"
             >
-              {% if LANGUAGE_CODE|slice:":2" == "sv" %}Nästa{% else %}Next{% endif %}
+              {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Nästa{% else %}Next{% endif %}
               <i data-feather="chevron-right" aria-hidden="true"></i>
             </a>
           {% endif %}
@@ -244,7 +243,7 @@
 
   {% else %}
     <div class="activity-empty">
-      {% if LANGUAGE_CODE|slice:":2" == "sv" %}Ingen aktivitet matchar filtreringen.{% else %}No activity matches these filters.{% endif %}
+      {% if CURRENT_LANGUAGE|slice:":2" == "sv" %}Ingen aktivitet matchar filtreringen.{% else %}No activity matches these filters.{% endif %}
     </div>
   {% endif %}
 
