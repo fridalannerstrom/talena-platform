@@ -184,38 +184,83 @@
     return String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
   }
-  function wordParagraph(text, style = "Normal") {
+  function wordParagraph(text, style = "BodyText") {
     const lines = String(text || "").split(/\n+/).map(line => line.trim()).filter(Boolean);
-    return lines.map(line => "<w:p><w:pPr><w:pStyle w:val=\"" + style +
-      "\"/></w:pPr><w:r><w:t xml:space=\"preserve\">" + xmlEscape(line) +
-      "</w:t></w:r></w:p>").join("");
+    if (!lines.length) return "";
+    const runs = lines.map((line, index) =>
+      (index ? "<w:r><w:br/></w:r>" : "") +
+      "<w:r><w:t xml:space=\"preserve\">" + xmlEscape(line) + "</w:t></w:r>"
+    ).join("");
+    return "<w:p><w:pPr><w:pStyle w:val=\"" + style +
+      "\"/></w:pPr>" + runs + "</w:p>";
+  }
+  function wordText(node) {
+    return (node?.innerText || node?.textContent || "").replace(/\s+/g, " ").trim();
   }
   function wordBlocks(reportContent, label) {
-    const blocks = [{text:label, style:"Title"}];
+    const blocks = [];
     const root = reportContent.querySelector(".combined-question-sections");
     if (!root) throw Error(copy.wordError);
+    const description = reportContent.querySelector(".combined-questions-main-header p");
+    blocks.push({text: sv ? "INTERVJUGUIDE" : "INTERVIEW GUIDE", style:"Eyebrow"});
+    blocks.push({text:label, style:"Title"});
+    if (description && wordText(description)) blocks.push({text:wordText(description), style:"Subtitle"});
+
     root.querySelectorAll(":scope > section").forEach(section => {
       const heading = section.querySelector(".combined-question-section__title");
-      if (heading) blocks.push({text:heading.innerText || heading.textContent, style:"Heading1"});
-      const description = section.querySelector(".combined-question-section__header p");
-      if (description?.innerText.trim()) blocks.push({text:description.innerText.trim(), style:"Normal"});
-      const guidance = section.querySelector(".interview-guidance-disclosure");
+      if (heading) blocks.push({text:wordText(heading), style:"Heading1"});
+      const sectionDescription = section.querySelector(".combined-question-section__header p");
+      if (sectionDescription && wordText(sectionDescription))
+        blocks.push({text:wordText(sectionDescription), style:"BodyText"});
+
+      const guidance = section.querySelector(".interview-section-guidance");
       if (guidance) {
-        const guidanceText = (guidance.innerText || guidance.textContent).trim();
-        if (guidanceText) blocks.push({text:guidanceText, style:"Normal"});
+        const guidanceTitle = guidance.querySelector(".personality-questions-context-note__title");
+        if (guidanceTitle) blocks.push({text:wordText(guidanceTitle), style:"Heading2"});
+        guidance.querySelectorAll("[data-interview-common-guidance], .flex-grow-1 > div:not(.personality-questions-context-note__title)")
+          .forEach(node => {
+            if (node.querySelector(".personality-questions-context-note__title") &&
+                !node.matches("[data-interview-common-guidance]")) return;
+            const text = wordText(node);
+            if (text) blocks.push({text, style:"Callout"});
+          });
+        const transitionTitle = guidance.querySelectorAll(".personality-questions-context-note__title")[1];
+        const transition = guidance.querySelector(".fst-italic");
+        if (transitionTitle) blocks.push({text:wordText(transitionTitle), style:"Label"});
+        if (transition) blocks.push({text:wordText(transition), style:"Callout"});
       }
-      section.querySelectorAll(".interview-static-questions__item, .personality-question-card")
-        .forEach((card, index) => {
-          const content = (card.innerText || card.textContent || "")
-            .replace(/\b(?:Uppdatera fråga|Uppdatera endast denna fråga|Regenerate question|Regenerate only this question)\b/gi, "")
-            .split(/\n+/).map(line => line.trim()).filter(Boolean).join("\n");
-          if (content) blocks.push({text:content, style:"Normal"});
+
+      const staticQuestions = section.querySelector(".interview-static-questions");
+      if (staticQuestions) {
+        const staticTitle = staticQuestions.querySelector(".interview-static-questions__title");
+        if (staticTitle) blocks.push({text:wordText(staticTitle), style:"Heading2"});
+        staticQuestions.querySelectorAll(".interview-static-questions__item").forEach((item, index) => {
+          const question = wordText(item.querySelector(".interview-static-questions__text") || item);
+          if (question) blocks.push({text:(index + 1) + ". " + question, style:"Question"});
         });
+      }
+
+      const aiHeading = section.querySelector(".interview-ai-question-heading");
+      if (aiHeading) blocks.push({text:wordText(aiHeading), style:"Heading2"});
+      section.querySelectorAll(".personality-question-card").forEach((card, index) => {
+        const question = wordText(card.querySelector(".personality-question-card__text"));
+        if (question) blocks.push({text:(index + 1) + ". " + question, style:"Question"});
+        const traits = card.querySelector(".personality-question-card__traits");
+        if (traits && wordText(traits))
+          blocks.push({text:(sv ? "Fokus: " : "Focus: ") + wordText(traits), style:"Label"});
+        card.querySelectorAll(".personality-question-card__detail").forEach(detail => {
+          const title = detail.querySelector(".personality-question-card__detail-title");
+          const text = detail.querySelector(".personality-question-card__detail-text");
+          if (title && wordText(title)) blocks.push({text:wordText(title), style:"Label"});
+          if (text && wordText(text)) blocks.push({text:wordText(text), style:"BodyText"});
+        });
+      });
     });
+
     const disclaimer = reportContent.querySelector(".purpose-fit-disclaimer");
     if (disclaimer) {
-      const text = (disclaimer.innerText || disclaimer.textContent || "").trim();
-      if (text) blocks.push({text, style:"Normal"});
+      const text = wordText(disclaimer);
+      if (text) blocks.push({text, style:"Callout"});
     }
     return blocks.map(block => wordParagraph(block.text, block.style)).join("");
   }
@@ -246,13 +291,38 @@
       zip.file("word/styles.xml",
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
         '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+        '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Aptos" w:hAnsi="Aptos"/><w:lang w:val="' + (sv ? "sv-SE" : "en-US") + '"/></w:rPr></w:rPrDefault>' +
+        '<w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
         '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/>' +
-        '<w:rPr><w:rFonts w:ascii="Aptos" w:hAnsi="Aptos"/><w:sz w:val="22"/></w:rPr></w:style>' +
+        '<w:rPr><w:rFonts w:ascii="Aptos" w:hAnsi="Aptos"/><w:color w:val="34343A"/><w:sz w:val="21"/></w:rPr></w:style>' +
+        '<w:style w:type="paragraph" w:styleId="Eyebrow"><w:name w:val="Eyebrow"/><w:basedOn w:val="Normal"/>' +
+        '<w:pPr><w:spacing w:after="80"/></w:pPr><w:rPr><w:b/><w:color w:val="C86A67"/><w:sz w:val="17"/><w:caps/></w:rPr></w:style>' +
         '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/>' +
-        '<w:pPr><w:spacing w:after="300"/></w:pPr><w:rPr><w:b/><w:sz w:val="36"/></w:rPr></w:style>' +
+        '<w:pPr><w:keepNext/><w:spacing w:after="100"/></w:pPr><w:rPr><w:b/><w:color w:val="202026"/><w:sz w:val="38"/></w:rPr></w:style>' +
+        '<w:style w:type="paragraph" w:styleId="Subtitle"><w:name w:val="Subtitle"/><w:basedOn w:val="Normal"/>' +
+        '<w:pPr><w:spacing w:after="360"/></w:pPr><w:rPr><w:color w:val="686873"/><w:sz w:val="22"/></w:rPr></w:style>' +
         '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/>' +
-        '<w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/></w:pPr>' +
-        '<w:rPr><w:b/><w:sz w:val="28"/></w:rPr></w:style></w:styles>');
+        '<w:pPr><w:keepNext/><w:spacing w:before="360" w:after="140"/><w:shd w:fill="FFF1EF"/><w:ind w:left="140"/></w:pPr>' +
+        '<w:rPr><w:b/><w:color w:val="A94D49"/><w:sz w:val="30"/></w:rPr></w:style>' +
+        '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/>' +
+        '<w:pPr><w:keepNext/><w:spacing w:before="220" w:after="80"/></w:pPr><w:rPr><w:b/><w:color w:val="34343A"/><w:sz w:val="23"/></w:rPr></w:style>' +
+        '<w:style w:type="paragraph" w:styleId="Question"><w:name w:val="Question"/><w:basedOn w:val="Normal"/>' +
+        '<w:pPr><w:keepNext/><w:spacing w:before="180" w:after="100"/><w:ind w:left="180"/><w:shd w:fill="F7F6F4"/></w:pPr>' +
+        '<w:rPr><w:b/><w:color w:val="25252B"/><w:sz w:val="23"/></w:rPr></w:style>' +
+        '<w:style w:type="paragraph" w:styleId="Label"><w:name w:val="Label"/><w:basedOn w:val="Normal"/>' +
+        '<w:pPr><w:keepNext/><w:spacing w:before="70" w:after="30"/><w:ind w:left="180"/></w:pPr>' +
+        '<w:rPr><w:b/><w:color w:val="A94D49"/><w:sz w:val="19"/></w:rPr></w:style>' +
+        '<w:style w:type="paragraph" w:styleId="Callout"><w:name w:val="Callout"/><w:basedOn w:val="Normal"/>' +
+        '<w:pPr><w:spacing w:before="50" w:after="100"/><w:ind w:left="180" w:right="140"/><w:shd w:fill="F5F7F6"/></w:pPr>' +
+        '<w:rPr><w:color w:val="515A59"/><w:sz w:val="20"/></w:rPr></w:style>' +
+        '<w:style w:type="paragraph" w:styleId="BodyText"><w:name w:val="Body Text"/><w:basedOn w:val="Normal"/>' +
+        '<w:pPr><w:spacing w:after="100"/><w:ind w:left="180" w:right="120"/></w:pPr>' +
+        '<w:rPr><w:color w:val="45454D"/><w:sz w:val="20"/></w:rPr></w:style>' +
+        '</w:styles>');
+      zip.file("word/_rels/document.xml.rels",
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
       zip.file("word/document.xml",
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
         '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' +
