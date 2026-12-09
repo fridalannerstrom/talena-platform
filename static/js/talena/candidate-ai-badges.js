@@ -780,10 +780,11 @@
     const actions = [
       ["refresh", refreshSelector, isOverall ? (sv ? "Generera / uppdatera Helhetsbild" : "Generate / update Overall picture") : isQuestions ? (sv ? "Uppdatera alla frågor" : "Regenerate all questions") : (sv ? "Uppdatera tolkning" : "Update interpretation"), '<path d="M20 7v5h-5M4 17v-5h5M5.5 8a7 7 0 0 1 11.6-2L20 12M4 12l2.9 6A7 7 0 0 0 18.5 16"/>'],
       ["sources", isOverall ? "[data-overall-picture-sources]" : "[data-overview-sources-control]", sv ? "Visa underlag" : "View sources", '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'],
-      ["pdf", "[data-candidate-pdf-toolbar] button", sv ? "Ladda ner PDF" : "Download PDF", '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 12v6m-3-3 3 3 3-3"/>'],
+      ["pdf", isQuestions ? '[data-candidate-pdf-toolbar] [data-download-format="pdf"]' : "[data-candidate-pdf-toolbar] button", sv ? "Ladda ner PDF" : "Download PDF", '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 12v6m-3-3 3 3 3-3"/>'],
+      ["word", '[data-candidate-pdf-toolbar] [data-download-format="word"]', sv ? "Ladda ner som Word" : "Download as Word", '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8"/>'],
     ];
     for (const [key, selector, label, iconPath] of actions) {
-      if (isQuestions && key === "sources") continue;
+      if ((isQuestions && key === "sources") || (!isQuestions && key === "word")) continue;
       const native = (headerActions || root).querySelector(selector);
       let action = items.querySelector('[data-personality-action="' + key + '"]');
       if (!native) {
@@ -821,7 +822,7 @@
       if (!native.classList.contains("talena-personality-native-action")) native.classList.add("talena-personality-native-action");
     }
     // CSS order keeps the menu last without moving DOM nodes on every observer pass.
-    const ordered = ["refresh", "sources", "pdf"].map(key => items.querySelector('[data-personality-action="' + key + '"]')).filter(Boolean);
+    const ordered = ["refresh", "sources", "pdf", "word"].map(key => items.querySelector('[data-personality-action="' + key + '"]')).filter(Boolean);
     if (ordered.some((action, index) => items.children[index] !== action)) {
       ordered.forEach(action => items.append(action));
     }
