@@ -684,13 +684,9 @@ html[lang^="sv"] .process-page .personality-graph__axis span:nth-child(2)::befor
   margin:0 !important;
   padding:.45rem .1rem !important;
   border:0 !important;
-  border-bottom:1px solid var(--talena-border) !important;
   border-radius:0 !important;
   background:transparent !important;
   box-shadow:none !important;
-}
-.process-page #personality-detailed-view .personality-indicator-row:first-child {
-  border-top:1px solid var(--talena-border) !important;
 }
 .process-page #personality-detailed-view .personality-indicator-row__header {
   margin-bottom:.15rem !important;
