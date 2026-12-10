@@ -177,11 +177,19 @@ def invitation_test_statuses(invitation, columns, language="sv"):
         # The caller prefetches usages for N+1 safety. Unsaved unit-test
         # invitations may pass a related list directly.
         usages = getattr(invitation, "status_usages", []) or []
+    completed_at_by_key = {}
     for usage in usages:
         key = test_key(getattr(usage, "assessment_type", ""))
         if key not in states:
             continue
         state = str(getattr(usage, "status", "")).lower()
+        completed_at = getattr(usage, "completed_at", None)
+        if (
+            state == "completed"
+            and completed_at
+            and not getattr(usage, "completed_at_is_estimated", False)
+        ):
+            completed_at_by_key[key] = completed_at
         current = states[key]
 
         # A recorded AssessmentUsage is evidence about THIS test, not the
@@ -214,6 +222,9 @@ def invitation_test_statuses(invitation, columns, language="sv"):
         states[key] = state
     cells = [_cell(column["key"], states[column["key"]], language)
              for column in columns]
+    for cell in cells:
+        if cell["state"] == "completed":
+            cell["completed_at"] = completed_at_by_key.get(cell["key"])
 
     # #447: Use the same persisted Sova percentile source as the
     # candidate's Skills > Results view. Never infer values from overall status

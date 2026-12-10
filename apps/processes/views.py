@@ -2720,6 +2720,28 @@ def build_candidate_detail_context(
         activities=activities,
     )
 
+    # Only use a timestamp recorded for this individual assessment. The
+    # invitation-level completion time may refer to another test entirely.
+    usages = getattr(invitation, "_prefetched_objects_cache", {}).get("assessment_usages")
+    if usages is None:
+        usages = list(invitation.assessment_usages.all())
+    completed_at_by_key = {}
+    for usage in usages:
+        usage_key = get_assessment_key(getattr(usage, "assessment_type", ""))
+        completed_at = getattr(usage, "completed_at", None)
+        if (
+            usage_key
+            and getattr(usage, "status", "") == "completed"
+            and completed_at
+            and not getattr(usage, "completed_at_is_estimated", False)
+        ):
+            completed_at_by_key[usage_key] = completed_at
+    for assessment in sent_assessments:
+        if assessment.get("status") == "completed":
+            assessment["completed_at"] = completed_at_by_key.get(
+                assessment.get("key")
+            )
+
     assessment_keys_in_process = sorted({
         assessment.get("key")
         for assessment in sent_assessments

@@ -389,3 +389,10 @@
     grid-row: 1;
   }
 }
+
+/* The activity list owns the outer frame; keep each row itself borderless. */
+.activity-page .activity-card {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}

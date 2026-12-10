@@ -23,9 +23,7 @@ from .shared_context import (
     get_process_purpose_key,
 )
 
-from .personality_questions import (
-    build_personality_evidence_text,
-)
+from .personality_ai_evidence import build_personality_ai_evidence_text
 from .motivation_interpretation import (
     MOTIVATION_DEFINITIONS,
     build_motivation_evidence_text,
@@ -405,8 +403,51 @@ def build_personality_interpretation_prompt(
         owner
     )
 
-    evidence_text = build_personality_evidence_text(
-        personality_results
+    # Reuse the project's saved or Talena-generated eight-trait selection.
+    # The interpretation must not silently choose a different set.
+    from apps.processes.project_personality_trait_selection import (
+        get_project_personality_trait_selection,
+    )
+    from apps.reports.libraries.personality.content import TRAIT_PROFILE_CONTENT
+
+    project_trait_selection = get_project_personality_trait_selection(
+        owner.process,
+        language_code=language_code,
+        generate=False,
+    ) or []
+    project_trait_lines = []
+    for item in project_trait_selection:
+        canonical_name = str(item.get("name") or "").strip()
+        trait_content = TRAIT_PROFILE_CONTENT.get(canonical_name) or {}
+        trait_label = (
+            trait_content.get(f"label_{language_code}")
+            or trait_content.get("label_en")
+            or canonical_name
+        )
+        reason = str(
+            item.get(f"reason_{language_code}")
+            or item.get("reason_en")
+            or item.get("reason_sv")
+            or ""
+        ).strip()
+        if canonical_name:
+            project_trait_lines.append(
+                f"- {trait_label}: {reason}" if reason else f"- {trait_label}"
+            )
+    project_trait_selection_text = (
+        "\n".join(project_trait_lines)
+        if project_trait_lines
+        else (
+            "Inga projektprioriterade personlighetsdrag finns sparade."
+            if language_code == "sv"
+            else "No project-prioritized personality traits are saved."
+        )
+    )
+
+    evidence_text = build_personality_ai_evidence_text(
+        personality_results,
+        language_code=language_code,
+        include_raw_scores=True,
     )
 
     if motivation_results is None:
@@ -459,6 +500,12 @@ Purpose: {shared_context["purpose_label"]}
 
 PROCESS CONTEXT
 {shared_context["context_text"] or "No additional process context supplied."}
+
+PROJECT-PRIORITIZED PERSONALITY TRAITS
+{project_trait_selection_text}
+
+PROJECT PRIORITY INTERPRETATION BOUNDARY
+When project-prioritized traits are supplied, use them as role-relevance guidance for the overall personality interpretation, profile dynamics, supportive patterns and areas to explore. They do not describe the candidate and are not assessment evidence. Ground all statements about the candidate in the candidate's actual result summaries, indicators and scores. Do not use project-prioritized traits to infer the personality-motivation interaction; that section remains grounded only in the personality and motivation assessment data below.
 
 PERSONALITY ASSESSMENT DATA
 {evidence_text}

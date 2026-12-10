@@ -617,3 +617,124 @@ html[lang^="sv"] .process-page .personality-graph__axis span:nth-child(2)::befor
     transition: none;
   }
 }
+
+
+/* Compact, single-column detailed personality profile for the candidate card.
+   Indicators use separators instead of individual cards, and the main trait
+   score shares the horizontal segmented scale used by each indicator. */
+.process-page #personality-detailed-view .personality-profile-section {
+  margin-bottom:.55rem !important;
+}
+.process-page #personality-detailed-view .personality-trait-card {
+  padding:1.4rem .85rem 1rem !important;
+}
+.process-page #personality-detailed-view .personality-trait-card__title {
+  margin-bottom:.2rem !important;
+  font-size:1.2rem !important;
+}
+.process-page #personality-detailed-view .personality-trait-card__main {
+  gap:.5rem !important;
+}
+.process-page #personality-detailed-view .personality-trait-card__pole p {
+  font-size:.68rem !important;
+  line-height:1.38 !important;
+}
+.process-page #personality-detailed-view .personality-graph__bars {
+  height:34px !important;
+  padding:0 !important;
+  gap:4px !important;
+  align-items:center !important;
+}
+.process-page #personality-detailed-view .personality-graph__segment {
+  height:10px !important;
+  max-height:10px !important;
+  align-self:center !important;
+  border-radius:999px !important;
+}
+.process-page #personality-detailed-view .personality-graph__segment--selected {
+  position:relative !important;
+  z-index:3 !important;
+  height:10px !important;
+  border:2px solid #fff !important;
+  outline:1px solid rgba(242,85,73,.38) !important;
+  outline-offset:1px !important;
+  background:var(--talena-chart-accent) !important;
+  box-shadow:none !important;
+  filter:none !important;
+  transform:none !important;
+}
+.process-page #personality-detailed-view .personality-graph__marker {
+  display:none !important;
+}
+.process-page #personality-detailed-view .personality-graph__center-line {
+  height:20px !important;
+}
+.process-page #personality-detailed-view .personality-graph__axis {
+  margin-top:.15rem !important;
+  font-size:.6rem !important;
+}
+.process-page #personality-detailed-view .personality-trait-card__summary {
+  margin-top:.85rem !important;
+  padding:.45rem .65rem !important;
+  border:0 !important;
+  outline:0 !important;
+  box-shadow:none !important;
+}
+.process-page #personality-detailed-view .personality-trait-card__summary-label {
+  margin-bottom:.18rem !important;
+  font-size:.5rem !important;
+}
+.process-page #personality-detailed-view .personality-trait-card__summary-text {
+  font-size:.64rem !important;
+  line-height:1.42 !important;
+}
+.process-page #personality-detailed-view .personality-trait-card__indicator-panel {
+  margin-top:.35rem !important;
+  border-top:0 !important;
+}
+.process-page #personality-detailed-view .personality-indicator-list {
+  display:block !important;
+}
+.process-page #personality-detailed-view .personality-indicator-row {
+  margin:0 !important;
+  padding:.45rem .1rem !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+.process-page #personality-detailed-view .personality-indicator-row__header {
+  margin-bottom:.15rem !important;
+}
+.process-page #personality-detailed-view .personality-quick-row__title {
+  font-size:.68rem !important;
+  line-height:1.25 !important;
+}
+.process-page #personality-detailed-view .personality-indicator-row__profile {
+  gap:.5rem !important;
+}
+.process-page #personality-detailed-view .personality-indicator-row__pole p {
+  font-size:.63rem !important;
+  line-height:1.35 !important;
+}
+.process-page #personality-detailed-view .personality-indicator-scale {
+  margin-top:0 !important;
+}
+.process-page #personality-detailed-view .personality-indicator-scale__segment {
+  height:8px !important;
+}
+.process-page #personality-detailed-view .personality-indicator-scale__labels {
+  margin-top:.18rem !important;
+  font-size:.5rem !important;
+}
+@media (max-width:720px) {
+  .process-page #personality-detailed-view .personality-trait-card {
+    padding:1.2rem .65rem .85rem !important;
+  }
+  .process-page #personality-detailed-view .personality-trait-card__main {
+    gap:.4rem !important;
+  }
+  .process-page #personality-detailed-view .personality-indicator-row {
+    padding:.45rem 0 !important;
+  }
+}

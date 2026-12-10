@@ -209,17 +209,32 @@ def build_cognitive_interpretation_prompt(
         for key in ("logical", "numerical", "verbal"):
             if label == f"{key} reasoning" or result.get("key") == key:
                 percentiles[key] = result["percentile"]
-    evidence_text = build_cognitive_ai_evidence(percentiles, language_code="en")
-    evidence_text += (
-        "\n\nPERCENTILE GUIDE (general, approximate interpretation context)\n"
-        "Around 1–19: tasks may take longer, especially when complex.\n"
-        "Around 20–40: less complex tasks, established routines and clear information.\n"
-        "Around 40–60: relatively complex tasks, combining information and problem-solving.\n"
-        "Around 60 and above: more complex tasks, abstract information and unfamiliar problems.\n"
-        "These overlapping guide ranges are not decision thresholds. "
-        "Consider task complexity, available time, experience and other evidence; "
-        "do not infer role suitability or actual work performance from a percentile."
+    evidence_text = build_cognitive_ai_evidence(
+        percentiles,
+        language_code=language_code,
     )
+    if language_code == "sv":
+        evidence_text += (
+            "\n\nPERCENTILGUIDE (generell, ungefärlig tolkningskontext)\n"
+            "Runt 1–19: uppgifter kan ta längre tid, särskilt när de är komplexa.\n"
+            "Runt 20–40: mindre komplexa uppgifter, etablerade rutiner och tydlig information.\n"
+            "Runt 40–60: relativt komplexa uppgifter, där information behöver kombineras och problem lösas.\n"
+            "Runt 60 och högre: mer komplexa uppgifter, abstrakt information och obekanta problem.\n"
+            "De här överlappande intervallen är ingen beslutsgräns. "
+            "Väg in uppgifternas komplexitet, tillgänglig tid, erfarenhet och annan information; "
+            "dra inte slutsatser om rollens lämplighet eller faktisk arbetsprestation utifrån en percentil."
+        )
+    else:
+        evidence_text += (
+            "\n\nPERCENTILE GUIDE (general, approximate interpretation context)\n"
+            "Around 1–19: tasks may take longer, especially when complex.\n"
+            "Around 20–40: less complex tasks, established routines and clear information.\n"
+            "Around 40–60: relatively complex tasks, combining information and problem-solving.\n"
+            "Around 60 and above: more complex tasks, abstract information and unfamiliar problems.\n"
+            "These overlapping guide ranges are not decision thresholds. "
+            "Consider task complexity, available time, experience and other evidence; "
+            "do not infer role suitability or actual work performance from a percentile."
+        )
 
     return f"""
 TALENA INPUT DATA

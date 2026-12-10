@@ -15,13 +15,19 @@
     unavailable: "PDF tillgänglig när innehållet är klart.",
     outdated: "Uppdatera tolkningen före export.",
     error: "PDF:en kunde inte skapas. Försök igen.",
-    success: "PDF-rapporten har laddats ner."
+    success: "PDF-rapporten har laddats ner.",
+    wordBusy: "Skapar Word-dokument…", wordError: "Word-dokumentet kunde inte skapas. Försök igen.",
+    wordSuccess: "Word-dokumentet har laddats ner.",
+    pdfChoice: "Ladda ner som PDF", wordChoice: "Ladda ner som Word"
   } : {
     action: "Download PDF report", busy: "Creating PDF…",
     unavailable: "PDF available when the content is ready.",
     outdated: "Update the interpretation before exporting.",
     error: "The PDF could not be created. Please try again.",
-    success: "PDF report downloaded."
+    success: "PDF report downloaded.",
+    wordBusy: "Creating Word document…", wordError: "The Word document could not be created. Please try again.",
+    wordSuccess: "Word document downloaded.",
+    pdfChoice: "Download as PDF", wordChoice: "Download as Word"
   };
   const title = sv ? {
     overview: "Överblick", personality: "Personlighet", motivation: "Motivation",
@@ -171,6 +177,193 @@
       ? name + " - " + reportTitle + ".pdf"
       : "talena-" + item.id + ".pdf";
   }
+  function reportWordFilename(item) {
+    return reportFilename(item).replace(/\.pdf$/i, ".docx");
+  }
+  function xmlEscape(value) {
+    return String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  }
+  function wordParagraph(text, style = "BodyText", listId = null) {
+    const lines = String(text || "").split(/\n+/).map(line => line.trim()).filter(Boolean);
+    if (!lines.length) return "";
+    const list = listId
+      ? '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="' + listId + '"/></w:numPr>'
+      : "";
+    const runs = lines.map((line, index) =>
+      (index ? "<w:r><w:br/></w:r>" : "") +
+      "<w:r><w:t xml:space=\"preserve\">" + xmlEscape(line) + "</w:t></w:r>"
+    ).join("");
+    return "<w:p><w:pPr><w:pStyle w:val=\"" + style + "\"/>" + list +
+      "</w:pPr>" + runs + "</w:p>";
+  }
+  function wordText(node) {
+    return (node?.innerText || node?.textContent || "").replace(/\s+/g, " ").trim();
+  }
+  function wordBlocks(reportContent, label) {
+    const blocks = [];
+    let listId = 0;
+    const root = reportContent.querySelector(".combined-question-sections");
+    if (!root) throw Error(copy.wordError);
+    const description = reportContent.querySelector(".combined-questions-main-header p");
+    blocks.push({text: sv ? "INTERVJUGUIDE" : "INTERVIEW GUIDE", style:"Eyebrow"});
+    blocks.push({text:label, style:"Title"});
+    if (description && wordText(description)) blocks.push({text:wordText(description), style:"Subtitle"});
+
+    root.querySelectorAll(":scope > section").forEach(section => {
+      const heading = section.querySelector(".combined-question-section__title");
+      if (heading) blocks.push({text:wordText(heading), style:"Heading1"});
+      const sectionDescription = section.querySelector(".combined-question-section__header p");
+      if (sectionDescription && wordText(sectionDescription))
+        blocks.push({text:wordText(sectionDescription), style:"BodyText"});
+
+      const guidance = section.querySelector(".interview-section-guidance");
+      if (guidance) {
+        const guidanceTitle = guidance.querySelector(".personality-questions-context-note__title");
+        if (guidanceTitle) blocks.push({text:wordText(guidanceTitle), style:"Heading2"});
+        guidance.querySelectorAll("[data-interview-common-guidance], .flex-grow-1 > div:not(.personality-questions-context-note__title)")
+          .forEach(node => {
+            if (node.querySelector(".personality-questions-context-note__title") &&
+                !node.matches("[data-interview-common-guidance]")) return;
+            const text = wordText(node);
+            if (text) blocks.push({text, style:"BodyText"});
+          });
+        const transitionTitle = guidance.querySelectorAll(".personality-questions-context-note__title")[1];
+        const transition = guidance.querySelector(".fst-italic");
+        if (transitionTitle) blocks.push({text:wordText(transitionTitle), style:"Label"});
+        if (transition) blocks.push({text:wordText(transition), style:"BodyText"});
+      }
+
+      const staticQuestions = section.querySelector(".interview-static-questions");
+      if (staticQuestions) {
+        const staticTitle = staticQuestions.querySelector(".interview-static-questions__title");
+        if (staticTitle) blocks.push({text:wordText(staticTitle), style:"Heading2"});
+        const group = ++listId;
+        staticQuestions.querySelectorAll(".interview-static-questions__item").forEach(item => {
+          const question = wordText(item.querySelector(".interview-static-questions__text") || item);
+          if (question) blocks.push({text:question, style:"ListItem", listId:group});
+        });
+      }
+
+      const aiHeading = section.querySelector(".interview-ai-question-heading");
+      if (aiHeading) blocks.push({text:wordText(aiHeading), style:"Heading2"});
+      const cards = [...section.querySelectorAll(".personality-question-card")];
+      if (cards.length) {
+        const group = ++listId;
+        cards.forEach(card => {
+          const question = wordText(card.querySelector(".personality-question-card__text"));
+          if (question) blocks.push({text:question, style:"ListItem", listId:group});
+          const traits = card.querySelector(".personality-question-card__traits");
+          if (traits && wordText(traits))
+            blocks.push({text:(sv ? "Fokus: " : "Focus: ") + wordText(traits), style:"Label"});
+          card.querySelectorAll(".personality-question-card__detail").forEach(detail => {
+            const title = detail.querySelector(".personality-question-card__detail-title");
+            const text = detail.querySelector(".personality-question-card__detail-text");
+            if (title && wordText(title)) blocks.push({text:wordText(title), style:"Label"});
+            if (text && wordText(text)) blocks.push({text:wordText(text), style:"BodyText"});
+          });
+        });
+      }
+    });
+
+    const disclaimer = reportContent.querySelector(".purpose-fit-disclaimer");
+    if (disclaimer) {
+      const text = wordText(disclaimer);
+      if (text) blocks.push({text, style:"BodyText"});
+    }
+    return {
+      paragraphs: blocks.map(block => wordParagraph(block.text, block.style, block.listId)).join(""),
+      listCount: listId
+    };
+  }
+  async function exportWord(id) {
+    const item = byId.get(id);
+    if (id !== "combined-interview-questions" || !item || !isReady(item))
+      throw Error(copy.unavailable);
+    if (exporting) throw Error(copy.busy);
+    if (!window.TalenaReportPackageCore?.ensure) throw Error(copy.wordError);
+    const downloadName = reportWordFilename(item);
+    exporting = true;
+    try {
+      await window.TalenaReportPackageCore.ensure("zip");
+      const content = await copyContent(getSource(item), id);
+      const wordDocument = wordBlocks(content, item.label);
+      const paragraphs = wordDocument.paragraphs;
+      const zip = new window.JSZip();
+      zip.file("[Content_Types].xml",
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+        '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+        '<Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>');
+      zip.file("_rels/.rels",
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+      zip.file("word/styles.xml",
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+        '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Aptos" w:hAnsi="Aptos"/><w:lang w:val="' + (sv ? "sv-SE" : "en-US") + '"/></w:rPr></w:rPrDefault>' +
+        '<w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+        '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/>' +
+        '<w:rPr><w:rFonts w:ascii="Aptos" w:hAnsi="Aptos"/><w:sz w:val="21"/></w:rPr></w:style>' +
+        '<w:style w:type="paragraph" w:styleId="Eyebrow"><w:name w:val="Eyebrow"/><w:basedOn w:val="Normal"/>' +
+        '<w:pPr><w:spacing w:after="80"/></w:pPr><w:rPr><w:b/><w:sz w:val="17"/><w:caps/></w:rPr></w:style>' +
+        '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/>' +
+        '<w:pPr><w:keepNext/><w:spacing w:after="100"/></w:pPr><w:rPr><w:b/><w:sz w:val="38"/></w:rPr></w:style>' +
+        '<w:style w:type="paragraph" w:styleId="Subtitle"><w:name w:val="Subtitle"/><w:basedOn w:val="Normal"/>' +
+        '<w:pPr><w:spacing w:after="300"/></w:pPr><w:rPr><w:sz w:val="22"/></w:rPr></w:style>' +
+        '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:qFormat/>' +
+        '<w:pPr><w:keepNext/><w:spacing w:before="340" w:after="100"/><w:outlineLvl w:val="0"/></w:pPr>' +
+        '<w:rPr><w:b/><w:sz w:val="30"/></w:rPr></w:style>' +
+        '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:qFormat/>' +
+        '<w:pPr><w:keepNext/><w:spacing w:before="220" w:after="70"/><w:outlineLvl w:val="1"/></w:pPr>' +
+        '<w:rPr><w:b/><w:sz w:val="23"/></w:rPr></w:style>' +
+        '<w:style w:type="paragraph" w:styleId="ListItem"><w:name w:val="List Item"/><w:basedOn w:val="Normal"/>' +
+        '<w:pPr><w:keepNext/><w:spacing w:before="120" w:after="80"/></w:pPr>' +
+        '<w:rPr><w:b/><w:sz w:val="22"/></w:rPr></w:style>' +
+        '<w:style w:type="paragraph" w:styleId="Label"><w:name w:val="Label"/><w:basedOn w:val="Normal"/>' +
+        '<w:pPr><w:keepNext/><w:spacing w:before="80" w:after="20"/><w:ind w:left="420"/></w:pPr>' +
+        '<w:rPr><w:b/><w:sz w:val="19"/></w:rPr></w:style>' +
+        '<w:style w:type="paragraph" w:styleId="BodyText"><w:name w:val="Body Text"/><w:basedOn w:val="Normal"/>' +
+        '<w:pPr><w:spacing w:after="100"/><w:ind w:left="420" w:right="140"/></w:pPr>' +
+        '<w:rPr><w:sz w:val="20"/></w:rPr></w:style>' +
+        '</w:styles>');
+      zip.file("word/_rels/document.xml.rels",
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+        '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/></Relationships>');
+      const numbering = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+        '<w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="singleLevel"/>' +
+        '<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/>' +
+        '<w:lvlJc w:val="left"/><w:pPr><w:tabs><w:tab w:val="num" w:pos="420"/></w:tabs>' +
+        '<w:ind w:left="420" w:hanging="240"/></w:pPr></w:lvl></w:abstractNum>'];
+      for (let listId = 1; listId <= wordDocument.listCount; listId++)
+        numbering.push('<w:num w:numId="' + listId + '"><w:abstractNumId w:val="0"/></w:num>');
+      numbering.push('</w:numbering>');
+      zip.file("word/numbering.xml", numbering.join(""));
+      zip.file("word/document.xml",
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' +
+        paragraphs +
+        '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>' +
+        '</w:body></w:document>');
+      const blob = await zip.generateAsync({type:"blob",
+        mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        compression:"DEFLATE", compressionOptions:{level:3}});
+      const url = URL.createObjectURL(blob);
+      const link = create("a");
+      try {
+        link.href = url; link.download = downloadName; document.body.append(link);
+        link.click(); link.remove();
+      } finally { window.setTimeout(() => URL.revokeObjectURL(url), 30000); }
+      return blob;
+    } finally { exporting = false; }
+  }
   function getPackageFilename(format) {
     if (!["pdf", "zip"].includes(format)) throw Error("Unsupported package format");
     const name = candidateExportName();
@@ -191,6 +384,31 @@
     if (content !== null) node.textContent = content;
     return node;
   };
+  function getReportBrandColors() {
+    const branding = workspace?.querySelector("[data-final-output-root]")?.dataset || {};
+    const primary = /^#[0-9a-f]{6}$/i.test(branding.managerReportBrandPrimary || "")
+      ? branding.managerReportBrandPrimary : "#FF6F61";
+    const channels = primary.slice(1).match(/.{2}/g).map(channel => parseInt(channel, 16));
+    const tint = alpha => `rgba(${channels[0]}, ${channels[1]}, ${channels[2]}, ${alpha})`;
+    return {
+      primary,
+      light: /^#[0-9a-f]{6}$/i.test(branding.managerReportBrandLight || "")
+        ? branding.managerReportBrandLight : "#FFF0ED",
+      tint10: tint(0.10),
+      tint11: tint(0.11),
+      tint14: tint(0.14),
+      tint30: tint(0.30),
+      tint72: tint(0.72),
+      tint16: tint(0.16),
+      tint17: tint(0.17),
+      tint18: tint(0.18),
+      tint22: tint(0.22),
+      tint24: tint(0.24),
+      tint25: tint(0.25),
+      tint38: tint(0.38),
+      tint40: tint(0.40)
+    };
+  }
   function coverFor(item) {
     const branding = workspace.querySelector("[data-final-output-root]")?.dataset || {};
     const primary = /^#[0-9a-f]{6}$/i.test(branding.managerReportBrandPrimary || "")
@@ -239,6 +457,53 @@
       clone.querySelectorAll(".interview-guidance-disclosure").forEach(node => {
         node.open = true;
         node.querySelector("summary")?.remove();
+      });
+    }
+
+    if (reportId === "personality-results") {
+      // The profile already has its own meaningful title. Remove the generic
+      // eyebrow injected into the live screen, without changing that screen.
+      clone.querySelectorAll(".candidate-section-eyebrow").forEach(node => node.remove());
+    }
+
+    if (["personality-results", "personality-detailed-results"].includes(reportId)) {
+      // Resolve brand colors directly on the cloned graphs before data-score
+      // attributes are stripped. Inline important colors also beat the legacy
+      // coral rules in the screen stylesheets.
+      const setBackground = (node, color) => {
+        if (color) node.style.setProperty("background", color, "important");
+      };
+      clone.querySelectorAll(".personality-graph__segment").forEach((segment, index) => {
+        const score = Number(segment.getAttribute("data-score")) || index + 1;
+        if (segment.classList.contains("personality-graph__segment--selected")) {
+          setBackground(segment, "var(--talena-chart-accent)");
+        } else if (segment.classList.contains("personality-graph__segment--filled")) {
+          setBackground(segment, "var(--talena-chart-accent-fill)");
+        } else if (score === 1 || score === 10) {
+          setBackground(segment, "var(--talena-chart-accent-tint-30)");
+        } else if (score === 2 || score === 9) {
+          setBackground(segment, "var(--talena-chart-accent-tint-22)");
+        } else if (score === 3 || score === 8) {
+          setBackground(segment, "var(--talena-chart-accent-tint-14)");
+        }
+      });
+      clone.querySelectorAll(".personality-indicator-scale__side").forEach(side => {
+        [...side.querySelectorAll(".personality-indicator-scale__segment")].forEach((segment, index) => {
+          if (segment.classList.contains("personality-indicator-scale__segment--selected")) {
+            setBackground(segment, "var(--talena-chart-accent)");
+          } else if (segment.classList.contains("personality-indicator-scale__segment--filled")) {
+            setBackground(segment, "var(--talena-chart-accent-fill)");
+          } else if (index === 0 || index === 4) {
+            setBackground(segment, "var(--talena-chart-accent-tint-30)");
+          } else if (index === 1 || index === 3) {
+            setBackground(segment, "var(--talena-chart-accent-tint-22)");
+          } else if (index === 2) {
+            setBackground(segment, "#eeeae7");
+          }
+        });
+      });
+      clone.querySelectorAll(".personality-trait-card__summary-label").forEach(label => {
+        label.style.setProperty("color", "#514a46", "important");
       });
     }
 
@@ -343,6 +608,49 @@
           ? "Sammanställning av tillgängliga testresultat inom personlighet, motivation och färdighet."
           : "Summary of available personality, motivation and ability assessment results.";
       }
+
+      // html2canvas does not consistently paint the conic-gradient used by
+      // the on-screen percentile ring. Draw the same track and progress as
+      // inline SVG in the isolated PDF clone; the live candidate sheet stays
+      // untouched.
+      const svgNamespace = "http://www.w3.org/2000/svg";
+      const brandPrimary = getReportBrandColors().primary;
+      clone.querySelectorAll(".candidate-result-overview__skill-ring").forEach(ring => {
+        let percentile = Number.parseFloat(ring.style.getPropertyValue("--percentile"));
+        if (!Number.isFinite(percentile)) percentile = 0;
+        percentile = Math.max(0, Math.min(100, percentile));
+
+        ring.style.setProperty("background", "transparent", "important");
+        const svg = document.createElementNS(svgNamespace, "svg");
+        svg.setAttribute("viewBox", "0 0 100 100");
+        svg.setAttribute("aria-hidden", "true");
+        svg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;";
+        const circumference = 2 * Math.PI * 43;
+        const track = document.createElementNS(svgNamespace, "circle");
+        track.setAttribute("cx", "50");
+        track.setAttribute("cy", "50");
+        track.setAttribute("r", "43");
+        track.setAttribute("fill", "none");
+        track.setAttribute("stroke", "#ece8e5");
+        track.setAttribute("stroke-width", "12");
+        svg.append(track);
+
+        if (!ring.classList.contains("is-empty") && percentile > 0) {
+          const progress = document.createElementNS(svgNamespace, "circle");
+          progress.setAttribute("cx", "50");
+          progress.setAttribute("cy", "50");
+          progress.setAttribute("r", "43");
+          progress.setAttribute("fill", "none");
+          progress.setAttribute("stroke", brandPrimary);
+          progress.setAttribute("stroke-width", "12");
+          progress.setAttribute("stroke-linecap", "round");
+          progress.setAttribute("stroke-dasharray",
+            String(circumference * percentile / 100) + " " + String(circumference));
+          progress.setAttribute("transform", "rotate(-90 50 50)");
+          svg.append(progress);
+        }
+        ring.insertBefore(svg, ring.firstChild);
+      });
     }
 
     const liveCanvases = source.querySelectorAll("canvas");
@@ -430,12 +738,48 @@
         managerReportMetadata = await window.TalenaManagerReportPdf.prepare(workspace);
         window.TalenaManagerReportPdf.decorate(reportContent, managerReportMetadata);
       }
-      const body = create("main", "talena-candidate-pdf-body candidate-insight-page");
-      body.append(create("h1", "talena-candidate-pdf-heading", item.label),
-        reportContent);
+      // Overview is a print document, not a screen insight panel.
+      // Omit the screen shell class so its rounded frame cannot enter the PDF.
+      const bodyClass = id === "overview"
+        ? "talena-candidate-pdf-body"
+        : "talena-candidate-pdf-body candidate-insight-page";
+      const body = create("main", bodyClass);
+      if (id === "personality-results") {
+        // The cloned profile contains its own title, "Personlighetsprofil".
+        body.append(reportContent);
+      } else {
+        body.append(create("h1", "talena-candidate-pdf-heading", item.label),
+          reportContent);
+      }
       const cover = coverFor(item);
       stage = create("div", "process-page candidate-insights-workspace talena-candidate-pdf-stage");
       stage.setAttribute("data-candidate-pdf-report", item.id);
+      if (item.id === "overview") {
+        const brand = getReportBrandColors();
+        stage.style.setProperty("--overview-brand-primary", brand.primary);
+        stage.style.setProperty("--overview-brand-tint-11", brand.tint11);
+        stage.style.setProperty("--overview-brand-tint-16", brand.tint16);
+        stage.style.setProperty("--overview-brand-tint-18", brand.tint18);
+        stage.style.setProperty("--overview-brand-tint-22", brand.tint22);
+        stage.style.setProperty("--overview-brand-tint-24", brand.tint24);
+        stage.style.setProperty("--talena-coral", brand.primary);
+        stage.style.setProperty("--talena-coral-strong", brand.primary);
+        stage.style.setProperty("--talena-chart-accent", brand.primary);
+        stage.style.setProperty("--talena-chart-accent-soft", brand.light);
+      }
+      if (["personality-results", "personality-detailed-results"].includes(item.id)) {
+        const brand = getReportBrandColors();
+        stage.style.setProperty("--talena-coral", brand.primary);
+        stage.style.setProperty("--talena-coral-strong", brand.primary);
+        stage.style.setProperty("--talena-coral-soft", brand.light);
+        stage.style.setProperty("--talena-chart-accent", brand.primary);
+        stage.style.setProperty("--talena-chart-accent-soft", brand.tint72);
+        stage.style.setProperty("--talena-chart-accent-fill", brand.tint72);
+        stage.style.setProperty("--talena-chart-accent-tint-14", brand.tint14);
+        stage.style.setProperty("--talena-chart-accent-tint-22", brand.tint22);
+        stage.style.setProperty("--talena-chart-accent-tint-30", brand.tint30);
+        stage.style.setProperty("--talena-chart-accent-outline", brand.tint38);
+      }
       stage.append(cover, body);
       document.body.append(stage);
       await new Promise(resolve => requestAnimationFrame(resolve));
@@ -604,6 +948,71 @@
     const message = create("span", "talena-candidate-pdf-message");
     message.setAttribute("role", "status");
     message.setAttribute("aria-live", "polite");
+    if (item.id === "combined-interview-questions") {
+      const menu = create("div", "talena-candidate-download-menu");
+      menu.hidden = true;
+      menu.setAttribute("role", "menu");
+      const options = [
+        {format:"pdf", label:copy.pdfChoice, run:() => exportReport(item.id)},
+        {format:"word", label:copy.wordChoice, run:() => exportWord(item.id)}
+      ];
+      options.forEach(option => {
+        const choice = create("button", "talena-candidate-download-menu__item", option.label);
+        choice.type = "button";
+        choice.setAttribute("role", "menuitem");
+        choice.dataset.downloadFormat = option.format;
+        menu.append(choice);
+      });
+      button.classList.add("talena-candidate-download-trigger");
+      button.setAttribute("aria-haspopup", "menu");
+      button.setAttribute("aria-expanded", "false");
+      button.setAttribute("aria-label", sv ? "Ladda ner intervjufrågor" : "Download interview questions");
+      button.title = button.getAttribute("aria-label");
+      toolbar.append(button, menu);
+      button.addEventListener("click", event => {
+        event.stopPropagation();
+        const open = menu.hidden;
+        menu.hidden = !open;
+        button.setAttribute("aria-expanded", String(open));
+      });
+      menu.addEventListener("click", async event => {
+        const choice = event.target.closest("[data-download-format]");
+        if (!choice || button.disabled || exporting) return;
+        menu.hidden = true;
+        button.setAttribute("aria-expanded", "false");
+        button.disabled = true;
+        button.setAttribute("aria-busy", "true");
+        button.classList.add("is-loading");
+        message.textContent = "";
+        message.classList.remove("is-error");
+        try {
+          await options.find(option => option.format === choice.dataset.downloadFormat).run();
+          message.textContent = choice.dataset.downloadFormat === "word" ? copy.wordSuccess : copy.success;
+        } catch (_) {
+          message.textContent = choice.dataset.downloadFormat === "word" ? copy.wordError : copy.error;
+          message.classList.add("is-error");
+        } finally {
+          button.disabled = !isReady(item);
+          button.removeAttribute("aria-busy");
+          button.classList.remove("is-loading");
+        }
+      });
+      document.addEventListener("click", event => {
+        if (!toolbar.contains(event.target)) {
+          menu.hidden = true;
+          button.setAttribute("aria-expanded", "false");
+        }
+      });
+      button.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+          menu.hidden = true;
+          button.setAttribute("aria-expanded", "false");
+        }
+      });
+      toolbar.append(message);
+      placeToolbar(source, item, toolbar);
+      return;
+    }
     toolbar.append(button, message);
     placeToolbar(source, item, toolbar);
 
@@ -639,7 +1048,9 @@
       const ready = isReady(item);
       if (!exporting) button.disabled = !ready;
       const unavailable = item.outdated?.(getSource(item)) ? copy.outdated : copy.unavailable;
-      button.title = ready ? copy.action : unavailable;
+      const actionLabel = item.id === "combined-interview-questions"
+        ? (sv ? "Ladda ner intervjufrågor" : "Download interview questions") : copy.action;
+      button.title = ready ? actionLabel : unavailable;
       button.setAttribute("aria-label", button.title);
       if (!status) return;
       if (!ready && !status.textContent.trim())
