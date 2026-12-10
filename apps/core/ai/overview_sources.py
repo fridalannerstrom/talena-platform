@@ -88,8 +88,17 @@ def capture_overview_sources(owner, feature, messages):
                             (line.strip() for line in body[summary_match.end():].splitlines() if line.strip()),
                             "",
                         )
-                    if label and summary:
-                        samples.append({**label, "excerpt": excerpt(summary, 1200)})
+                    if summary:
+                        # Keep the saved description even when a trait's
+                        # localized display name is not in the current label map.
+                        sample_label = label
+                        if not sample_label:
+                            parts = [part.strip() for part in trait_name.split(" / ", 1)]
+                            sample_label = {
+                                "en": parts[0] if parts else trait_name.strip(),
+                                "sv": parts[1] if len(parts) > 1 else (parts[0] if parts else trait_name.strip()),
+                            }
+                        samples.append({**sample_label, "excerpt": excerpt(summary, 1200)})
             groups.append({"key": "personality_summary", "count": len(trait_blocks), "labels": rows, "samples": samples})
         score_rows = []
         for match in trait_blocks:
