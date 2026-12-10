@@ -384,6 +384,23 @@
     if (content !== null) node.textContent = content;
     return node;
   };
+  function getReportBrandColors() {
+    const branding = workspace?.querySelector("[data-final-output-root]")?.dataset || {};
+    const primary = /^#[0-9a-f]{6}$/i.test(branding.managerReportBrandPrimary || "")
+      ? branding.managerReportBrandPrimary : "#FF6F61";
+    const channels = primary.slice(1).match(/.{2}/g).map(channel => parseInt(channel, 16));
+    const tint = alpha => `rgba(${channels[0]}, ${channels[1]}, ${channels[2]}, ${alpha})`;
+    return {
+      primary,
+      light: /^#[0-9a-f]{6}$/i.test(branding.managerReportBrandLight || "")
+        ? branding.managerReportBrandLight : "#FFF0ED",
+      tint11: tint(0.11),
+      tint16: tint(0.16),
+      tint18: tint(0.18),
+      tint22: tint(0.22),
+      tint24: tint(0.24)
+    };
+  }
   function coverFor(item) {
     const branding = workspace.querySelector("[data-final-output-root]")?.dataset || {};
     const primary = /^#[0-9a-f]{6}$/i.test(branding.managerReportBrandPrimary || "")
@@ -542,6 +559,7 @@
       // inline SVG in the isolated PDF clone; the live candidate sheet stays
       // untouched.
       const svgNamespace = "http://www.w3.org/2000/svg";
+      const brandPrimary = getReportBrandColors().primary;
       clone.querySelectorAll(".candidate-result-overview__skill-ring").forEach(ring => {
         let percentile = Number.parseFloat(ring.style.getPropertyValue("--percentile"));
         if (!Number.isFinite(percentile)) percentile = 0;
@@ -568,7 +586,7 @@
           progress.setAttribute("cy", "50");
           progress.setAttribute("r", "43");
           progress.setAttribute("fill", "none");
-          progress.setAttribute("stroke", "#e96b61");
+          progress.setAttribute("stroke", brandPrimary);
           progress.setAttribute("stroke-width", "12");
           progress.setAttribute("stroke-linecap", "round");
           progress.setAttribute("stroke-dasharray",
@@ -676,6 +694,19 @@
       const cover = coverFor(item);
       stage = create("div", "process-page candidate-insights-workspace talena-candidate-pdf-stage");
       stage.setAttribute("data-candidate-pdf-report", item.id);
+      if (item.id === "overview") {
+        const brand = getReportBrandColors();
+        stage.style.setProperty("--overview-brand-primary", brand.primary);
+        stage.style.setProperty("--overview-brand-tint-11", brand.tint11);
+        stage.style.setProperty("--overview-brand-tint-16", brand.tint16);
+        stage.style.setProperty("--overview-brand-tint-18", brand.tint18);
+        stage.style.setProperty("--overview-brand-tint-22", brand.tint22);
+        stage.style.setProperty("--overview-brand-tint-24", brand.tint24);
+        stage.style.setProperty("--talena-coral", brand.primary);
+        stage.style.setProperty("--talena-coral-strong", brand.primary);
+        stage.style.setProperty("--talena-chart-accent", brand.primary);
+        stage.style.setProperty("--talena-chart-accent-soft", brand.light);
+      }
       stage.append(cover, body);
       document.body.append(stage);
       await new Promise(resolve => requestAnimationFrame(resolve));
