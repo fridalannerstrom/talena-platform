@@ -398,7 +398,7 @@
       tint11: tint(0.11),
       tint14: tint(0.14),
       tint30: tint(0.30),
-      tint55: tint(0.55),
+      tint72: tint(0.72),
       tint16: tint(0.16),
       tint17: tint(0.17),
       tint18: tint(0.18),
@@ -773,8 +773,8 @@
         stage.style.setProperty("--talena-coral-strong", brand.primary);
         stage.style.setProperty("--talena-coral-soft", brand.light);
         stage.style.setProperty("--talena-chart-accent", brand.primary);
-        stage.style.setProperty("--talena-chart-accent-soft", brand.tint55);
-        stage.style.setProperty("--talena-chart-accent-fill", brand.tint55);
+        stage.style.setProperty("--talena-chart-accent-soft", brand.tint72);
+        stage.style.setProperty("--talena-chart-accent-fill", brand.tint72);
         stage.style.setProperty("--talena-chart-accent-tint-14", brand.tint14);
         stage.style.setProperty("--talena-chart-accent-tint-22", brand.tint22);
         stage.style.setProperty("--talena-chart-accent-tint-30", brand.tint30);
