@@ -463,6 +463,48 @@
       clone.querySelectorAll(".candidate-section-eyebrow").forEach(node => node.remove());
     }
 
+    if (["personality-results", "personality-detailed-results"].includes(reportId)) {
+      // Resolve brand colors directly on the cloned graphs before data-score
+      // attributes are stripped. Inline important colors also beat the legacy
+      // coral rules in the screen stylesheets.
+      const brand = getReportBrandColors();
+      const setBackground = (node, color) => {
+        if (color) node.style.setProperty("background", color, "important");
+      };
+      clone.querySelectorAll(".personality-graph__segment").forEach((segment, index) => {
+        const score = Number(segment.getAttribute("data-score")) || index + 1;
+        if (segment.classList.contains("personality-graph__segment--selected")) {
+          setBackground(segment, "var(--talena-chart-accent)");
+        } else if (segment.classList.contains("personality-graph__segment--filled")) {
+          setBackground(segment, "var(--talena-chart-accent-fill)");
+        } else if (score === 1 || score === 10) {
+          setBackground(segment, "var(--talena-chart-accent-tint-25)");
+        } else if (score === 2 || score === 9) {
+          setBackground(segment, "var(--talena-chart-accent-tint-17)");
+        } else if (score === 3 || score === 8) {
+          setBackground(segment, "var(--talena-chart-accent-tint-10)");
+        }
+      });
+      clone.querySelectorAll(".personality-indicator-scale__side").forEach(side => {
+        [...side.querySelectorAll(".personality-indicator-scale__segment")].forEach((segment, index) => {
+          if (segment.classList.contains("personality-indicator-scale__segment--selected")) {
+            setBackground(segment, "var(--talena-chart-accent)");
+          } else if (segment.classList.contains("personality-indicator-scale__segment--filled")) {
+            setBackground(segment, "var(--talena-chart-accent-fill)");
+          } else if (index === 0 || index === 4) {
+            setBackground(segment, "var(--talena-chart-accent-tint-25)");
+          } else if (index === 1 || index === 3) {
+            setBackground(segment, "var(--talena-chart-accent-tint-17)");
+          } else if (index === 2) {
+            setBackground(segment, "#eeeae7");
+          }
+        });
+      });
+      clone.querySelectorAll(".personality-trait-card__summary-label").forEach(label => {
+        label.style.setProperty("color", "#514a46", "important");
+      });
+    }
+
     // The combined question guide is its own selectable report. Svarsstilar
     // remains a clean standalone report and never embeds those questions.
 
