@@ -91,12 +91,19 @@ def capture_overview_sources(owner, feature, messages):
                     if label and summary:
                         samples.append({**label, "excerpt": excerpt(summary, 1200)})
             groups.append({"key": "personality_summary", "count": len(trait_blocks), "labels": rows, "samples": samples})
-        score_matches = re.findall(r"^- ([^\n:]+): STEN (\d{1,2}) of 10[ \t]*$", evidence, re.M)
         score_rows = []
-        for name, value in score_matches:
+        for match in trait_blocks:
+            trait_name, body = match.groups()
+            score_match = re.search(r"^CANDIDATE RESULT: STEN (\\d{1,2}) of 10[ \\t]*$", body, re.M)
+            label = trait_labels.get(trait_name.split(" / ")[0].strip().casefold())
+            if label and score_match and 1 <= int(score_match.group(1)) <= 10:
+                score_rows.append({**label, "scale": "STEN", "value": int(score_match.group(1))})
+        # Keep support for older prompt snapshots that stored score rows as bullets.
+        for name, value in re.findall(r"^- ([^\\n:]+): STEN (\\d{1,2}) of 10[ \\t]*$", evidence, re.M):
             label = trait_labels.get(name.split(" / ")[0].strip().casefold())
-            if label and 1 <= int(value) <= 10:
-                score_rows.append({**label, "scale": "STEN", "value": int(value)})
+            row = {**label, "scale": "STEN", "value": int(value)} if label and 1 <= int(value) <= 10 else None
+            if row and row not in score_rows:
+                score_rows.append(row)
         if score_rows:
             groups.append({"key": "personality_scores", "count": len(score_rows), "rows": score_rows})
         indicators = block("PERSONALITY INDICATOR INTERPRETATIONS BY THEME", "INTERVIEW EVIDENCE STATUS")
