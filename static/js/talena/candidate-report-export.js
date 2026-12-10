@@ -394,12 +394,16 @@
       primary,
       light: /^#[0-9a-f]{6}$/i.test(branding.managerReportBrandLight || "")
         ? branding.managerReportBrandLight : "#FFF0ED",
+      tint10: tint(0.10),
       tint11: tint(0.11),
       tint16: tint(0.16),
+      tint17: tint(0.17),
       tint18: tint(0.18),
       tint22: tint(0.22),
       tint24: tint(0.24),
-      tint38: tint(0.38)
+      tint25: tint(0.25),
+      tint38: tint(0.38),
+      tint40: tint(0.40)
     };
   }
   function coverFor(item) {
@@ -725,7 +729,11 @@
         stage.style.setProperty("--talena-coral-strong", brand.primary);
         stage.style.setProperty("--talena-coral-soft", brand.light);
         stage.style.setProperty("--talena-chart-accent", brand.primary);
-        stage.style.setProperty("--talena-chart-accent-soft", brand.light);
+        stage.style.setProperty("--talena-chart-accent-soft", brand.tint40);
+        stage.style.setProperty("--talena-chart-accent-fill", brand.tint40);
+        stage.style.setProperty("--talena-chart-accent-tint-10", brand.tint10);
+        stage.style.setProperty("--talena-chart-accent-tint-17", brand.tint17);
+        stage.style.setProperty("--talena-chart-accent-tint-25", brand.tint25);
         stage.style.setProperty("--talena-chart-accent-outline", brand.tint38);
       }
       stage.append(cover, body);
