@@ -1194,13 +1194,13 @@
 /* Personality detailed profile PDF mirrors the compact, single-column
    candidate-card design. Keep all traits stacked, with indicators grouped
    under their trait and no floating score bubble. */
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-profile-section__traits {
   display:block !important;
   grid-template-columns:1fr !important;
   gap:0 !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-trait-card {
   padding:1.4rem .85rem 1rem !important;
   border:0 !important;
@@ -1209,45 +1209,45 @@
   background:#fff !important;
   box-shadow:none !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-trait-card:last-child {
   border-bottom:0 !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-trait-card__header {
   margin-bottom:0 !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-trait-card__title {
   margin:0 0 .2rem !important;
   font-size:1.2rem !important;
   line-height:1.35 !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-trait-card__main {
   grid-template-columns:minmax(0,1fr) minmax(0,1.8fr) minmax(0,1fr) !important;
   gap:.5rem !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-trait-card__pole p {
   font-size:.68rem !important;
   line-height:1.38 !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-graph__bars {
   height:34px !important;
   padding:0 !important;
   gap:4px !important;
   align-items:center !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-graph__segment {
   height:10px !important;
   max-height:10px !important;
   align-self:center !important;
   border-radius:999px !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-graph__segment--selected {
   position:relative !important;
   z-index:3 !important;
@@ -1260,20 +1260,20 @@
   filter:none !important;
   transform:none !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-graph__marker {
   display:none !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-graph__center-line {
   height:20px !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-graph__axis {
   margin-top:.15rem !important;
   font-size:.6rem !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-trait-card__summary {
   margin-top:.85rem !important;
   padding:.45rem .65rem !important;
@@ -1282,26 +1282,26 @@
   box-shadow:none !important;
   background:var(--talena-surface-soft, #f7f5f3) !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-trait-card__summary-label {
   margin-bottom:.18rem !important;
   font-size:.5rem !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-trait-card__summary-text {
   font-size:.64rem !important;
   line-height:1.42 !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-trait-card__indicator-panel {
   margin-top:.35rem !important;
   border-top:0 !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-indicator-list {
   display:block !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-indicator-row {
   margin:0 !important;
   padding:.45rem .1rem !important;
@@ -1310,34 +1310,34 @@
   background:transparent !important;
   box-shadow:none !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-indicator-row__header {
   margin-bottom:.15rem !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-quick-row__title {
   font-size:.68rem !important;
   line-height:1.25 !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-indicator-row__profile {
   grid-template-columns:minmax(0,1fr) minmax(0,1.8fr) minmax(0,1fr) !important;
   gap:.5rem !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-indicator-row__pole p {
   font-size:.63rem !important;
   line-height:1.35 !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-indicator-scale {
   margin-top:0 !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-indicator-scale__segment {
   height:8px !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="personality-detailed-results"]
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-indicator-scale__labels {
   margin-top:.18rem !important;
   font-size:.5rem !important;
