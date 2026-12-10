@@ -502,27 +502,26 @@
   align-content:start;
 }
 .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-ring {
-  width:71px !important;
-  height:71px !important;
+  width:86px !important;
+  height:86px !important;
   background:transparent !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-ring::before {
-  display:none !important;
-}
-.talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-comparison-label,
-.talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-comparison-labels {
-  font-size:11px !important;
-  line-height:1.45 !important;
-  white-space:normal;
+.talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-value {
+  font-size:18px !important;
 }
 .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-unit {
   max-width:76px !important;
   font-size:10px !important;
   line-height:1.25 !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .personality-overview-group__title {
-  font-size:12px !important;
-  line-height:1.35 !important;
+.talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-ring::before {
+  display:none !important;
+}
+.talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-comparison-label,
+.talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-comparison-labels {
+  font-size:10px !important;
+  line-height:1.45 !important;
+  white-space:normal;
 }
 .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-interpretation {
   margin-top:2px;
