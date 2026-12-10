@@ -1248,6 +1248,10 @@
   border-radius:999px !important;
 }
 .talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
+  .personality-graph__segment--filled {
+  background:var(--talena-chart-accent-soft, #ffb4a9) !important;
+}
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-graph__segment--selected {
   position:relative !important;
   z-index:3 !important;
@@ -1285,6 +1289,7 @@
 .talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-trait-card__summary-label {
   margin-bottom:.18rem !important;
+  color:#514a46 !important;
   font-size:.5rem !important;
 }
 .talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
