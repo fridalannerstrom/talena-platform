@@ -467,7 +467,6 @@
       // Resolve brand colors directly on the cloned graphs before data-score
       // attributes are stripped. Inline important colors also beat the legacy
       // coral rules in the screen stylesheets.
-      const brand = getReportBrandColors();
       const setBackground = (node, color) => {
         if (color) node.style.setProperty("background", color, "important");
       };
