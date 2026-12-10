@@ -66,7 +66,7 @@ def capture_overview_sources(owner, feature, messages):
 
     if feature == "personality_interpretation":
         trait_blocks = list(re.finditer(
-            r"^(?:PERSONALITY TRAIT|TRAIT): ([^\\n]+)([\\s\\S]*?)(?=^(?:PERSONALITY TRAIT|TRAIT): |\\Z)",
+            r"^(?:PERSONALITY TRAIT|TRAIT): ([^\n]+)([\s\S]*?)(?=^(?:PERSONALITY TRAIT|TRAIT): |\Z)",
             evidence, re.M,
         ))
         if trait_blocks:
@@ -78,7 +78,7 @@ def capture_overview_sources(owner, feature, messages):
                 if label and label not in rows:
                     rows.append(label)
                 summary_match = re.search(
-                    r"^(?:KANDIDATENS RESULTATSAMMANFATTNING|CANDIDATE-SPECIFIC RESULT SUMMARY):[ \\t]*(.*)$",
+                    r"^(?:KANDIDATENS RESULTATSAMMANFATTNING|CANDIDATE-SPECIFIC RESULT SUMMARY):[ \t]*(.*)$",
                     body, re.M,
                 )
                 if summary_match:
