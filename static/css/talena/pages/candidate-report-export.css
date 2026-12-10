@@ -389,6 +389,12 @@
   padding:36px 44px 44px !important;
   color:#282522;
 }
+.talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .talena-candidate-pdf-body.candidate-insight-page {
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  outline:0 !important;
+}
 .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .talena-candidate-pdf-heading {
   margin:0 0 22px;
   padding-bottom:14px;
@@ -542,6 +548,13 @@
 .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .personality-overview-chart,
 .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__area,
 .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__personality {
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+.talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .personality-overview-group {
+  padding:0 !important;
   border:0 !important;
   border-radius:0 !important;
   background:transparent !important;
