@@ -249,7 +249,7 @@
           const labels = sv ? {
             personality_summary: "Resultatsammanfattning",
             personality_scores: "Personlighet: testresultat",
-            selected_traits: "Personlighetsdrag som prioriterats för projektet och motiveringarna som skickades till AI:n.",
+            selected_traits: "AI:s tolkning av rollkontexten",
             personality_indicators: "Personlighetsindikatorer",
             general_notes: "Allmänna intervjuanteckningar",
             question_notes: "Sparade intervjusvar och anteckningar",
@@ -261,7 +261,7 @@
           } : {
             personality_summary: "Results summary",
             personality_scores: "Personality: assessment results",
-            selected_traits: "Personality traits prioritized for this project and the rationales sent to the AI.",
+            selected_traits: "AI’s interpretation of the role context",
             personality_indicators: "Personality indicators",
             general_notes: "General interview notes",
             question_notes: "Saved interview answers and notes",
@@ -311,6 +311,7 @@
             const descriptions = sv ? {
               personality_summary: "Kandidatspecifika resultatsammanfattningar för personlighetsdragen.",
               personality_scores: "Personlighetsdrag och STEN-resultat som ingick i anropet.",
+              selected_traits: "Här visas de personlighetsdrag som prioriterats utifrån rollen och motiveringarna som följde med till AI:n.",
               personality_indicators: "Indikatorer och tillhörande tolkningstext som ingick i anropet.",
               general_notes: "Det allmänna intervjuunderlaget ingick.",
               question_notes: "Sparade svar med tillhörande intervjufrågor ingick.",
@@ -321,6 +322,7 @@
             } : {
               personality_summary: "Candidate-specific summaries of personality trait results.",
               personality_scores: "Personality traits and STEN results included in the request.",
+              selected_traits: "The personality traits prioritized for the role and the rationales provided to the AI.",
               personality_indicators: "Indicators and their interpretation text included in the request.",
               general_notes: "General interview notes were included.",
               question_notes: "Saved answers with their corresponding questions were included.",
