@@ -1255,7 +1255,7 @@
   .personality-indicator-scale__side--left .personality-indicator-scale__segment:nth-child(1),
 .talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-indicator-scale__side--right .personality-indicator-scale__segment:nth-child(5) {
-  background:var(--talena-chart-accent-tint-25, rgba(255,111,97,.25)) !important;
+  background:var(--talena-chart-accent-tint-30, rgba(255,111,97,.30)) !important;
 }
 .talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-graph__segment:nth-child(2),
@@ -1265,7 +1265,7 @@
   .personality-indicator-scale__side--left .personality-indicator-scale__segment:nth-child(2),
 .talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-indicator-scale__side--right .personality-indicator-scale__segment:nth-child(4) {
-  background:var(--talena-chart-accent-tint-17, rgba(255,111,97,.17)) !important;
+  background:var(--talena-chart-accent-tint-22, rgba(255,111,97,.22)) !important;
 }
 .talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-graph__segment:nth-child(3),
@@ -1275,7 +1275,7 @@
   .personality-indicator-scale__side--left .personality-indicator-scale__segment:nth-child(3),
 .talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-indicator-scale__side--right .personality-indicator-scale__segment:nth-child(3) {
-  background:var(--talena-chart-accent-tint-10, rgba(255,111,97,.10)) !important;
+  background:var(--talena-chart-accent-tint-14, rgba(255,111,97,.14)) !important;
 }
 .talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-graph__segment--filled:nth-child(n),
