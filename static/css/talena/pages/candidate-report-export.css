@@ -1103,14 +1103,14 @@
    No changes to the live candidate UI or detailed indicator scales. */
 .talena-candidate-pdf-stage[data-candidate-pdf-report="personality-results"]
   .personality-quick-view .personality-quick-scale__segment.talena-personality-pdf-path {
-  background:#ff8a7d !important;
+  background:var(--talena-chart-accent-soft, #ff8a7d) !important;
 }
 .talena-candidate-pdf-stage[data-candidate-pdf-report="personality-results"]
   .personality-quick-view .personality-quick-scale__segment.talena-personality-pdf-selected {
   position:relative;
   height:12px !important;
-  background:#f25549 !important;
-  box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(242,85,73,.38) !important;
+  background:var(--talena-chart-accent, #f25549) !important;
+  box-shadow:0 0 0 2px #fff,0 0 0 3px var(--talena-chart-accent-outline, rgba(242,85,73,.38)) !important;
 }
 
 
@@ -1253,7 +1253,7 @@
   z-index:3 !important;
   height:10px !important;
   border:2px solid #fff !important;
-  outline:1px solid rgba(242,85,73,.38) !important;
+  outline:1px solid var(--talena-chart-accent-outline, rgba(242,85,73,.38)) !important;
   outline-offset:1px !important;
   background:var(--talena-chart-accent, #f25549) !important;
   box-shadow:none !important;
