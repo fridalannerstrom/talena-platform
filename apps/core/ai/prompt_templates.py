@@ -2576,18 +2576,22 @@ Do not describe individuals or their results. Do not present possible patterns a
         ),
         "defaults": {
             "sv": """
-Formulera en kort och nyanserad reflektion om vad teamets mål, beskrivning och tillgängliga aggregerade resultat kan vara värda att utforska kring samarbete.
+Skriv en nyanserad analys av teamets samarbete utifrån teamets mål, beskrivning, kontext, aggregerade resultat och de anonymiserade individuella teamrollsresultaten.
 
-Fokusera på hur teamet kan samtala om samarbete i praktiken. Håll texten självständig från insikten om kommunikationsstilar.
+Under rubriken "Teamet som helhet" skriver du cirka 500–700 ord om hur teamets olika bidrag och preferenser kan komplettera varandra, hur arbetsfördelning kan utforskas och vilka frågor teamet kan reflektera över.
 
-Gör inga påståenden om enskilda personer eller teamets kvalitet, prestation eller orsaker. Dra inga slutsatser från saknade resultat. Anpassa ton och längd efter rapportens läsare.
+Under rubriken "Individuella teambidrag" skapar du ett separat avsnitt för varje anonym etikett som finns i underlaget (Person 1, Person 2 och så vidare). Skriv cirka 130–180 ord per person och knyt reflektionen endast till den personens tillgängliga teamrollsresultat. Om resultat saknas ska avsnittet tydligt säga det och avstå från individanpassade slutsatser.
+
+Använd aldrig namn eller identifierande uppgifter. Gör inga påståenden om enskilda personers faktiska beteende. Beskriv resultat som möjliga preferenser, inte som observerat beteende, kompetens eller prestation. Ange inte numeriska poäng. Gör inga påståenden om teamets kvalitet, prestation eller orsaker och dra inga slutsatser från saknade resultat. Håll analysen självständig från insikten om kommunikationsstilar.
 """.strip(),
             "en": """
-Write a concise, balanced reflection on what the team's goals, description and available aggregated results may be useful to explore about collaboration.
+Write a balanced analysis of the team's collaboration using its goals, description, context, aggregated results and anonymous individual team-style results.
 
-Focus on how the team can discuss collaboration in practice. Keep this insight independent from the communication-styles insight.
+Under the heading "The team as a whole", write approximately 500–700 words about how the team's contributions and preferences may complement one another, how work distribution could be explored, and what questions the team could reflect on.
 
-Do not make claims about individuals, team quality, performance or causes. Draw no conclusions from missing results. Adapt tone and length for the report reader.
+Under the heading "Individual contributions", create a separate section for every anonymous label supplied (Person 1, Person 2, and so on). Write approximately 130–180 words per person and connect the reflection only to that person's available team-style results. If results are missing, state this clearly and do not draw person-specific conclusions.
+
+Never use names or identifying details. Do not make claims about individuals' actual behavior. Describe results as possible preferences, not observed behavior, competence or performance. Do not include numeric scores. Make no claims about team quality, performance or causes, and draw no conclusions from missing results. Keep this analysis independent from the communication-styles insight.
 """.strip(),
         },
     },
