@@ -1,5 +1,6 @@
 import hashlib
 import json
+import re
 
 from apps.core.ai.openai_client import get_chat_model, get_openai_client
 from apps.core.ai.prompt_templates import get_ai_prompt_instructions
@@ -340,22 +341,102 @@ def _team_insight_technical_contract(insight_type, language):
     if insight_type == "collaboration":
         return (
             f"Generate the collaboration insight for the team report in {language}. "
-            "Follow the configured team-collaboration instructions for the requested "
-            "sections, structure, focus, and length. Use both the team's summarized "
-            "results and the supplied anonymous individual team-style results. When "
-            "the instructions request individual contributions, create a separate "
-            "section for each supplied Person label and keep each person's results "
-            "attached to that same label. Do not use or infer candidate names, IDs, "
-            "or other identifiers. If a person has no usable results, say so and do "
-            "not make an individual-specific inference for them. Treat scores only "
+            "The protected structure below is mandatory and takes precedence over "
+            "any configurable instruction that asks for a shorter or differently "
+            "structured response. Use both the team's summarized results and the "
+            "supplied anonymous individual team-style results. Include a team-level "
+            "section headed exactly 'The team as a whole' in English or 'Teamet som "
+            "helhet' in Swedish, followed by an individual section headed exactly "
+            "'Individual contributions' in English or 'Individuella teambidrag' in "
+            "Swedish. Under the individual section, create one separate subsection "
+            "for every supplied Person label, keeping that person's results attached "
+            "to the same label. Include a subsection even when that person's results "
+            "are missing, and state that no usable individual results are available. "
+            "Do not use or infer candidate names, IDs, or other identifiers. Do not "
+            "invent individual details when results are missing. Treat scores only "
             "as preferences; do not state exact numeric scores in the report or turn "
             "preferences into claims about actual behavior, competence, or performance. "
             "Do not make evaluative claims about team quality or predict outcomes. "
-            "Do not infer causes or draw conclusions from missing results. Frame "
-            "interpretations as possibilities grounded in the supplied results. "
-            "Return the complete requested output as plain text.\n\n"
+            "Do not infer causes from missing results. Frame interpretations as "
+            "possibilities grounded in the supplied results. Follow the configured "
+            "team-collaboration instructions for focus and length while preserving "
+            "the required sections. Return the complete output as plain text.\n\n"
         )
     raise ValueError("Unknown team insight type")
+
+
+def _validate_collaboration_output(content, members, language):
+    """Reject a collaboration response unless every required section is present."""
+    raw_lines = content.splitlines()
+    headings = []
+    for line in raw_lines:
+        heading = re.sub(r"^\s*#{1,6}\s*", "", line.strip())
+        heading = heading.strip().strip("*_`").rstrip(":").strip().casefold()
+        if heading:
+            headings.append(heading)
+
+    if language == "sv":
+        required_team_heading = "teamet som helhet"
+        required_individual_heading = "individuella teambidrag"
+        missing_message = (
+            "Samarbetstolkningen blev ofullständig och sparades inte. "
+            "Den saknar obligatoriska avsnitt, personavsnitt eller tydlig information "
+            "om saknade resultat. "
+            "Försök generera igen."
+        )
+    else:
+        required_team_heading = "the team as a whole"
+        required_individual_heading = "individual contributions"
+        missing_message = (
+            "The collaboration insight was incomplete and was not saved. "
+            "A required section or member section is missing, or missing results "
+            "are not clearly identified. "
+            "Please generate it again."
+        )
+
+    complete = (
+        required_team_heading in headings
+        and required_individual_heading in headings
+    )
+    person_line_indexes = {}
+    for index in range(1, len(members) + 1):
+        person_heading = re.compile(rf"^person\s+{index}(?:\b|$)", re.IGNORECASE)
+        line_index = next(
+            (
+                position for position, line in enumerate(raw_lines)
+                if person_heading.match(
+                    re.sub(r"^\s*#{1,6}\s*", "", line.strip())
+                    .strip().strip("*_`").casefold()
+                )
+            ),
+            None,
+        )
+        if line_index is None:
+            complete = False
+            break
+        person_line_indexes[index] = line_index
+
+    if complete:
+        missing_result_terms = (
+            ("saknas", "saknade", "inga användbara resultat", "inte tillgängliga")
+            if language == "sv"
+            else ("missing", "no usable", "not available")
+        )
+        for index, member in enumerate(members, start=1):
+            if member.get("has_usable_results"):
+                continue
+            start = person_line_indexes[index]
+            end = min(
+                (position for position in person_line_indexes.values() if position > start),
+                default=len(raw_lines),
+            )
+            section = " ".join(raw_lines[start:end]).casefold()
+            if not any(term in section for term in missing_result_terms):
+                complete = False
+                break
+
+    if not complete:
+        raise ValueError(missing_message)
 
 
 def _team_insight_prompt_state(insight_type, language):
@@ -426,6 +507,14 @@ def generate_team_insight(*, team, insight_type, accessible_processes, user, lan
             "No accessible individual communication-style report data is available yet."
         )
 
+    if insight_type == "collaboration":
+        members = prompt_context["anonymous_individual_team_style_results"]["members"]
+        result_metadata = source_metadata.setdefault("transparency", {})
+        result_metadata.update({
+            "prompt_key": prompt_key,
+            "prompt_revision": prompt_revision,
+        })
+
     max_tokens = 900
     if insight_type == "collaboration":
         # A team-level analysis plus a separate section per member needs a
@@ -455,13 +544,20 @@ def generate_team_insight(*, team, insight_type, accessible_processes, user, lan
         insight_type == "collaboration"
         and response.choices[0].finish_reason == "length"
     ):
+        if language == "sv":
+            raise ValueError(
+                "Samarbetstolkningen blev avklippt och sparades inte. "
+                "Försök generera igen."
+            )
         raise ValueError(
-            "The collaboration insight was cut off before it was complete. "
-            "Please try again."
+            "The collaboration insight was cut off and was not saved. "
+            "Please generate it again."
         )
     content = (response.choices[0].message.content or "").strip()
     if not content:
         raise ValueError("The AI returned an empty team insight.")
+    if insight_type == "collaboration":
+        _validate_collaboration_output(content, members, language)
 
     insight, _ = TeamAIInsight.objects.update_or_create(
         team=team,
