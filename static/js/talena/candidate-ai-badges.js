@@ -367,8 +367,12 @@
             }
             for (const sample of Array.isArray(group.samples) ? group.samples : [])
               entries.push((sv ? sample.sv : sample.en) + (sample.excerpt ? ": " + sample.excerpt : ""));
-            for (const label of Array.isArray(group.labels) ? group.labels : [])
-              entries.push(factorLabel(label));
+            // Personality labels are fallback metadata. When result summaries
+            // are present, listing the same traits again is redundant.
+            if (group.key !== "personality_summary" || !group.samples?.length) {
+              for (const label of Array.isArray(group.labels) ? group.labels : [])
+                entries.push(factorLabel(label));
+            }
             for (const excerpt of Array.isArray(group.excerpts) ? group.excerpts : [])
               entries.push(excerpt);
             for (const section of Array.isArray(group.sections) ? group.sections : [])
