@@ -1288,7 +1288,8 @@
   position:relative !important;
   z-index:3 !important;
   height:10px !important;
-  border:2px solid #fff !important;
+  border:0 !important;
+  box-sizing:border-box !important;
   outline:1px solid var(--talena-chart-accent-outline, rgba(242,85,73,.38)) !important;
   outline-offset:1px !important;
   background:var(--talena-chart-accent, #f25549) !important;
