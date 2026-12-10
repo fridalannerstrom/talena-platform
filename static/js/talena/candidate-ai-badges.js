@@ -440,7 +440,6 @@
             item.append(disclosure);
             list.append(item);
           }
-          }
           const note = document.createElement("div");
           note.className = "text-muted small";
           note.style.cssText = "line-height:1.6;margin-top:.65rem;";
