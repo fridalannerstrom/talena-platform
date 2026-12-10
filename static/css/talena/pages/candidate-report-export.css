@@ -546,11 +546,17 @@
   margin:0 !important;
 }
 .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .personality-overview-chart {
-  padding:15px 16px 17px !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+.talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .personality-overview-chart__groups {
+  padding:14px 15px !important;
   border:1px solid #e8e3df !important;
   border-radius:12px !important;
   background:#fff !important;
-  box-shadow:none !important;
 }
 .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__area,
 .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__personality {
@@ -566,9 +572,14 @@
   background:transparent !important;
   box-shadow:none !important;
 }
-.talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__motivation-card,
-.talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-card {
+.talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__motivation-card {
   border:0 !important;
+  box-shadow:none !important;
+}
+.talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-card {
+  border:1px solid #e8e3df !important;
+  border-radius:9px !important;
+  background:#fff !important;
   box-shadow:none !important;
 }
 /* The headings and white space, not an extra border, separate sections. */
