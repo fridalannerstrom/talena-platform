@@ -536,6 +536,48 @@
           ? "Sammanställning av tillgängliga testresultat inom personlighet, motivation och färdighet."
           : "Summary of available personality, motivation and ability assessment results.";
       }
+
+      // html2canvas does not consistently paint the conic-gradient used by
+      // the on-screen percentile ring. Draw the same track and progress as
+      // inline SVG in the isolated PDF clone; the live candidate sheet stays
+      // untouched.
+      const svgNamespace = "http://www.w3.org/2000/svg";
+      clone.querySelectorAll(".candidate-result-overview__skill-ring").forEach(ring => {
+        let percentile = Number.parseFloat(ring.style.getPropertyValue("--percentile"));
+        if (!Number.isFinite(percentile)) percentile = 0;
+        percentile = Math.max(0, Math.min(100, percentile));
+
+        ring.style.setProperty("background", "transparent", "important");
+        const svg = document.createElementNS(svgNamespace, "svg");
+        svg.setAttribute("viewBox", "0 0 100 100");
+        svg.setAttribute("aria-hidden", "true");
+        svg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;";
+        const circumference = 2 * Math.PI * 43;
+        const track = document.createElementNS(svgNamespace, "circle");
+        track.setAttribute("cx", "50");
+        track.setAttribute("cy", "50");
+        track.setAttribute("r", "43");
+        track.setAttribute("fill", "none");
+        track.setAttribute("stroke", "#ece8e5");
+        track.setAttribute("stroke-width", "12");
+        svg.append(track);
+
+        if (!ring.classList.contains("is-empty") && percentile > 0) {
+          const progress = document.createElementNS(svgNamespace, "circle");
+          progress.setAttribute("cx", "50");
+          progress.setAttribute("cy", "50");
+          progress.setAttribute("r", "43");
+          progress.setAttribute("fill", "none");
+          progress.setAttribute("stroke", "#e96b61");
+          progress.setAttribute("stroke-width", "12");
+          progress.setAttribute("stroke-linecap", "round");
+          progress.setAttribute("stroke-dasharray",
+            String(circumference * percentile / 100) + " " + String(circumference));
+          progress.setAttribute("transform", "rotate(-90 50 50)");
+          svg.append(progress);
+        }
+        ring.insertBefore(svg, ring.firstChild);
+      });
     }
 
     const liveCanvases = source.querySelectorAll("canvas");
