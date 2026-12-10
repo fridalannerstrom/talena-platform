@@ -277,62 +277,130 @@
           const list = document.createElement("ul");
           list.style.cssText = "list-style:none;padding:0;margin:0 0 1rem;display:grid;gap:.5rem;";
           for (const group of data.sources.groups) {
-            // Combine the overlapping personality sources in the popup only.
-            if (group.key === "personality_indicators" && data.sources.groups.some(source => source.key === "personality_summary")) continue;
             if (!labels[group.key]) continue;
             const item = document.createElement("li");
-            item.style.cssText = "display:flex;align-items:flex-start;gap:.7rem;padding:.75rem;border:1px solid #ebe5e0;border-radius:10px;background:#faf9f7;";
+            item.style.cssText = "padding:.7rem .8rem;border:1px solid #ebe5e0;border-radius:10px;background:#fff;";
+            const disclosure = document.createElement("details");
+            disclosure.className = "talena-ai-source-group";
+            const summary = document.createElement("summary");
+            summary.style.cssText = "display:flex;align-items:flex-start;gap:.7rem;cursor:pointer;list-style-position:inside;";
             const icon = document.createElement("span");
             icon.setAttribute("aria-hidden", "true");
             icon.style.cssText = "display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:8px;background:#f8eae6;color:#a84940;font-size:1rem;";
             icon.textContent = ({context:"▤",purpose:"◎",general_notes:"☷",question_notes:"☷",cognitive:"▥",motivation:"✦",personality_summary:"◈",personality_scores:"◈",personality_indicators:"◈"})[group.key] || "•";
-            const body = document.createElement("div");
+            const body = document.createElement("span");
             body.style.cssText = "flex:1;min-width:0;font-weight:600;padding-top:.25rem;";
             body.textContent = labels[group.key];
-            item.append(icon, body);
+            summary.append(icon, body);
+            let count = null;
             if (Number.isInteger(group.count)) {
-              const count = document.createElement("span");
+              count = document.createElement("span");
               count.style.cssText = "border-radius:999px;background:#f3e5e0;color:#934d42;padding:.2rem .55rem;font-size:.72rem;font-weight:600;";
               count.textContent = String(group.count);
-              item.append(count);
+              summary.append(count);
             }
-            const description = document.createElement("div");
-            description.style.cssText = "font-weight:400;font-size:.76rem;color:#756e69;line-height:1.55;margin-top:.25rem;";
+            const chevron = document.createElement("span");
+            chevron.setAttribute("aria-hidden", "true");
+            chevron.textContent = "⌄";
+            chevron.style.cssText = "padding:0 .2rem;font-size:1rem;";
+            summary.append(chevron);
+            disclosure.addEventListener("toggle", () => { chevron.textContent = disclosure.open ? "⌃" : "⌄"; });
+            disclosure.append(summary);
+            const content = document.createElement("div");
+            content.style.cssText = "margin:.7rem 0 0 2.4rem;font-weight:400;font-size:.78rem;color:#514c49;line-height:1.55;";
             const descriptions = sv ? {
               personality_summary: "Kandidatspecifika resultatsammanfattningar för personlighetsdragen.",
-              personality_indicators: "Tolkningar av indikatorresultat från testet.",
+              personality_scores: "Personlighetsdrag och STEN-resultat som ingick i anropet.",
+              personality_indicators: "Indikatorer och tillhörande tolkningstext som ingick i anropet.",
               general_notes: "Det allmänna intervjuunderlaget ingick.",
               question_notes: "Sparade svar med tillhörande intervjufrågor ingick.",
               context: "Rollkontexten som var sparad vid genereringen ingick.",
               purpose: "Syftet som var valt vid genereringen.",
-              motivation: "Resultatvärden för samtliga motivationsfaktorer samt beskrivningar och definitioner av de tre högst och tre lägst rankade faktorerna.",
-              cognitive: "De percentilvärden som ingick i anropet.",
+              motivation: "Motivationsfaktorerna i den ordning och med de STIVE-värden som skickades.",
+              cognitive: "Testområden, percentilvärden och eventuella resultattolkningar som skickades.",
             } : {
               personality_summary: "Candidate-specific summaries of personality trait results.",
-              personality_indicators: "Interpretations of assessment indicator results.",
+              personality_scores: "Personality traits and STEN results included in the request.",
+              personality_indicators: "Indicators and their interpretation text included in the request.",
               general_notes: "General interview notes were included.",
-              question_notes: "Saved answers and their corresponding questions were included.",
+              question_notes: "Saved answers with their corresponding questions were included.",
               context: "The role context saved at generation was included.",
               purpose: "The purpose selected at generation.",
-              motivation: "Scores for all motivation factors, together with descriptions and definitions of the three highest- and three lowest-ranked factors.",
-              cognitive: "Percentile values included in the request.",
+              motivation: "Motivation factors in the order and with the STIVE values sent to the model.",
+              cognitive: "Assessment areas, percentile values and any result interpretations sent.",
             };
+            const description = document.createElement("p");
+            description.style.cssText = "margin:0 0 .45rem;";
             description.textContent = descriptions[group.key] || "";
-            if (group.key === "selected_traits") description.textContent = (group.labels || []).map(label => sv ? label.sv : label.en).join(", ");
-            if (group.key === "personality_scores") description.textContent = sv ? "Kandidatens resultat för personlighetsdragen." : "The candidate’s personality trait results.";
-            if (group.key === "motivation" && group.question_input) description.textContent = sv ? "Resultatvärden för motivationsfaktorerna" + (group.has_definitions ? " samt tillhörande faktorbeskrivningar." : ".") : "Motivation factor scores" + (group.has_definitions ? " and accompanying factor descriptions." : ".");
-            if (group.key === "purpose" && group.current_purpose_only) {
+            if (group.key === "purpose" && group.current_purpose_only)
               description.textContent = sv
                 ? "Projektets aktuella syfte. Syftet vid genereringen finns inte sparat."
                 : "The project's current purpose. The purpose at generation was not recorded.";
+            content.append(description);
+
+            const entries = [];
+            const factorLabel = row => sv ? (row.sv || row.label_sv || row.en || row.label_en || row.key || "") :
+              (row.en || row.label_en || row.sv || row.label_sv || row.key || "");
+            for (const row of Array.isArray(group.rows) ? group.rows : []) {
+              if (group.key === "personality_scores")
+                entries.push((sv ? row.sv : row.en) + " · " + (row.scale || "STEN") + " " + row.value + (sv ? " av 10" : " of 10"));
+              else if (group.key === "motivation") {
+                const rank = Number.isInteger(row.rank) ? (sv ? " · rang " : " · rank ") + row.rank : "";
+                entries.push(factorLabel(row) + " · " + (row.scale || "STIVE") + " " + row.value + (sv ? " av 5" : " of 5") + rank +
+                  (row.definition ? " · " + row.definition : "") +
+                  (row.score_meaning ? " · " + row.score_meaning : ""));
+              } else if (group.key === "cognitive") {
+                entries.push((sv ? row.label_sv : row.label_en) + " · " + (row.scale || "percentil") + " " + row.value +
+                  (row.interpretation ? " · " + row.interpretation : ""));
+              } else if (group.key === "personality_indicators") {
+                entries.push((sv ? row.trait_sv : row.trait_en) + " · " + row.indicator +
+                  (row.interpretation ? ": " + row.interpretation : ""));
+              }
             }
-            if (group.key === "cognitive") {
-              const parts = [sv ? "Kandidatens percentilvärden i de genomförda färdighetstesterna." : "The candidate's percentiles in the completed cognitive assessments."];
-              if (group.has_interpretations) parts.push(sv ? "Talenas resultattolkningar för respektive test, som beskriver resultatet i relation till referensgruppen." : "Talena's result interpretations for each assessment, describing the result relative to the reference group.");
-              if (group.has_percentile_guide) parts.push(sv ? "Percentilguidens vägledning kring uppgifters komplexitet." : "The percentile guide's guidance on task complexity.");
-              description.textContent = parts.join(" ");
+            for (const sample of Array.isArray(group.samples) ? group.samples : [])
+              entries.push((sv ? sample.sv : sample.en) + (sample.excerpt ? ": " + sample.excerpt : ""));
+            for (const label of Array.isArray(group.labels) ? group.labels : [])
+              entries.push(factorLabel(label));
+            for (const excerpt of Array.isArray(group.excerpts) ? group.excerpts : [])
+              entries.push(excerpt);
+            for (const section of Array.isArray(group.sections) ? group.sections : [])
+              entries.push((section.heading ? section.heading + ": " : "") + (section.text || ""));
+            for (const record of Array.isArray(group.records) ? group.records : []) {
+              const recordLabel = record.source ? (labels[record.source] || record.source) + " · " : "";
+              entries.push(recordLabel + (record.question || "") + (record.answer ? " — " + record.answer : ""));
             }
-            if (description.textContent) body.append(description);
+            if (group.excerpt) entries.push(group.excerpt);
+            if (group.detail) entries.push(sv ? (group.detail_sv || group.detail) : group.detail);
+            if (group.has_percentile_guide)
+              entries.push(sv ? "Percentilguidens generella vägledning ingick." : "The general percentile guide was included.");
+
+            if (entries.length) {
+              const rows = document.createElement("ul");
+              rows.style.cssText = "margin:.35rem 0 .25rem;padding-left:1.2rem;display:grid;gap:.3rem;";
+              entries.forEach(text => {
+                const row = document.createElement("li");
+                row.textContent = text;
+                rows.append(row);
+              });
+              content.append(rows);
+            } else {
+              const unavailable = document.createElement("p");
+              unavailable.style.cssText = "margin:.35rem 0 .25rem;";
+              unavailable.textContent = data.sources.details_version
+                ? (sv ? "Textdetaljer sparades inte för den här genereringen." : "Text details were not stored for this generation.")
+                : (sv ? "Detaljer saknas för den här äldre genereringen. Underlaget återskapas inte från aktuella data." : "Details were not recorded for this earlier generation. Sources are not reconstructed from current data.");
+              content.append(unavailable);
+            }
+            if (Number.isInteger(group.count) && entries.length < group.count) {
+              const partial = document.createElement("p");
+              partial.className = "text-muted small";
+              partial.style.margin = ".35rem 0";
+              partial.textContent = sv
+                ? "Visar " + entries.length + " av " + group.count + " poster som sparats i detalj."
+                : "Showing " + entries.length + " of " + group.count + " items recorded in detail.";
+              content.append(partial);
+            }
+
             const tabs = {personality_summary:"personality",personality_scores:"personality",personality_indicators:"personality",motivation:"motivation",cognitive:"cognitive",general_notes:"after-interview",question_notes:"prepare-interview"};
             let destination = null;
             const candidateMatch = endpoint.pathname.match(/\/candidates\/(\d+)\//);
@@ -353,35 +421,32 @@
               link.target = "_blank";
               link.rel = "noopener noreferrer";
               link.className = "talena-overview-source-link";
-              const label = document.createElement("span");
-              label.textContent = sv ? "Öppna källa" : "Open source";
-              const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-              icon.setAttribute("viewBox", "0 0 24 24");
-              icon.setAttribute("fill", "none");
-              icon.setAttribute("stroke", "currentColor");
-              icon.setAttribute("stroke-width", "1.7");
-              icon.setAttribute("stroke-linecap", "round");
-              icon.setAttribute("stroke-linejoin", "round");
-              icon.setAttribute("aria-hidden", "true");
-              icon.innerHTML = '<path d="M13 5h6v6M19 5l-9 9"/><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>';
-              link.append(label, icon);
-              link.setAttribute("aria-label", (sv ? "Öppna aktuell källa i ny flik: " : "Open current source in new tab: ") + labels[group.key]);
-              body.append(link);
+              const linkLabel = document.createElement("span");
+              linkLabel.textContent = sv ? "Öppna aktuell källa" : "Open current source";
+              const linkIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+              linkIcon.setAttribute("viewBox", "0 0 24 24");
+              linkIcon.setAttribute("fill", "none");
+              linkIcon.setAttribute("stroke", "currentColor");
+              linkIcon.setAttribute("stroke-width", "1.7");
+              linkIcon.setAttribute("stroke-linecap", "round");
+              linkIcon.setAttribute("stroke-linejoin", "round");
+              linkIcon.setAttribute("aria-hidden", "true");
+              linkIcon.innerHTML = '<path d="M13 5h6v6M19 5l-9 9"/><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>';
+              link.append(linkLabel, linkIcon);
+              link.setAttribute("aria-label", (sv ? "Öppna aktuellt underlag i ny flik: " : "Open current source in new tab: ") + labels[group.key]);
+              content.append(link);
             }
-            if (group.detail) {
-              const detail = document.createElement("div");
-              detail.style.cssText = "font-size:.8rem;margin-top:.4rem;";
-              detail.textContent = sv ? (group.detail_sv || group.detail) : group.detail;
-              body.append(detail);
-            }
+            disclosure.append(content);
+            item.append(disclosure);
             list.append(item);
+          }
           }
           const note = document.createElement("div");
           note.className = "text-muted small";
           note.style.cssText = "line-height:1.6;margin-top:.65rem;";
           note.textContent = sv
-            ? "Visar registrerade källor som ingick i AI-anropet, inte vilka slutsatser modellen drog från varje källa. Länkarna öppnar det aktuella underlaget i en ny flik. Det kan ha ändrats sedan AI-insikten genererades."
-            : "Shows recorded sources included in the AI request, not which conclusions the model drew from each source. Links open the current source in a new tab. It may have changed since the insight was generated.";
+            ? "Detaljerna i listan är sparade från AI-anropet för den här versionen. För äldre genereringar kan detaljer saknas och återskapas inte. Länkar öppnar aktuellt underlag, som kan ha ändrats sedan genereringen."
+            : "Expanded details are saved from the AI request for this version. Details may be missing for older generations and are not reconstructed. Links open current material, which may have changed since generation.";
           const date = document.createElement("div");
           date.className = "text-muted small";
           const captured = new Date(data.sources.captured_at);
@@ -407,7 +472,7 @@
             const section = document.createElement("section");
             section.className = "talena-question-basis";
             const title = document.createElement("strong");
-            title.textContent = sv ? "Vad frågan bygger på" : "What supports this question";
+            title.textContent = sv ? "AI:ns motivering" : "AI-generated rationale";
             section.append(title);
             const points = Array.isArray(data.basis) ? data.basis.filter(p => typeof p === "string" && p.trim()).slice(0,4) : [];
             if (points.length) {
@@ -424,7 +489,7 @@
               section.append(missing);
             }
             const disclaimer = document.createElement("small");
-            disclaimer.textContent = sv ? "AI-genererad motivering. Granska uppgifterna mot källorna." : "AI-generated rationale. Check the details against the sources.";
+            disclaimer.textContent = sv ? "AI-genererad sammanfattning, inte en verifierad lista över källorna. Se de registrerade källorna separat." : "AI-written summary, not a verified source list. See the recorded sources separately.";
             section.append(disclaimer);
             const disclosure = document.createElement("details");
             disclosure.className = "talena-question-basis-sources";
