@@ -353,8 +353,16 @@
                 entries.push((sv ? row.label_sv : row.label_en) + " · " + (row.scale || "percentil") + " " + row.value +
                   (row.interpretation ? " · " + row.interpretation : ""));
               } else if (group.key === "personality_indicators") {
-                entries.push((sv ? row.trait_sv : row.trait_en) + " · " + row.indicator +
-                  (row.interpretation ? ": " + row.interpretation : ""));
+                // Older saved source snapshots may use a different trait field,
+                // or have no trait label at all. Never render "undefined".
+                const trait = sv
+                  ? (row.trait_sv || row.trait || row.theme_sv || row.theme || "")
+                  : (row.trait_en || row.trait || row.theme_en || row.theme || "");
+                const indicator = row.indicator || row.label || row.name || "";
+                const label = [trait, indicator].filter(value => typeof value === "string" && value.trim()).join(" · ");
+                if (label) {
+                  entries.push(label + (row.interpretation ? ": " + row.interpretation : ""));
+                }
               }
             }
             for (const sample of Array.isArray(group.samples) ? group.samples : [])
