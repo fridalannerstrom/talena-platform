@@ -623,7 +623,12 @@
         managerReportMetadata = await window.TalenaManagerReportPdf.prepare(workspace);
         window.TalenaManagerReportPdf.decorate(reportContent, managerReportMetadata);
       }
-      const body = create("main", "talena-candidate-pdf-body candidate-insight-page");
+      // Overview is a print document, not a screen insight panel.
+      // Omit the screen shell class so its rounded frame cannot enter the PDF.
+      const bodyClass = id === "overview"
+        ? "talena-candidate-pdf-body"
+        : "talena-candidate-pdf-body candidate-insight-page";
+      const body = create("main", bodyClass);
       body.append(create("h1", "talena-candidate-pdf-heading", item.label),
         reportContent);
       const cover = coverFor(item);
