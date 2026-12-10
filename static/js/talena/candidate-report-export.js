@@ -396,6 +396,9 @@
         ? branding.managerReportBrandLight : "#FFF0ED",
       tint10: tint(0.10),
       tint11: tint(0.11),
+      tint14: tint(0.14),
+      tint30: tint(0.30),
+      tint55: tint(0.55),
       tint16: tint(0.16),
       tint17: tint(0.17),
       tint18: tint(0.18),
@@ -477,11 +480,11 @@
         } else if (segment.classList.contains("personality-graph__segment--filled")) {
           setBackground(segment, "var(--talena-chart-accent-fill)");
         } else if (score === 1 || score === 10) {
-          setBackground(segment, "var(--talena-chart-accent-tint-25)");
+          setBackground(segment, "var(--talena-chart-accent-tint-30)");
         } else if (score === 2 || score === 9) {
-          setBackground(segment, "var(--talena-chart-accent-tint-17)");
+          setBackground(segment, "var(--talena-chart-accent-tint-22)");
         } else if (score === 3 || score === 8) {
-          setBackground(segment, "var(--talena-chart-accent-tint-10)");
+          setBackground(segment, "var(--talena-chart-accent-tint-14)");
         }
       });
       clone.querySelectorAll(".personality-indicator-scale__side").forEach(side => {
@@ -491,9 +494,9 @@
           } else if (segment.classList.contains("personality-indicator-scale__segment--filled")) {
             setBackground(segment, "var(--talena-chart-accent-fill)");
           } else if (index === 0 || index === 4) {
-            setBackground(segment, "var(--talena-chart-accent-tint-25)");
+            setBackground(segment, "var(--talena-chart-accent-tint-30)");
           } else if (index === 1 || index === 3) {
-            setBackground(segment, "var(--talena-chart-accent-tint-17)");
+            setBackground(segment, "var(--talena-chart-accent-tint-22)");
           } else if (index === 2) {
             setBackground(segment, "#eeeae7");
           }
@@ -770,11 +773,11 @@
         stage.style.setProperty("--talena-coral-strong", brand.primary);
         stage.style.setProperty("--talena-coral-soft", brand.light);
         stage.style.setProperty("--talena-chart-accent", brand.primary);
-        stage.style.setProperty("--talena-chart-accent-soft", brand.tint40);
-        stage.style.setProperty("--talena-chart-accent-fill", brand.tint40);
-        stage.style.setProperty("--talena-chart-accent-tint-10", brand.tint10);
-        stage.style.setProperty("--talena-chart-accent-tint-17", brand.tint17);
-        stage.style.setProperty("--talena-chart-accent-tint-25", brand.tint25);
+        stage.style.setProperty("--talena-chart-accent-soft", brand.tint55);
+        stage.style.setProperty("--talena-chart-accent-fill", brand.tint55);
+        stage.style.setProperty("--talena-chart-accent-tint-14", brand.tint14);
+        stage.style.setProperty("--talena-chart-accent-tint-22", brand.tint22);
+        stage.style.setProperty("--talena-chart-accent-tint-30", brand.tint30);
         stage.style.setProperty("--talena-chart-accent-outline", brand.tint38);
       }
       stage.append(cover, body);
