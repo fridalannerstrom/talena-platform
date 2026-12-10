@@ -71,7 +71,7 @@ def capture_overview_sources(owner, feature, messages):
         )
         prioritized_trait_rows = []
         for line in prioritized_traits_text.splitlines():
-            match = re.match(r"^- ([^:\\n]+?)(?:: (.*))?$", line.strip())
+            match = re.match(r"^- ([^:\n]+?)(?:: (.*))?$", line.strip())
             if not match:
                 continue
             trait_name, reason = match.groups()
