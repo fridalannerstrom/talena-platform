@@ -190,20 +190,52 @@ def capture_overview_sources(owner, feature, messages):
             groups.append({"key": "motivation", "count": len(rows), "rows": rows})
     if feature == "cognitive_interpretation":
         rows = []
-        labels_sv = {"Logical reasoning": "Logiskt resonemang",
-                     "Numerical reasoning": "Numeriskt resonemang",
-                     "Verbal reasoning": "Verbalt resonemang"}
-        for label, score, interpretation in re.findall(r"^- (Logical reasoning|Numerical reasoning|Verbal reasoning): percentile (\d{1,3})(?:\. ([^\n]+))?[ \t]*$", evidence, re.M):
+        labels_sv = {
+            "Logical reasoning": "Logiskt resonemang",
+            "Numerical reasoning": "Numeriskt resonemang",
+            "Verbal reasoning": "Verbalt resonemang",
+            "Logiskt resonemang": "Logiskt resonemang",
+            "Numeriskt resonemang": "Numeriskt resonemang",
+            "Verbalt resonemang": "Verbalt resonemang",
+        }
+        labels_en = {
+            "Logical reasoning": "Logical reasoning",
+            "Numerical reasoning": "Numerical reasoning",
+            "Verbal reasoning": "Verbal reasoning",
+            "Logiskt resonemang": "Logical reasoning",
+            "Numeriskt resonemang": "Numerical reasoning",
+            "Verbalt resonemang": "Verbal reasoning",
+        }
+        key_by_label = {
+            "Logical reasoning": "logical",
+            "Numerical reasoning": "numerical",
+            "Verbal reasoning": "verbal",
+            "Logiskt resonemang": "logical",
+            "Numeriskt resonemang": "numerical",
+            "Verbalt resonemang": "verbal",
+        }
+        labels_pattern = "|".join(re.escape(label) for label in key_by_label)
+        pattern = rf"^- ({labels_pattern}): (?:percentile|percentil) (\d{{1,3}})(?:\. ([^\n]+))?[ \t]*$"
+        for label, score, interpretation in re.findall(pattern, evidence, re.M):
             if 0 <= int(score) <= 100:
+                key = key_by_label[label]
                 rows.append({
-                    "key": label.split()[0].lower(), "label_en": label,
+                    "key": key, "label_en": labels_en[label],
                     "label_sv": labels_sv[label], "scale": "percentile",
                     "value": int(score),
                     "has_interpretation": bool(interpretation.strip()),
                     **({"interpretation": excerpt(interpretation, 300)} if interpretation.strip() else {}),
                 })
+        has_percentile_guide = (
+            "\nPERCENTILE GUIDE (general, approximate interpretation context)\n" in evidence
+            or "\nPERCENTILGUIDE (generell, ungefärlig tolkningskontext)\n" in evidence
+        )
         if rows:
-            groups.append({"key": "cognitive", "rows": rows, "has_interpretations": all(row["has_interpretation"] for row in rows), "has_percentile_guide": "\nPERCENTILE GUIDE (general, approximate interpretation context)\n" in evidence})
+            groups.append({
+                "key": "cognitive", "rows": rows,
+                "has_interpretations": all(row["has_interpretation"] for row in rows),
+                "has_percentile_guide": has_percentile_guide,
+            })
     context = block("PROCESS CONTEXT", {
         "personality_interpretation": "PERSONALITY ASSESSMENT DATA",
         "motivation_interpretation": "MOTIVATION ASSESSMENT DATA",
