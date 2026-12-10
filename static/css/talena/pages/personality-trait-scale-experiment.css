@@ -651,6 +651,18 @@ html[lang^="sv"] .process-page .personality-graph__axis span:nth-child(2)::befor
   align-self:center !important;
   border-radius:999px !important;
 }
+.process-page #personality-detailed-view .personality-graph__segment--selected {
+  position:relative !important;
+  z-index:3 !important;
+  height:10px !important;
+  border:2px solid #fff !important;
+  outline:1px solid rgba(242,85,73,.38) !important;
+  outline-offset:1px !important;
+  background:var(--talena-chart-accent) !important;
+  box-shadow:none !important;
+  filter:none !important;
+  transform:none !important;
+}
 .process-page #personality-detailed-view .personality-graph__marker {
   display:none !important;
 }
