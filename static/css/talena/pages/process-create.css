@@ -277,6 +277,26 @@ main .container-fluid:has(#processCreateWizardForm) > .d-flex:first-child > a {
   box-shadow: 0 10px 26px rgba(94, 38, 34, 0.12);
 }
 
+/* Make unselected options visibly distinct while keeping them easy to read. */
+#processCreateWizardForm .test-card input:not(:checked) + .test-card-inner {
+  border-color: #e2dfdc;
+  background: #f3f2f0;
+  box-shadow: none;
+}
+
+#processCreateWizardForm .test-card input:not(:checked) + .test-card-inner .test-icon {
+  border-color: #e1ddda;
+  background: #ebe9e7;
+  color: #817b76;
+}
+
+#processCreateWizardForm .test-card input:not(:checked) + .test-card-inner:hover {
+  border-color: rgba(255, 111, 97, 0.5);
+  background: #f0eeec;
+  box-shadow: var(--talena-shadow-sm);
+  transform: translateY(-1px);
+}
+
 #processCreateWizardForm .test-card-top {
   margin-bottom: 0;
 }
