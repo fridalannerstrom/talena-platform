@@ -65,6 +65,30 @@ def capture_overview_sources(owner, feature, messages):
                 trait_labels[name.casefold()] = {"sv": entry["label_sv"], "en": entry["label_en"]}
 
     if feature == "personality_interpretation":
+        prioritized_traits_text = block(
+            "PROJECT-PRIORITIZED PERSONALITY TRAITS",
+            "PROJECT PRIORITY INTERPRETATION BOUNDARY",
+        )
+        prioritized_trait_rows = []
+        for line in prioritized_traits_text.splitlines():
+            match = re.match(r"^- ([^:\\n]+?)(?:: (.*))?$", line.strip())
+            if not match:
+                continue
+            trait_name, reason = match.groups()
+            label = trait_labels.get(trait_name.strip().casefold())
+            if not label:
+                label = {"sv": trait_name.strip(), "en": trait_name.strip()}
+            prioritized_trait_rows.append({
+                "sv": label["sv"], "en": label["en"],
+                "reason": excerpt(reason, 240) if reason else "",
+            })
+        if prioritized_trait_rows:
+            groups.append({
+                "key": "selected_traits",
+                "count": len(prioritized_trait_rows),
+                "rows": prioritized_trait_rows,
+            })
+
         trait_blocks = list(re.finditer(
             r"^(?:PERSONALITY TRAIT|TRAIT): ([^\n]+)([\s\S]*?)(?=^(?:PERSONALITY TRAIT|TRAIT): |\Z)",
             evidence, re.M,
