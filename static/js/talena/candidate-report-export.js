@@ -453,6 +453,12 @@
       });
     }
 
+    if (reportId === "personality-results") {
+      // The profile already has its own meaningful title. Remove the generic
+      // eyebrow injected into the live screen, without changing that screen.
+      clone.querySelectorAll(".candidate-section-eyebrow").forEach(node => node.remove());
+    }
+
     // The combined question guide is its own selectable report. Svarsstilar
     // remains a clean standalone report and never embeds those questions.
 
@@ -690,8 +696,13 @@
         ? "talena-candidate-pdf-body"
         : "talena-candidate-pdf-body candidate-insight-page";
       const body = create("main", bodyClass);
-      body.append(create("h1", "talena-candidate-pdf-heading", item.label),
-        reportContent);
+      if (id === "personality-results") {
+        // The cloned profile contains its own title, "Personlighetsprofil".
+        body.append(reportContent);
+      } else {
+        body.append(create("h1", "talena-candidate-pdf-heading", item.label),
+          reportContent);
+      }
       const cover = coverFor(item);
       stage = create("div", "process-page candidate-insights-workspace talena-candidate-pdf-stage");
       stage.setAttribute("data-candidate-pdf-report", item.id);
