@@ -181,7 +181,7 @@
 
       const dialog = document.createElement("dialog");
       dialog.className = "talena-question-refresh-dialog talena-overview-source-dialog";
-      dialog.style.cssText = "width:min(540px,calc(100vw - 32px));max-height:85dvh;overflow:auto;padding:0;border:1px solid #e6dfda;border-radius:18px;background:#fff;color:#25211f;box-shadow:0 24px 80px #29201c33;";
+      dialog.style.cssText = "box-sizing:border-box;width:min(540px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:85vh;max-height:85dvh;overflow:auto;overscroll-behavior:contain;padding:0;border:1px solid #e6dfda;border-radius:18px;background:#fff;color:#25211f;box-shadow:0 24px 80px #29201c33;";
       const header = document.createElement("div");
       header.style.cssText = "display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:1.5rem 1.5rem 1.1rem;border-bottom:1px solid #eee9e5;";
       const titles = document.createElement("div");
@@ -249,7 +249,7 @@
           const labels = sv ? {
             personality_summary: "Resultatsammanfattning",
             personality_scores: "Personlighet: testresultat",
-            selected_traits: "Valda personlighetsdrag",
+            selected_traits: "Personlighetsdrag som prioriterats för projektet och motiveringarna som skickades till AI:n.",
             personality_indicators: "Personlighetsindikatorer",
             general_notes: "Allmänna intervjuanteckningar",
             question_notes: "Sparade intervjusvar och anteckningar",
@@ -261,7 +261,7 @@
           } : {
             personality_summary: "Results summary",
             personality_scores: "Personality: assessment results",
-            selected_traits: "Selected personality traits",
+            selected_traits: "Personality traits prioritized for this project and the rationales sent to the AI.",
             personality_indicators: "Personality indicators",
             general_notes: "General interview notes",
             question_notes: "Saved interview answers and notes",
@@ -307,7 +307,7 @@
             disclosure.addEventListener("toggle", () => { chevron.textContent = disclosure.open ? "⌃" : "⌄"; });
             disclosure.append(summary);
             const content = document.createElement("div");
-            content.style.cssText = "margin:.7rem 0 0 2.4rem;font-weight:400;font-size:.78rem;color:#514c49;line-height:1.55;";
+            content.style.cssText = "margin:.7rem 0 0 2.4rem;font-weight:400;font-size:.78rem;color:#514c49;line-height:1.55;overflow-wrap:anywhere;";
             const descriptions = sv ? {
               personality_summary: "Kandidatspecifika resultatsammanfattningar för personlighetsdragen.",
               personality_scores: "Personlighetsdrag och STEN-resultat som ingick i anropet.",
@@ -342,7 +342,10 @@
             const factorLabel = row => sv ? (row.sv || row.label_sv || row.en || row.label_en || row.key || "") :
               (row.en || row.label_en || row.sv || row.label_sv || row.key || "");
             for (const row of Array.isArray(group.rows) ? group.rows : []) {
-              if (group.key === "personality_scores")
+              if (group.key === "selected_traits") {
+                const traitLabel = sv ? (row.sv || row.en || "") : (row.en || row.sv || "");
+                if (traitLabel) entries.push(traitLabel + (row.reason ? ": " + row.reason : ""));
+              } else if (group.key === "personality_scores")
                 entries.push((sv ? row.sv : row.en) + " · " + (row.scale || "STEN") + " " + row.value + (sv ? " av 10" : " of 10"));
               else if (group.key === "motivation") {
                 const rank = Number.isInteger(row.rank) ? (sv ? " · rang " : " · rank ") + row.rank : "";
