@@ -398,7 +398,8 @@
       tint16: tint(0.16),
       tint18: tint(0.18),
       tint22: tint(0.22),
-      tint24: tint(0.24)
+      tint24: tint(0.24),
+      tint38: tint(0.38)
     };
   }
   function coverFor(item) {
@@ -706,6 +707,15 @@
         stage.style.setProperty("--talena-coral-strong", brand.primary);
         stage.style.setProperty("--talena-chart-accent", brand.primary);
         stage.style.setProperty("--talena-chart-accent-soft", brand.light);
+      }
+      if (["personality-results", "personality-detailed-results"].includes(item.id)) {
+        const brand = getReportBrandColors();
+        stage.style.setProperty("--talena-coral", brand.primary);
+        stage.style.setProperty("--talena-coral-strong", brand.primary);
+        stage.style.setProperty("--talena-coral-soft", brand.light);
+        stage.style.setProperty("--talena-chart-accent", brand.primary);
+        stage.style.setProperty("--talena-chart-accent-soft", brand.light);
+        stage.style.setProperty("--talena-chart-accent-outline", brand.tint38);
       }
       stage.append(cover, body);
       document.body.append(stage);
