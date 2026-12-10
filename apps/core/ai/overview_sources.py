@@ -65,19 +65,32 @@ def capture_overview_sources(owner, feature, messages):
                 trait_labels[name.casefold()] = {"sv": entry["label_sv"], "en": entry["label_en"]}
 
     if feature == "personality_interpretation":
-        traits = re.findall(r"^PERSONALITY TRAIT: (.+)$", evidence, re.M)
-        if traits:
+        trait_blocks = list(re.finditer(
+            r"^(?:PERSONALITY TRAIT|TRAIT): ([^\\n]+)([\\s\\S]*?)(?=^(?:PERSONALITY TRAIT|TRAIT): |\\Z)",
+            evidence, re.M,
+        ))
+        if trait_blocks:
             rows = []
-            for trait in traits:
-                label = trait_labels.get(trait.split(" / ")[0].strip().casefold())
+            samples = []
+            for match in trait_blocks:
+                trait_name, body = match.groups()
+                label = trait_labels.get(trait_name.split(" / ")[0].strip().casefold())
                 if label and label not in rows:
                     rows.append(label)
-            samples = []
-            for match in re.finditer(r"^PERSONALITY TRAIT: ([^\n]+)\n(?:KANDIDATENS RESULTATSAMMANFATTNING|CANDIDATE-SPECIFIC RESULT SUMMARY):\n([\s\S]*?)(?=\n\n|\Z)", evidence, re.M):
-                label = trait_labels.get(match.group(1).split(" / ")[0].strip().casefold())
-                if label and match.group(2).strip():
-                    samples.append({**label, "excerpt": excerpt(match.group(2), 220)})
-            groups.append({"key": "personality_summary", "count": len(traits), "labels": rows, "samples": samples})
+                summary_match = re.search(
+                    r"^(?:KANDIDATENS RESULTATSAMMANFATTNING|CANDIDATE-SPECIFIC RESULT SUMMARY):[ \\t]*(.*)$",
+                    body, re.M,
+                )
+                if summary_match:
+                    summary = summary_match.group(1).strip()
+                    if not summary:
+                        summary = next(
+                            (line.strip() for line in body[summary_match.end():].splitlines() if line.strip()),
+                            "",
+                        )
+                    if label and summary:
+                        samples.append({**label, "excerpt": excerpt(summary, 1200)})
+            groups.append({"key": "personality_summary", "count": len(trait_blocks), "labels": rows, "samples": samples})
         score_matches = re.findall(r"^- ([^\n:]+): STEN (\d{1,2}) of 10[ \t]*$", evidence, re.M)
         score_rows = []
         for name, value in score_matches:
