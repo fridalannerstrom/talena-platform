@@ -504,6 +504,10 @@
 .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-ring {
   width:71px !important;
   height:71px !important;
+  background:transparent !important;
+}
+.talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-ring::before {
+  display:none !important;
 }
 .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-comparison-label,
 .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-comparison-labels {
