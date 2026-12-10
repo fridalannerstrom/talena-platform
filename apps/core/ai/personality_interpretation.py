@@ -23,9 +23,7 @@ from .shared_context import (
     get_process_purpose_key,
 )
 
-from .personality_questions import (
-    build_personality_evidence_text,
-)
+from .personality_ai_evidence import build_personality_ai_evidence_text
 from .motivation_interpretation import (
     MOTIVATION_DEFINITIONS,
     build_motivation_evidence_text,
@@ -405,8 +403,10 @@ def build_personality_interpretation_prompt(
         owner
     )
 
-    evidence_text = build_personality_evidence_text(
-        personality_results
+    evidence_text = build_personality_ai_evidence_text(
+        personality_results,
+        language_code=language_code,
+        include_raw_scores=True,
     )
 
     if motivation_results is None:
