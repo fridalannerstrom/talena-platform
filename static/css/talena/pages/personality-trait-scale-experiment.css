@@ -630,7 +630,7 @@ html[lang^="sv"] .process-page .personality-graph__axis span:nth-child(2)::befor
 }
 .process-page #personality-detailed-view .personality-trait-card__title {
   margin-bottom:.2rem !important;
-  font-size:1rem !important;
+  font-size:1.08rem !important;
 }
 .process-page #personality-detailed-view .personality-trait-card__main {
   gap:.5rem !important;
@@ -652,10 +652,7 @@ html[lang^="sv"] .process-page .personality-graph__axis span:nth-child(2)::befor
   border-radius:999px !important;
 }
 .process-page #personality-detailed-view .personality-graph__marker {
-  width:24px !important;
-  height:24px !important;
-  bottom:calc(100% + 4px) !important;
-  font-size:.62rem !important;
+  display:none !important;
 }
 .process-page #personality-detailed-view .personality-graph__center-line {
   height:20px !important;
