@@ -404,8 +404,7 @@ def build_personality_interpretation_prompt(
     )
 
     # Reuse the project's saved or Talena-generated eight-trait selection.
-    # Generate it only when this project has not resolved one yet; the
-    # selection is shared across candidates and uses role context only.
+    # The interpretation must not silently choose a different set.
     from apps.processes.project_personality_trait_selection import (
         get_project_personality_trait_selection,
     )
@@ -414,7 +413,7 @@ def build_personality_interpretation_prompt(
     project_trait_selection = get_project_personality_trait_selection(
         owner.process,
         language_code=language_code,
-        generate=True,
+        generate=False,
     ) or []
     project_trait_lines = []
     for item in project_trait_selection:
