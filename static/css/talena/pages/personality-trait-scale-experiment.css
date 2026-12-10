@@ -626,7 +626,7 @@ html[lang^="sv"] .process-page .personality-graph__axis span:nth-child(2)::befor
   margin-bottom:.55rem !important;
 }
 .process-page #personality-detailed-view .personality-trait-card {
-  padding:.75rem .85rem !important;
+  padding:1.4rem .85rem 1rem !important;
 }
 .process-page #personality-detailed-view .personality-trait-card__title {
   margin-bottom:.2rem !important;
@@ -726,7 +726,7 @@ html[lang^="sv"] .process-page .personality-graph__axis span:nth-child(2)::befor
 }
 @media (max-width:720px) {
   .process-page #personality-detailed-view .personality-trait-card {
-    padding:.7rem .65rem !important;
+    padding:1.2rem .65rem .85rem !important;
   }
   .process-page #personality-detailed-view .personality-trait-card__main {
     gap:.4rem !important;
