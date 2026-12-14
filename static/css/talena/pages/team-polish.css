@@ -1330,6 +1330,106 @@
   white-space: nowrap;
 }
 
+.talena-team-page .team-preference-person-table {
+  width: 100%;
+  margin-bottom: 0;
+  color: var(--talena-ink);
+}
+
+.talena-team-page .team-preference-person-table th,
+.talena-team-page .team-preference-person-table td {
+  padding: 0.75rem 0.65rem;
+  vertical-align: top;
+}
+
+.talena-team-page .team-preference-person-table thead th {
+  color: var(--talena-text-muted);
+  font-size: 0.67rem;
+  font-weight: 720;
+}
+
+.talena-team-page .team-preference-person-name {
+  display: inline-block;
+  color: var(--talena-ink);
+  font-weight: 700;
+}
+
+.talena-team-page .team-preference-mobile-label {
+  display: none;
+}
+
+.talena-team-page .team-preference-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.talena-team-page .team-preference-value {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--talena-border);
+  border-radius: var(--talena-radius-pill);
+  background: #fff;
+  color: var(--talena-text);
+  font-size: 0.68rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+  .talena-team-page .team-preference-person-table,
+  .talena-team-page .team-preference-person-table tbody {
+    display: block;
+  }
+
+  .talena-team-page .team-preference-person-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .talena-team-page .team-preference-person-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0 0 0.65rem;
+    border: 1px solid var(--talena-border);
+    border-radius: 12px;
+    background: #fff;
+  }
+
+  .talena-team-page .team-preference-person-table tbody th[scope="row"] {
+    grid-column: 1 / -1;
+    border-bottom: 1px solid var(--talena-border);
+  }
+
+  .talena-team-page .team-preference-person-table tbody td {
+    min-width: 0;
+    border: 0;
+  }
+
+  .talena-team-page .team-preference-mobile-label {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: var(--talena-text-muted);
+    font-size: 0.62rem;
+    font-weight: 700;
+  }
+
+  .talena-team-page .team-preference-values {
+    flex-direction: column;
+  }
+
+  .talena-team-page .team-preference-value {
+    white-space: normal;
+  }
+}
+
 @media (max-width: 767.98px) {
   .talena-team-page .team-composite-chart-header {
     flex-direction: column;
