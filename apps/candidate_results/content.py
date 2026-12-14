@@ -207,7 +207,12 @@ def _personality_results(invitation) -> dict[str, int]:
         activity_name = _normalise_name(activity.get("activity"))
         if not any(
             marker in activity_name
-            for marker in ("personality", "personality questionnaire", "personlighet", "trait")
+            for marker in (
+                "personality",
+                "personality questionnaire",
+                "personlighet",
+                "trait",
+            )
         ):
             continue
 
