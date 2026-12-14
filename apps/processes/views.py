@@ -2679,7 +2679,11 @@ def build_candidate_detail_context(
         # arrive later, so neither should gate whether the tests are listed.
         project_tests = [
             {
-                "name": column["sv"] if str(language or "").lower().startswith("sv") else column["en"],
+                "name": (
+                    column["sv"]
+                    if str(language or "").lower().startswith("sv")
+                    else column["en"]
+                ),
                 "key": column["key"],
             }
             for column in project_test_columns(process, meta)
@@ -2698,7 +2702,7 @@ def build_candidate_detail_context(
         sent_assessments = []
         used_keys = set()
 
-        # 1. Start with the actual tests in ProjectMeta.
+        # 1. Start with the tests selected for this Talena project.
         for project_test in project_tests:
             test_name = project_test["name"]
             test_key = project_test["key"]
