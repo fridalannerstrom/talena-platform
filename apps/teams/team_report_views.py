@@ -319,6 +319,7 @@ def build_team_style_statistics(team, candidate_ids=None, process_ids=None):
         style: {"style": style, "most": [], "least": []}
         for style in TEAM_STYLE_ORDER
     }
+    preference_wheel_people = []
     preference_wheel_member_count = 0
     for member in member_profiles:
         available = [
@@ -337,6 +338,8 @@ def build_team_style_statistics(team, candidate_ids=None, process_ids=None):
         name = (
             f"{candidate.first_name} {candidate.last_name}"
         ).strip() or candidate.email
+        most_styles = []
+        least_styles = []
         added = False
         for style, score in available:
             attribution = {
@@ -346,12 +349,20 @@ def build_team_style_statistics(team, candidate_ids=None, process_ids=None):
             }
             if score >= highest_cutoff and score > lowest_cutoff:
                 preference_wheel_by_style[style]["most"].append(attribution)
+                most_styles.append({"style": style, "score": score})
                 added = True
             if score <= lowest_cutoff and score < highest_cutoff:
                 preference_wheel_by_style[style]["least"].append(attribution)
+                least_styles.append({"style": style, "score": score})
                 added = True
         if added:
             preference_wheel_member_count += 1
+            preference_wheel_people.append({
+                "name": name,
+                "initials": member["initials"],
+                "most": most_styles,
+                "least": least_styles,
+            })
 
     average_rows = []
     minimum_rows = []
@@ -539,6 +550,7 @@ def build_team_style_statistics(team, candidate_ids=None, process_ids=None):
         "preference_wheel_rows": [
             preference_wheel_by_style[style] for style in chart_order
         ],
+        "preference_wheel_people": preference_wheel_people,
         "preference_wheel_member_count": preference_wheel_member_count,
         "member_profiles": member_profiles,
         "members_total": len(candidates),
