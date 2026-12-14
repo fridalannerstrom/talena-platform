@@ -44,7 +44,7 @@ class TeamCollaborationOutputValidationTests(SimpleTestCase):
         ]
         if second_member:
             output.extend(["Person 2", "Individuella resultat saknas."])
-        return "\\n".join(output)
+        return "\n".join(output)
 
     def test_accepts_complete_team_and_individual_sections(self):
         _validate_collaboration_output(
