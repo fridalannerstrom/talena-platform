@@ -235,6 +235,26 @@ class TeamReportTeamStyleDataTests(TestCase):
         )
         wheel = {row["style"]: row for row in stats["preference_wheel_rows"]}
         self.assertEqual(stats["preference_wheel_member_count"], 2)
+        people = {
+            row["name"]: row for row in stats["preference_wheel_people"]
+        }
+        self.assertEqual(set(people), {"Live Candidate", "Second Member"})
+        self.assertEqual(
+            {item["style"] for item in people["Live Candidate"]["most"]},
+            {"Catalyst", "Director"},
+        )
+        self.assertEqual(
+            {item["style"] for item in people["Live Candidate"]["least"]},
+            {"Analyst", "Auditor"},
+        )
+        self.assertEqual(
+            {item["style"] for item in people["Second Member"]["most"]},
+            {"Catalyst", "Director", "Energiser"},
+        )
+        self.assertEqual(
+            {item["style"] for item in people["Second Member"]["least"]},
+            {"Analyst", "Auditor"},
+        )
         self.assertEqual(
             [row["style"] for row in stats["preference_wheel_rows"]],
             stats["chart_labels"],
