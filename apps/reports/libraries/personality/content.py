@@ -2323,7 +2323,7 @@ INDICATOR_PROFILE_CONTENT = {
         label_sv="Ödmjuk",
         label_en="Humble",
         score_1_2=_localized(
-            "Gillar att prata om sina egna framgångar och att få andras uppmärksamhet",
+            "Förväntar sig att få erkännande från andra",
             (
                 "May find it frustrating when their contribution goes unnoticed and "
                 "expects others to show appreciation."
@@ -2360,7 +2360,7 @@ INDICATOR_PROFILE_CONTENT = {
             )
         ),
         score_9_10=_localized(
-            "Ödmjuk vid kontakt med andra. Undviker att stå i centrum",
+            "Ser sig själv precis som alla andra",
             (
                 "Does not consider themselves better than anyone else and does not "
                 "expect appreciation or special treatment."
@@ -2371,7 +2371,7 @@ INDICATOR_PROFILE_CONTENT = {
         label_sv="Anspråkslös",
         label_en="Modest",
         score_1_2=_localized(
-            "Förväntar sig att få erkännande från andra",
+            "Gillar att prata om sina egna framgångar",
             (
                 "Readily talks about their successes and feels good when they receive "
                 "attention for their achievements."
@@ -2405,7 +2405,7 @@ INDICATOR_PROFILE_CONTENT = {
             )
         ),
         score_9_10=_localized(
-            "Ser sig själv precis som alla andra",
+            "Ödmjuk inför ens egna prestationer",
             (
                 "Is modest, avoids talking about their successes, and feels "
                 "uncomfortable when they receive attention for their achievements."
@@ -2420,7 +2420,7 @@ INDICATOR_PROFILE_CONTENT = {
             "Avoids being the centre of attention in a group.",
         ),
         score_1_2=_localized(
-            "Gillar att prata om sina egna framgångar",
+            "Känner sig bekväm med att stå i centrum i grupper",
             (
                 "Enjoys being the centre of attention and prefers receiving attention "
                 "in group settings rather than being one among many."
@@ -2454,7 +2454,7 @@ INDICATOR_PROFILE_CONTENT = {
             )
         ),
         score_9_10=_localized(
-            "Ödmjuk inför ens egna prestationer. Undviker att stå i centrum i grupper",
+            "Undviker att stå i centrum i grupper",
             (
                 "Avoids being the centre of attention and readily stays in the "
                 "background to avoid attention."
