@@ -359,6 +359,7 @@ def build_team_style_statistics(team, candidate_ids=None, process_ids=None):
             preference_wheel_member_count += 1
             preference_wheel_people.append({
                 "name": name,
+                "email": candidate.email,
                 "initials": member["initials"],
                 "most": most_styles,
                 "least": least_styles,
