@@ -372,25 +372,48 @@
             </div>
 
             <details class="team-composite-wheel-details" data-team-chart-person-details>
-              <summary>{% if LANGUAGE_CODE|slice:":2" == "sv" %}Visa alla initialer och värden per teamstil{% else %}Show all initials and scores by team style{% endif %}</summary>
-              <p class="team-composite-wheel-details-copy">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Fylligare färger visar de högst rankade stilarna och ljusare färger de lägst rankade, utifrån varje persons tillgängliga resultat. Vid lika värden kan fler än två stilar visas. Personer med färre än fyra användbara stilar ingår inte i hjulet.{% else %}Stronger shades show each member's highest-ranked styles and lighter shades show their lowest-ranked styles, based on available results. Ties can include more than two styles. Members with fewer than four usable styles are excluded from the wheel.{% endif %}</p>
-              <div class="team-composite-chart-people-list team-composite-chart-people-list--both">
-                {% for row in team_style_stats.preference_wheel_rows %}
-                  <div class="team-composite-chart-person-row">
-                    <span class="team-composite-chart-person-style">{% trans row.style %}</span>
-                    <div class="team-composite-chart-person-extremes">
-                      <div><span class="team-composite-chart-person-dot team-composite-chart-person-dot--most" aria-hidden="true"></span>
-                        {% for person in row.most %}<span class="team-score-badge" title="{{ person.name }}">{{ person.initials }}</span><span class="team-composite-chart-person-value">{{ person.score }} / 5</span>{% empty %}<span class="text-muted">—</span>{% endfor %}
-
-                      </div>
-                      <div><span class="team-composite-chart-person-dot team-composite-chart-person-dot--least" aria-hidden="true"></span>
-                        {% for person in row.least %}<span class="team-score-badge" title="{{ person.name }}">{{ person.initials }}</span><span class="team-composite-chart-person-value">{{ person.score }} / 5</span>{% empty %}<span class="text-muted">—</span>{% endfor %}
-
-                      </div>
-                    </div>
-                  </div>
-                {% endfor %}
-              </div>
+              <summary>{% if LANGUAGE_CODE|slice:":2" == "sv" %}Visa mest och minst föredragen teamstil per person{% else %}Show each member's most and least preferred styles{% endif %}</summary>
+              <p class="team-composite-wheel-details-copy">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Fylligare färger i teamkartan visar varje persons högst rankade stilar och ljusare färger de lägst rankade. Tabellen visar motsvarande preferenser per person. Vid lika värden kan fler än två stilar visas. Personer med färre än fyra användbara stilar ingår inte.{% else %}Stronger shades in the team wheel show each member's highest-ranked styles and lighter shades show the lowest-ranked. The table shows the same preferences by person. Ties can include more than two styles. Members with fewer than four usable styles are excluded.{% endif %}</p>
+              {% if team_style_stats.preference_wheel_people %}
+                <div class="table-responsive">
+                  <table class="table align-middle team-preference-person-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Person{% else %}Team member{% endif %}</th>
+                        <th scope="col">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Mest föredragen teamstil{% else %}Most preferred style{% endif %}</th>
+                        <th scope="col">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Minst föredragen teamstil{% else %}Least preferred style{% endif %}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for member in team_style_stats.preference_wheel_people %}
+                        <tr>
+                          <th scope="row">
+                            <span class="team-preference-person-name" title="{{ member.name }}">{{ member.name }}</span>
+                          </th>
+                          <td>
+                            <span class="team-preference-mobile-label">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Mest föredragen{% else %}Most preferred{% endif %}</span>
+                            <div class="team-preference-values">
+                              {% for style in member.most %}
+                                <span class="team-preference-value">{% trans style.style %} · {{ style.score }} / 5</span>
+                              {% endfor %}
+                            </div>
+                          </td>
+                          <td>
+                            <span class="team-preference-mobile-label">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Minst föredragen{% else %}Least preferred{% endif %}</span>
+                            <div class="team-preference-values">
+                              {% for style in member.least %}
+                                <span class="team-preference-value">{% trans style.style %} · {{ style.score }} / 5</span>
+                              {% endfor %}
+                            </div>
+                          </td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              {% else %}
+                <p class="text-muted small mb-0">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Det finns inga medlemmar med tillräckligt många användbara resultat för att visa preferenser.{% else %}No members have enough usable results to show preferences.{% endif %}</p>
+              {% endif %}
             </details>
             </section>
             </div>
@@ -770,7 +793,9 @@
           storeText(emailElement, person.hiddenEmail);
         });
 
-        page.querySelectorAll(".team-score-badge[title]").forEach(function (badge) {
+        page.querySelectorAll(
+          ".team-score-badge[title], .team-preference-person-name[title]"
+        ).forEach(function (badge) {
           const person = byName.get(normalize(badge.getAttribute("title")));
           if (!person) {
             return;
