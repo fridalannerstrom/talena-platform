@@ -174,8 +174,12 @@
       candidateLink.click();
     });
 
+    let refreshInFlight = false;
+
     async function refresh() {
-      if (document.hidden) return;
+      // Do not stack another poll when a slow request is still in flight.
+      if (document.hidden || refreshInFlight) return;
+      refreshInFlight = true;
       try {
         const response = await fetch(endpoint, {
           headers: { "X-Requested-With": "XMLHttpRequest" }
@@ -193,6 +197,8 @@
         });
       } catch (_) {
         // Preserve the last known snapshot if the network is unavailable.
+      } finally {
+        refreshInFlight = false;
       }
     }
 
