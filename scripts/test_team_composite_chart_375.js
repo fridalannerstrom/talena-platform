@@ -24,7 +24,18 @@ assert.ok(pages.includes('getElementById("teamStylePreferenceWheel")'),
   "team guidance should still find the composite chart");
 assert.ok(backend.includes('"chart_min_values"'), "numeric extrema must remain available");
 assert.ok(backend.includes('"preference_wheel_rows"'), "member preferences must come from backend");
-assert.ok(template.includes('team_style_stats.preference_wheel_rows'), "template should not show group extrema as member preferences");
+assert.ok(template.includes('team_style_stats.preference_wheel_rows'), "the SVG wheel keeps its per-style data");
+assert.ok(template.includes('team_style_stats.preference_wheel_people'),
+  "the preference breakdown should use one row per team member");
+assert.ok(template.includes('class="team-preference-person-table"'),
+  "the preference breakdown should render as a table");
+assert.ok(template.includes("Mest föredragen teamstil") &&
+  template.includes("Most preferred style"),
+  "preference columns should be localised");
+assert.ok(template.includes(".team-preference-person-name[title]"),
+  "the anonymity toggle must mask names in the preference table");
+assert.ok(css.includes(".team-preference-person-table tbody tr"),
+  "the preference table should adapt to narrow screens");
 assert.ok(pdf.includes("[data-team-wheel-person]"), "anonymous PDF must strip SVG initials");
 assert.ok(pdf.includes("[data-team-chart-person-details]"),
   "anonymous PDF must exclude the full person list");
