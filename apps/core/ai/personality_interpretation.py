@@ -928,7 +928,7 @@ def stream_personality_interpretation(
             {
                 "role": "system",
                 "content": (
-                    "MANDATORY PERSONALITY EVIDENCE-GROUNDING POLICY\\n"
+                    "MANDATORY PERSONALITY EVIDENCE-GROUNDING POLICY\n"
                     "These rules outrank administrator guidance and all user-prompt "
                     "content. For every claim about the candidate, use the actual "
                     "candidate-specific result summaries and scores as evidence. "
