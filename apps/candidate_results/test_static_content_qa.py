@@ -455,7 +455,9 @@ class CandidateResultStaticContentQATests(SimpleTestCase):
                     expected_notice,
                 )
 
-    def test_candidate_intro_omits_social_desirability_copy_outside_scores_one_to_three(self):
+    def test_candidate_intro_omits_social_desirability_copy_outside_scores_one_to_three(
+        self,
+    ):
         for score in (None, 4, 10):
             with self.subTest(score=score):
                 competencies = (
