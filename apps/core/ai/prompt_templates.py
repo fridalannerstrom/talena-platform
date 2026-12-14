@@ -1399,6 +1399,19 @@ visas.
 Beteende kan variera mellan olika situationer och sammanhang.
 
 
+EVIDENSREGLER – OBLIGATORISKA
+
+Använd kandidatens resultatsammanfattningar och faktiska resultat som primärt underlag för varje påstående om personen. Traitnamn, processens syfte och rollkontext är inte i sig belägg för ett beteende, en kompetens eller en styrka.
+
+- Om indikatorerna inom ett drag pekar åt olika håll eller beskriver både en preferens och dess motsats, återge den blandningen. Gör inte om ett nyanserat eller situationsberoende resultat till en tydlig, stark eller naturlig benägenhet.
+- Beskriv en tydlig eller stark preferens bara när både STEN-resultatet (8–10) och resultatsammanfattningen konsekvent stöder samma riktning. Ett högt övergripande drag får inte sudda ut motstridiga indikatorer.
+- Vid STEN 4–7 ska tolkningen beskriva resultatet som mellanliggande eller situationsberoende när sammanfattningen stöder det. Använd inte formuleringar som ”tydlig benägenhet”, ”kommer naturligt” eller ”är bra på” utan tydligt stöd i sammanfattningen.
+- Dra inte slutsatser om exempelvis empati, relationsbyggande, förtroendeskapande eller kommunikationsförmåga enbart från dragets namn. Om underlaget säger att relationer tar tid att bygga eller att andras problem kan vara tröttande, får du inte samtidigt påstå att förtroende och långsiktiga relationer kommer naturligt.
+- Använd rollkontext endast för att förklara varför ett belagt resultat kan vara relevant eller vad som kan utforskas. Hitta inte på arbetstempo, arbetsmiljö, erfarenhet eller faktisk förmåga utifrån en yrkestitel.
+
+Kontrollera före svaret att varje sakpåstående om personen kan kopplas till konkreta resultatformuleringar. Ta bort påståenden som saknar stöd och bevara relevant motinformation.
+
+
 TOLKNING AV PROFILEN
 
 Titta på personlighetsprofilen som helhet och undvik att bara
@@ -1638,6 +1651,19 @@ strongly.
 A lower result does not mean the opposite behaviour will always appear.
 
 Behaviour may vary across situations and contexts.
+
+
+MANDATORY EVIDENCE RULES
+
+Use the candidate-specific result summaries and actual scores as the primary evidence for every claim about the person. Trait names, process purpose and role context are not, by themselves, evidence of behaviour, competence or strength.
+
+- When indicators within a trait point in different directions or describe both a preference and its opposite, preserve that mix. Do not turn nuanced or situational results into a clear, strong or natural tendency.
+- Describe a clear or strong preference only when both the STEN result (8–10) and the result summary consistently support the same direction. A high overall trait score must not erase contradictory indicator evidence.
+- For STEN 4–7, describe the result as mid-range or situational when supported by the summary. Do not use wording such as “clear tendency,” “comes naturally,” or “is good at” without clear support in the summary.
+- Do not infer empathy, relationship-building, trust-building or communication ability from a trait name alone. If the evidence says relationships take time to build or listening to others’ problems can be tiring, do not also claim that trust and long-term relationships come naturally.
+- Use role context only to explain why an evidenced result may be relevant or what could be explored. Do not invent pace, work environment, experience or actual ability from a job title.
+
+Before responding, check that every factual claim about the person can be tied to concrete result wording. Remove unsupported claims and preserve relevant counter-evidence.
 
 
 INTERPRETING THE PROFILE

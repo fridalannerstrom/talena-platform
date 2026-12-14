@@ -2568,18 +2568,13 @@ def build_candidate_detail_context(
 
     def get_base_status_for_missing_activity(invitation):
         """
-        Status for assessments that are part of the Sova project,
-        but do not yet exist in invitation.sova_activities.
+        A sent invitation means the candidate has received every test assigned
+        to this Sova project. Only a per-test Sova status can move an individual
+        assessment to started/completed.
         """
         status = (invitation.status or "").strip().lower()
 
-        if status == "completed":
-            return "completed"
-
-        if status == "started":
-            return "not_started"
-
-        if status == "sent":
+        if status in {"sent", "started", "completed"}:
             return "sent"
 
         if status == "created":
@@ -2588,8 +2583,35 @@ def build_candidate_detail_context(
         return status or "created"
 
 
-    def get_display_status(raw_status):
+    def get_display_status(raw_status, invitation=None):
         status = (raw_status or "").strip().lower()
+        invitation_status = (
+            (getattr(invitation, "status", "") or "").strip().lower()
+            if invitation else ""
+        )
+        invitation_was_sent = invitation_status in {
+            "sent",
+            "started",
+            "completed",
+        }
+
+        # Sova can report that an activity is ready/not started before its
+        # first response. Once the invitation email is accepted, show "Sent"
+        # until this specific assessment has started or completed.
+        if invitation_was_sent and status in {
+            "",
+            "sent",
+            "invited",
+            "created",
+            "not_sent",
+            "not sent",
+            "added",
+            "not_started",
+            "not started",
+            "pending",
+            "ready",
+        }:
+            return "sent"
 
         if status in {
             "completed",
@@ -2652,12 +2674,19 @@ def build_candidate_detail_context(
             project_code=process.project_code,
         ).first()
 
-        tests_raw = (getattr(meta, "tests", "") or "").strip() if meta else ""
-
+        # Talena's project selection is the source of truth for the tests
+        # assigned to a candidate. ProjectMeta and Sova activity callbacks can
+        # arrive later, so neither should gate whether the tests are listed.
         project_tests = [
-            test_name.strip()
-            for test_name in tests_raw.split(",")
-            if test_name.strip()
+            {
+                "name": (
+                    column["sv"]
+                    if str(language or "").lower().startswith("sv")
+                    else column["en"]
+                ),
+                "key": column["key"],
+            }
+            for column in project_test_columns(process, meta)
         ]
 
         activity_by_key = {}
@@ -2673,19 +2702,23 @@ def build_candidate_detail_context(
         sent_assessments = []
         used_keys = set()
 
-        # 1. Start with the actual tests in ProjectMeta.
-        for test_name in project_tests:
-            test_key = get_assessment_key(test_name)
+        # 1. Start with the tests selected for this Talena project.
+        for project_test in project_tests:
+            test_name = project_test["name"]
+            test_key = project_test["key"]
             matching_activity = activity_by_key.get(test_key)
 
             if matching_activity:
                 display_name = matching_activity.get("activity") or test_name
-                status = get_display_status(matching_activity.get("status"))
+                status = get_display_status(
+                    matching_activity.get("status"),
+                    invitation=invitation,
+                )
                 source = "sova_activity"
             else:
                 display_name = test_name
                 status = base_status
-                source = "project_meta"
+                source = "project_selection"
 
             sent_assessments.append({
                 "activity": display_name,
@@ -2704,7 +2737,10 @@ def build_candidate_detail_context(
             if activity_key and activity_key not in used_keys:
                 sent_assessments.append({
                     "activity": activity_name,
-                    "status": get_display_status(item.get("status")),
+                    "status": get_display_status(
+                        item.get("status"),
+                        invitation=invitation,
+                    ),
                     "source": "sova_activity_extra",
                     "key": activity_key,
                 })

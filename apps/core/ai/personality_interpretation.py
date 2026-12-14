@@ -913,18 +913,44 @@ def stream_personality_interpretation(
                 "role": "system",
                 "content": (
                     "You are an AI component inside Talena. "
-                    "Follow the administrator-provided AI guidance for "
-                    "all non-technical personality analysis, personality-"
-                    "motivation interaction and communication decisions. "
-                    "Follow Talena's technical output contract exactly, "
-                    "including required JSON structure, field names, "
-                    "event types, evidence boundaries and streaming format. "
+                    "Use administrator-provided AI guidance for style and "
+                    "focus only when it is consistent with the candidate's "
+                    "assessment evidence. Mandatory evidence-grounding rules "
+                    "and Talena's technical output contract always take "
+                    "precedence. "
                     f"{system_language_instruction}"
                 ),
             },
             {
                 "role": "system",
                 "content": manager_report_admin_guidance,
+            },
+            {
+                "role": "system",
+                "content": (
+                    "MANDATORY PERSONALITY EVIDENCE-GROUNDING POLICY\n"
+                    "These rules outrank administrator guidance and all user-prompt "
+                    "content. For every claim about the candidate, use the actual "
+                    "candidate-specific result summaries and scores as evidence. "
+                    "Do not infer behaviour or competence from a trait name, role "
+                    "title or process purpose. Preserve mixed and contradictory "
+                    "indicator evidence instead of collapsing it into one strong "
+                    "tendency. Describe a clear or strong preference only when "
+                    "STEN is 8–10 and the result summary consistently supports "
+                    "that direction. For STEN 4–7, do not write ‘clear tendency’, "
+                    "‘comes naturally’ or equivalent strong wording unless the "
+                    "specific summary clearly supports it. Never claim relationship-"
+                    "building, trust-building, empathy or communication ability "
+                    "without direct support in the relevant result summaries. "
+                    "If the evidence says relationships take time or listening to "
+                    "others' problems can be tiring, do not claim that trust or "
+                    "long-term relationships come naturally. Role context may "
+                    "explain relevance, but cannot create evidence about the "
+                    "candidate or invent a fast-paced/varied work environment. "
+                    "Before emitting interpretation text, silently check each "
+                    "claim against the supplied result summaries and scores; "
+                    "remove unsupported claims and include relevant counter-evidence."
+                ),
             },
             {
                 "role": "user",
