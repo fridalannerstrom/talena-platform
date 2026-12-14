@@ -31,12 +31,15 @@ from apps.reports.libraries.personality.definitions import (
     TRAIT_AND_INDICATOR_PROFILE,
 )
 from apps.reports.libraries.personality.builder import get_score_band, normalize_sten
+from apps.reports.libraries.personality.response_styles import (
+    build_response_style_results,
+)
 
 from .audit import log_candidate_result_event
 from .models import CandidateResultSnapshot
 
 
-CANDIDATE_RESULT_CONTENT_VERSION = "candidate-static-v6-513"
+CANDIDATE_RESULT_CONTENT_VERSION = "candidate-static-v7-532"
 _PERSONALITY_LIBRARY_DIR = (
     Path(__file__).parents[1]
     / "reports"
@@ -222,6 +225,89 @@ def _personality_results(invitation) -> dict[str, int]:
             if sten is not None:
                 results[key] = sten
     return results
+
+
+def _candidate_social_desirability_notice(invitation, language_code: str) -> str:
+    """Return candidate-facing introduction copy for low social-desirability scores."""
+    payload = getattr(invitation, "sova_payload", None) or {}
+    activities = list(
+        getattr(invitation, "sova_activities", None)
+        or payload.get("activities")
+        or []
+    )
+    if not activities:
+        for phase in payload.get("phases") or []:
+            if isinstance(phase, dict):
+                activities.extend(phase.get("activities") or [])
+
+    personality_competencies = []
+    for activity in activities:
+        if not isinstance(activity, dict):
+            continue
+        activity_name = _normalise_name(activity.get("activity"))
+        if not any(
+            marker in activity_name
+            for marker in ("personality", "personality questionnaire", "personlighet", "trait")
+        ):
+            continue
+        for competency in activity.get("competencies") or []:
+            if not isinstance(competency, dict):
+                continue
+            score = competency.get("sten_rounded")
+            if score is None:
+                score = competency.get("sten")
+            personality_competencies.append({
+                "competency": competency.get("competency") or competency.get("name"),
+                "sten_rounded": score,
+            })
+
+    response_styles = build_response_style_results(
+        personality_competencies,
+        language=language_code,
+    )
+    social_desirability = next(
+        (
+            style for style in response_styles
+            if style.get("key") == "social_desirability" and style.get("available")
+        ),
+        None,
+    )
+    if not social_desirability:
+        return ""
+
+    score = social_desirability.get("value")
+    if language_code == "en":
+        if score == 3:
+            return (
+                "You have tended to respond more self-critically than others, which "
+                "may mean that you have underestimated some aspects of yourself. "
+                "The person reviewing your results will also be informed about this "
+                "to help provide as fair a picture of you as possible."
+            )
+        if score in (1, 2):
+            return (
+                "You have responded more self-critically than others, which may mean "
+                "that you have underestimated some aspects of yourself. The person "
+                "reviewing your results will also be informed about this to help "
+                "provide as fair a picture of you as possible."
+            )
+        return ""
+
+    if score == 3:
+        return (
+            "Du har tenderat att svara självkritiskt jämfört med andra, vilket innebär "
+            "att du kan ha underskattat vissa delar av dig själv. Den som tar del av "
+            "ditt resultat får också information om detta för att bidra till en så "
+            "rättvisande bild av dig som möjligt."
+        )
+    if score in (1, 2):
+        return (
+            "Du har svarat mer självkritiskt jämfört med andra, vilket innebär att du "
+            "kan ha underskattat vissa delar av dig själv. Den som tar del av ditt "
+            "resultat får också information om detta för att bidra till en så "
+            "rättvisande bild av dig som möjligt."
+        )
+    return ""
 
 
 # Ticket #513: exact and complete 18-trait mapping to the ten candidate-
@@ -471,6 +557,10 @@ def build_static_candidate_result_content(
             "caveat_emphasis": copy["caveat_emphasis"],
             "caveat_after": copy["caveat_after"],
             "comment_candidate": copy["comment_candidate"],
+            "social_desirability_notice": _candidate_social_desirability_notice(
+                invitation,
+                language_code,
+            ),
         },
         "personality": _area_content(
             copy["personality_title"],
