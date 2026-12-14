@@ -1,6 +1,7 @@
 from django.test import SimpleTestCase
 
 from apps.core.ai.prompt_templates import AI_PROMPT_REGISTRY
+from apps.teams.ai_insights import _validate_collaboration_output
 
 
 class TeamAIPromptRegistryTests(SimpleTestCase):
@@ -29,3 +30,51 @@ class TeamAIPromptRegistryTests(SimpleTestCase):
                 self.assertTrue(
                     "saknade resultat" in prompt or "missing results" in prompt
                 )
+
+
+
+class TeamCollaborationOutputValidationTests(SimpleTestCase):
+    def make_output(self, team_words=450, individual_words=117, second_member=False):
+        output = [
+            "Teamet som helhet",
+            " ".join(["samarbete"] * team_words),
+            "Individuella teambidrag",
+            "Person 1",
+            " ".join(["preferens"] * individual_words),
+        ]
+        if second_member:
+            output.extend(["Person 2", "Individuella resultat saknas."])
+        return "\\n".join(output)
+
+    def test_accepts_complete_team_and_individual_sections(self):
+        _validate_collaboration_output(
+            self.make_output(),
+            [{"has_usable_results": True}],
+            "sv",
+        )
+
+    def test_rejects_team_section_that_is_too_short(self):
+        with self.assertRaisesRegex(ValueError, "för kort"):
+            _validate_collaboration_output(
+                self.make_output(team_words=80),
+                [{"has_usable_results": True}],
+                "sv",
+            )
+
+    def test_rejects_individual_section_that_is_too_short(self):
+        with self.assertRaisesRegex(ValueError, "för kort"):
+            _validate_collaboration_output(
+                self.make_output(individual_words=80),
+                [{"has_usable_results": True}],
+                "sv",
+            )
+
+    def test_missing_result_notice_does_not_require_an_individual_analysis(self):
+        _validate_collaboration_output(
+            self.make_output(second_member=True),
+            [
+                {"has_usable_results": True},
+                {"has_usable_results": False},
+            ],
+            "sv",
+        )
