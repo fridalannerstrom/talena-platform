@@ -312,6 +312,13 @@
     .intro-card p + p { margin-top: 12px; }
     .intro-card strong { color: var(--ink); font-weight: 750; }
     .intro-card p { break-inside: avoid; orphans: 2; widows: 2; }
+    .social-desirability-notice {
+      padding: 14px 16px;
+      border: 1px solid rgba(233, 94, 82, .2);
+      border-radius: 10px;
+      background: var(--coral-soft);
+      color: var(--ink);
+    }
 
     .section-grid {
       display: grid;
@@ -792,6 +799,9 @@
         <p><strong>{{ introduction.caveat_emphasis }}</strong>{{ introduction.caveat_after }}</p>
         {# The internal preview shows the exact same report copy as the candidate. #}
         <p>{{ introduction.comment_candidate }}</p>
+      {% endif %}
+      {% if introduction.social_desirability_notice %}
+        <p class="social-desirability-notice">{{ introduction.social_desirability_notice }}</p>
       {% endif %}
     </section>
 
