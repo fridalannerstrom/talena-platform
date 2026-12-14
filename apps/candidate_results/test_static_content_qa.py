@@ -414,3 +414,81 @@ class CandidateResultStaticContentQATests(SimpleTestCase):
                 self.assertIn("skills", content)
                 self.assertNotIn("personality", content)
                 self.assertNotIn("motivation", content)
+
+
+    def test_candidate_intro_includes_social_desirability_copy_for_scores_one_to_three(self):
+        expected = {
+            1: (
+                "Du har svarat mer självkritiskt jämfört med andra, vilket innebär att "
+                "du kan ha underskattat vissa delar av dig själv. Den som tar del av "
+                "ditt resultat får också information om detta för att bidra till en "
+                "så rättvisande bild av dig som möjligt."
+            ),
+            2: (
+                "Du har svarat mer självkritiskt jämfört med andra, vilket innebär att "
+                "du kan ha underskattat vissa delar av dig själv. Den som tar del av "
+                "ditt resultat får också information om detta för att bidra till en "
+                "så rättvisande bild av dig som möjligt."
+            ),
+            3: (
+                "Du har tenderat att svara självkritiskt jämfört med andra, vilket "
+                "innebär att du kan ha underskattat vissa delar av dig själv. Den som "
+                "tar del av ditt resultat får också information om detta för att bidra "
+                "till en så rättvisande bild av dig som möjligt."
+            ),
+        }
+        for score, expected_notice in expected.items():
+            with self.subTest(score=score):
+                invitation = self._invitation([{
+                    "activity": "Personality",
+                    "competencies": [{
+                        "competency": "Social desirability",
+                        "sten_rounded": score,
+                    }],
+                }])
+                content, _metadata, _fingerprint = build_candidate_result_content(
+                    invitation,
+                    language_code="sv",
+                )
+                self.assertEqual(
+                    content["introduction"]["social_desirability_notice"],
+                    expected_notice,
+                )
+
+    def test_candidate_intro_omits_social_desirability_copy_outside_scores_one_to_three(self):
+        for score in (None, 4, 10):
+            with self.subTest(score=score):
+                competencies = (
+                    [{"competency": "Social desirability", "sten_rounded": score}]
+                    if score is not None
+                    else []
+                )
+                invitation = self._invitation([{
+                    "activity": "Personality",
+                    "competencies": competencies,
+                }])
+                content, _metadata, _fingerprint = build_candidate_result_content(
+                    invitation,
+                    language_code="sv",
+                )
+                self.assertEqual(
+                    content["introduction"]["social_desirability_notice"],
+                    "",
+                )
+
+    def test_candidate_intro_has_english_social_desirability_copy(self):
+        invitation = self._invitation([{
+            "activity": "Personality",
+            "competencies": [{
+                "competency": "Social desirability",
+                "sten_rounded": 2,
+            }],
+        }])
+        content, _metadata, _fingerprint = build_candidate_result_content(
+            invitation,
+            language_code="en",
+        )
+        self.assertIn(
+            "responded more self-critically than others",
+            content["introduction"]["social_desirability_notice"],
+        )
