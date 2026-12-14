@@ -34,6 +34,8 @@ assert.ok(template.includes("Mest föredragen teamstil") &&
   "preference columns should be localised");
 assert.ok(template.includes(".team-preference-person-name[title]"),
   "the anonymity toggle must mask names in the preference table");
+assert.ok(template.includes("data-person-email"),
+  "anonymity must still resolve members whose name is unavailable");
 assert.ok(css.includes(".team-preference-person-table tbody tr"),
   "the preference table should adapt to narrow screens");
 assert.ok(pdf.includes("[data-team-wheel-person]"), "anonymous PDF must strip SVG initials");
