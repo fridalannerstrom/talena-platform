@@ -365,33 +365,35 @@ def _team_insight_technical_contract(insight_type, language):
     raise ValueError("Unknown team insight type")
 
 
+def _collaboration_word_count(text):
+    return len(re.findall(r"\b[\w]+(?:[-’'][\w]+)*\b", text, flags=re.UNICODE))
+
+
 def _validate_collaboration_output(content, members, language):
-    """Reject a collaboration response unless every required section is present."""
+    """Reject incomplete or materially under-length collaboration responses."""
     raw_lines = content.splitlines()
-    headings = []
+    normalized_headings = []
     for line in raw_lines:
         heading = re.sub(r"^\s*#{1,6}\s*", "", line.strip())
         heading = heading.strip().strip("*_`").rstrip(":").strip().casefold()
-        if heading:
-            headings.append(heading)
+        normalized_headings.append(heading)
+    headings = [heading for heading in normalized_headings if heading]
 
     if language == "sv":
         required_team_heading = "teamet som helhet"
         required_individual_heading = "individuella teambidrag"
         missing_message = (
             "Samarbetstolkningen blev ofullständig och sparades inte. "
-            "Den saknar obligatoriska avsnitt, personavsnitt eller tydlig information "
-            "om saknade resultat. "
-            "Försök generera igen."
+            "Den saknar obligatoriska avsnitt, är för kort eller saknar tydlig "
+            "information om saknade resultat. Försök generera igen."
         )
     else:
         required_team_heading = "the team as a whole"
         required_individual_heading = "individual contributions"
         missing_message = (
             "The collaboration insight was incomplete and was not saved. "
-            "A required section or member section is missing, or missing results "
-            "are not clearly identified. "
-            "Please generate it again."
+            "A required section is missing, the response is too short, or missing "
+            "results are not clearly identified. Please generate it again."
         )
 
     complete = (
@@ -415,6 +417,35 @@ def _validate_collaboration_output(content, members, language):
             complete = False
             break
         person_line_indexes[index] = line_index
+
+    if complete:
+        team_heading_index = normalized_headings.index(required_team_heading)
+        individual_heading_index = normalized_headings.index(required_individual_heading)
+        team_word_count = _collaboration_word_count(
+            " ".join(raw_lines[team_heading_index + 1:individual_heading_index])
+        )
+        # The admin prompt asks for approximately 500–700 words. Allow a
+        # modest tolerance while preventing a short generic paragraph from
+        # being presented as a completed team analysis.
+        if team_word_count < 450:
+            complete = False
+
+        for index, member in enumerate(members, start=1):
+            if not member.get("has_usable_results"):
+                continue
+            start = person_line_indexes[index]
+            end = min(
+                (position for position in person_line_indexes.values() if position > start),
+                default=len(raw_lines),
+            )
+            individual_word_count = _collaboration_word_count(
+                " ".join(raw_lines[start + 1:end])
+            )
+            # Individual sections target 130–180 words; tolerate a small
+            # deviation but reject materially incomplete sections.
+            if individual_word_count < 117:
+                complete = False
+                break
 
     if complete:
         missing_result_terms = (
