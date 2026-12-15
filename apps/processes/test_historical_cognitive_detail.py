@@ -1,5 +1,6 @@
 """Historical candidate detail must initialize assessment keys before rendering."""
 from django.test import TestCase
+from django.contrib.auth import get_user_model
 
 from apps.accounts.models import Company
 from apps.processes.models import (
@@ -12,8 +13,9 @@ from apps.processes.views import build_historical_candidate_detail_context
 class HistoricalCognitiveDetailTests(TestCase):
     def setUp(self):
         company = Company.objects.create(name="Synthetic historical company")
+        user = get_user_model().objects.create_user(username="synthetic-history-test")
         self.process = TestProcess.objects.create(
-            company=company, name="Synthetic historical process",
+            company=company, created_by=user, name="Synthetic historical process",
             account_code="synthetic", project_code="synthetic-history",
             is_historical=True,
         )
