@@ -13,7 +13,7 @@
           </p>
           {% for group in groups %}
             <p class="fw-semibold mb-2">
-              {% if group.scale == "sten" %}STEN{% elif group.scale == "one_to_five" %}STIVE{% else %}{{ group.scale }}{% endif %}
+              {% if group.scale == "sten" %}STEN{% elif group.scale == "one_to_five" %}1–5{% else %}{{ group.scale }}{% endif %}
             </p>
             <div class="table-responsive">
               <table class="table table-sm">
