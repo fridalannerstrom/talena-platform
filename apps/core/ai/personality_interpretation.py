@@ -245,36 +245,9 @@ def build_personality_indicator_interpretations(
     language_code: str = "en",
 ) -> dict[str, str]:
     """Build localized, library-backed indicator interpretations by report theme."""
-    process = owner.process
-    if getattr(process, "is_historical", False):
-        from apps.processes.services.candidate_profile import (
-            build_historical_candidate_profile,
-        )
+    from .personality_activities import get_personality_activities
 
-        historical_profile = build_historical_candidate_profile(owner)
-        competencies = historical_profile.get("personality_competencies") or []
-        activities = [{
-            "activity": "Personality Assessment",
-            "competencies": [
-                {
-                    "competency": item.get("competency") or item.get("name"),
-                    "sten": item.get("sten"),
-                    "sten_rounded": item.get("sten_rounded"),
-                    "percentile": item.get("percentile"),
-                }
-                for item in competencies
-            ],
-        }]
-    else:
-        payload = getattr(owner, "sova_payload", None) or {}
-        activities = list(
-            getattr(owner, "sova_activities", None)
-            or payload.get("activities")
-            or []
-        )
-        if not activities:
-            for phase in payload.get("phases") or []:
-                activities.extend(phase.get("activities") or [])
+    activities = get_personality_activities(owner)
 
     reports = build_personality_reports_for_candidate(
         sova_activities=activities,
