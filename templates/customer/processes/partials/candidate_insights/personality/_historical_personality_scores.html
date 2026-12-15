@@ -1,0 +1,32 @@
+{% load historical_sova i18n %}
+{% get_current_language as LANGUAGE_CODE %}
+{% if is_historical %}
+  {% with groups=assessment_results|historical_personality_score_groups %}
+    {% if groups %}
+      <details class="card mt-4">
+        <summary class="card-header">
+          {% if LANGUAGE_CODE|slice:":2" == "sv" %}Importerade SOVA-poäng{% else %}Imported SOVA scores{% endif %}
+        </summary>
+        <div class="card-body">
+          <p class="text-muted small">
+            {% if LANGUAGE_CODE|slice:":2" == "sv" %}Originalvärden från extraktet. Benämningarna följer SOVA-exporten.{% else %}Original values from the extract, using the SOVA export labels.{% endif %}
+          </p>
+          {% for group in groups %}
+            <p class="fw-semibold mb-2">
+              {% if group.scale == "sten" %}STEN{% elif group.scale == "one_to_five" %}STIVE{% else %}{{ group.scale }}{% endif %}
+            </p>
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <tbody>
+                  {% for score in group.scores %}
+                    <tr><th scope="row">{{ score.name }}</th><td>{{ score.value|floatformat:"-2" }}</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endfor %}
+        </div>
+      </details>
+    {% endif %}
+  {% endwith %}
+{% endif %}
