@@ -4545,6 +4545,7 @@ def company_historical_assessment_import_upload(request, company_pk, process_pk)
                     process=process,
                     uploaded_file=uploaded_file,
                     user=request.user,
+                    legacy_scale=form.cleaned_data.get("legacy_personality_scale"),
                 )
                 import_results.append(result)
 
