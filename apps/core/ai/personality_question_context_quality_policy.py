@@ -19,6 +19,7 @@ from typing import Any, Iterable
 from .openai_client import get_chat_model, get_openai_client
 from .shared_context import get_process_context, get_process_purpose_key
 from .personality_question_role_anchors import extract_role_task_anchors
+from .personality_question_source_boundary import PERSONALITY_QUESTION_SOURCE_BOUNDARY
 
 
 logger = logging.getLogger(__name__)
@@ -80,7 +81,7 @@ def _model_json(system: str, payload: dict[str, Any]) -> dict[str, Any]:
     response = client.chat.completions.create(
         model=get_chat_model(),
         messages=[
-            {"role": "system", "content": system},
+            {"role": "system", "content": system + "\n\n" + PERSONALITY_QUESTION_SOURCE_BOUNDARY},
             {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
         ],
         temperature=0,
@@ -116,7 +117,11 @@ def _review_questions(
             "'deadlines' or 'communication'; (3) the role situation is explicitly "
             "supported by the process context, not invented; (4) question, why "
             "and listen_for are neutral, coherent and nonempty, and the question "
-            "does not reveal test findings to the candidate. A plausible role "
+            "does not reveal test findings to the candidate. Reject questions that "
+            "present the hiring organisation's duties, named channels or events "
+            "as the candidate's past work without explicit candidate history. "
+            "Accept comparable past examples or clearly hypothetical future "
+            "role scenarios. A plausible role "
             "link mentioned only in WHY is NOT enough. The process context "
             "may be brief: the same actual job duty can be used across several "
             "different personality traits, and concrete coordination, structure, "
@@ -323,8 +328,11 @@ def _repair_questions(
             "Do not invent an industry, a technology, a specific methodology or "
             "an unmentioned job duty merely to make questions feel different. "
             "Make a SUBSTANTIVE change to each failed question: tie its "
-            "candidate-facing question to a concrete quoted job duty from "
+            "candidate-facing question to a concrete job duty from "
             "ROLE TASK ANCHORS, not merely a vague project reference. "
+            "Paraphrase role duties for past examples. Never imply the candidate "
+            "worked at the hiring organisation without explicit evidence. "
+            "Use its name only in an explicitly hypothetical future scenario. "
             "Compare the entire original question set. Do not write two "
             "questions that request essentially the same example or behaviour. "
             "When a trait repeats, explore a distinctly different facet. "
