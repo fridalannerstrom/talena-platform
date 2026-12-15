@@ -63,6 +63,15 @@
         {% endif %}
       </div>
 
+      <div class="mb-4">
+        <label class="form-label" for="{{ form.legacy_personality_scale.id_for_label }}">
+          {{ form.legacy_personality_scale.label }}
+        </label>
+        {{ form.legacy_personality_scale }}
+        <div class="form-text">{{ form.legacy_personality_scale.help_text }}</div>
+        {{ form.legacy_personality_scale.errors }}
+      </div>
+
       <div class="d-flex justify-content-between">
         <a
           href="{% url 'accounts:company_process_detail' company.pk process.pk %}"
