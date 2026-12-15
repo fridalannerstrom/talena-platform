@@ -1,4 +1,4 @@
-{% load i18n l10n motivation_i18n personality_i18n %}
+{% load i18n l10n motivation_i18n personality_i18n historical_sova %}
 {# #431 + #401: Test evidence before area-specific interpretations. #}
 {% if has_any_results %}
   <section class="purpose-fit-card ai-overview-card" id="purposeFitCard">
@@ -35,6 +35,13 @@
       <!-- Results remain first: no AI overview generation is required. -->
         <section class="candidate-result-overview mb-4" >
           <div class="candidate-result-overview__grid">
+            {% if is_historical %}
+              {% with historical_groups=assessment_results|historical_personality_score_groups %}
+                {% if historical_groups %}
+                  {% include "customer/processes/partials/candidate_insights/personality/_historical_personality_overview.html" %}
+                {% endif %}
+              {% endwith %}
+            {% else %}
             {% if has_personality_assessment_in_process and has_personality_results and personality_profile.sections %}
                 <section class="personality-overview-chart personality-overview-chart--segmented candidate-result-overview__personality" aria-labelledby="candidatePersonalityOverviewTitle">
                   <div class="personality-overview-chart__header">
@@ -86,6 +93,7 @@
                   </div>
 
                 </section>
+            {% endif %}
             {% endif %}
 
             {% if has_motivation_assessment_in_process and has_motivation_results and motivation_insights.motivators or has_cognitive_assessments_in_process and has_completed_cognitive_results %}
