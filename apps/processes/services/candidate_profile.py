@@ -1,5 +1,10 @@
 from typing import Any
 
+from apps.processes.services.historical_assessment_metadata import (
+    is_metadata_column,
+    resolve_historical_metadata,
+)
+
 
 def empty_candidate_profile() -> dict[str, Any]:
     return {
@@ -113,24 +118,7 @@ def build_historical_candidate_profile(historical_candidate):
     }
 
     for result in assessment_results:
-        assessment_type = (
-            result.assessment_type
-            or ""
-        ).strip().lower()
-
-        scale = (
-            result.scale
-            or ""
-        ).strip().lower()
-
-        # Normalise possible historical naming variants.
-        if scale in {
-            "1-to-5",
-            "1_to_5",
-            "1 to 5",
-            "one-to-five",
-        }:
-            scale = "one_to_five"
+        assessment_type, scale = resolve_historical_metadata(result)
 
         for score in result.scores.all():
             score_value = score.score
@@ -141,7 +129,7 @@ def build_historical_candidate_profile(historical_candidate):
                 or ""
             ).strip()
 
-            if not score_name:
+            if not score_name or is_metadata_column(score_name):
                 continue
 
             score_key = score_name.lower()
