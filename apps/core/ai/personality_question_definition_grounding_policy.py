@@ -7,6 +7,7 @@ from .personality_ai_evidence import (
 )
 from .shared_context import build_shared_ai_context
 from .personality_question_role_anchors import extract_role_task_anchors
+from .personality_question_source_boundary import PERSONALITY_QUESTION_SOURCE_BOUNDARY
 
 
 _INSTALLED = False
@@ -186,7 +187,7 @@ def _build_final_result_summary_grounding(
         "a concrete link to the specific real-world duties, activities or "
         "responsibilities of this process in its QUESTION text. Generic "
         "project/work/group examples are not sufficient when concrete "
-        "role duties are available. Prefer the verbatim duties in the "
+        "role duties are available. Use the duties as topics from the "
         "ROLE TASK ANCHORS list below, which are extracted only from the "
         "actual process context. Never invent a technology, industry, "
         "responsibility or requirement absent from that source. The same "
@@ -217,17 +218,19 @@ primary personality evidence.
 PROCESS CONTEXT
 {context_text or "No additional process context supplied."}
 
-ROLE TASK ANCHORS (verbatim excerpts from the process context)
+ROLE TASK ANCHORS (source excerpts about the prospective role, not candidate history)
 {anchor_text}
+
+{PERSONALITY_QUESTION_SOURCE_BOUNDARY}
 
 HOW TO USE THE EVIDENCE
 
 - The Result Summary determines the candidate-specific behavioural hypothesis.
 - Process context determines the concrete situation in which that hypothesis is
   useful to explore.
-- Administrator guidance controls the interview method, tone, output
-  structure and question count, as long as it does not conflict with the
-  evidence and neutrality requirements in this section.
+- Administrator guidance remains authoritative for interview method, tone,
+  output structure and question count within the evidence and neutrality
+  requirements in this section.
 - The Result Summary is the primary evidence for the personality angle of each
   question. Generic trait definitions, low/high poles and the role prompt must
   not replace or reinterpret its candidate-specific nuance.
@@ -287,7 +290,7 @@ Before returning each question, silently verify:
 3. Would a candidate with a meaningfully different Result Summary normally get
    a meaningfully different question?
 4. Does the actual QUESTION clearly describe a specific work task from the
-   context, rather than merely say project, team, deadline or problem?
+   context, rather than merely say project, team, deadline or problem, while preserving the source boundaries?
 5. Are any two questions asking for essentially the same example or behaviour?
    If so, rewrite the later question to explore a different supported situation
    or distinct behavioural hypothesis.
@@ -311,7 +314,9 @@ def _finalise_parent_trait_prompt(
     # Competency mode returns no parent-trait summary. Leave its established
     # evidence path untouched.
     if not grounding:
-        return prompt
+        if _selected_parent_traits(owner) is None:
+            return prompt
+        return f"{prompt}\n\n{PERSONALITY_QUESTION_SOURCE_BOUNDARY}"
 
     cleaned = _remove_parent_trait_score_layers(prompt)
     return f"{cleaned}\n\n{grounding}".strip()
