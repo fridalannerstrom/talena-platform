@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from .candidate_name_privacy import redact_candidate_name
+from .personality_activities import get_personality_activities
 
 import json
 from typing import Any, Iterable
@@ -115,10 +116,7 @@ def extract_personality_results(
     separately in the Personality Profile.
     """
 
-    activities = (
-        invitation.sova_activities
-        or []
-    )
+    activities = get_personality_activities(invitation)
 
     results_by_name: dict[str, dict[str, Any]] = {}
 
