@@ -45,3 +45,20 @@ def resolve_historical_metadata(result):
     if scale not in SCALES:
         scale = detect_scale(filename)
     return assessment_type, scale
+
+
+def historical_personality_score_groups(results):
+    """Return original personality export scores without mapping them to traits."""
+    groups = []
+    for result in results:
+        assessment_type, scale = resolve_historical_metadata(result)
+        if assessment_type != "personality" or scale not in SCALES:
+            continue
+        scores = [
+            {"name": score.name, "value": score.score}
+            for score in result.scores.all()
+            if score.name and not is_metadata_column(score.name) and score.score is not None
+        ]
+        if scores:
+            groups.append({"scale": scale, "scores": scores})
+    return groups
