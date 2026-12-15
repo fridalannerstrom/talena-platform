@@ -283,17 +283,6 @@ def build_personality_ai_evidence(
 
 def extract_owner_personality_results(owner) -> list[dict[str, Any]]:
     """Return raw personality rows for active or historical candidates."""
-
-    process = getattr(owner, "process", None)
-
-    if getattr(process, "is_historical", False):
-        from apps.processes.services.candidate_profile import (
-            build_historical_candidate_profile,
-        )
-
-        profile = build_historical_candidate_profile(owner)
-        return list(profile.get("personality_competencies") or [])
-
     try:
         from .personality_questions import extract_personality_results
 
