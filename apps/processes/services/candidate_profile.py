@@ -228,7 +228,7 @@ def build_historical_candidate_profile(historical_candidate):
                 #
                 # These use STEN 1-10.
                 # -------------------------------------------------
-                if scale != "sten":
+                if scale not in {"sten", "one_to_five"}:
                     continue
 
                 if score_value is None:
@@ -238,12 +238,12 @@ def build_historical_candidate_profile(historical_candidate):
                     "name": score_name,
                     "competency": score_name,
                     "category": category or "personality",
-                    "scale": "sten",
+                    "scale": scale,
 
                     "score": score_value,
 
-                    "sten": score_value,
-                    "sten_rounded": round(score_value),
+                    "sten": score_value if scale == "sten" else None,
+                    "sten_rounded": round(score_value) if scale == "sten" else None,
 
                     "stive": None,
                     "stive_rounded": None,
