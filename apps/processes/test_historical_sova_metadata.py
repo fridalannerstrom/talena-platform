@@ -6,6 +6,7 @@ from apps.processes.services.historical_assessment_metadata import (
     detect_assessment_type,
     detect_scale,
     is_metadata_column,
+    historical_personality_score_groups,
     resolve_historical_metadata,
 )
 from apps.processes.services.candidate_profile import build_historical_candidate_profile
@@ -67,3 +68,19 @@ class HistoricalMetadataTests(SimpleTestCase):
         self.assertTrue(profile["has_personality_results"])
         self.assertEqual(len(profile["personality_competencies"]), 1)
         self.assertTrue(is_metadata_column(" Total Time Spent (s) "))
+
+    def test_score_groups_preserve_export_values_only(self):
+        scores = [
+            SimpleNamespace(name="Teamwork", score=7),
+            SimpleNamespace(name="Total Time Spent (s)", score=1500),
+            SimpleNamespace(name="Sova Score", score=100),
+            SimpleNamespace(name="Missing", score=None),
+        ]
+        result = SimpleNamespace(
+            assessment_type="personality", scale="sten", import_file=None,
+            scores=SimpleNamespace(all=lambda: scores),
+        )
+        self.assertEqual(
+            historical_personality_score_groups([result]),
+            [{"scale": "sten", "scores": [{"name": "Teamwork", "value": 7}]}],
+        )
