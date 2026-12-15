@@ -388,3 +388,34 @@ class HistoricalAssessmentImportForm(forms.Form):
         label="SOVA data extract files",
         help_text="Upload one or more Excel files exported from SOVA.",
     )
+
+    legacy_personality_scale = forms.ChoiceField(
+        required=False,
+        label="Personality scale for combined SOVA extracts",
+        choices=(
+            ("", "Select if uploading a combined extract"),
+            ("sten", "STEN (1–10)"),
+            ("one_to_five", "1 to 5"),
+        ),
+        widget=forms.Select(attrs={"class": "form-select"}),
+        help_text="Use the scale selected when downloading the combined extract from SOVA.",
+    )
+
+    def clean(self):
+        from apps.processes.services.legacy_sova_extract import (
+            is_legacy_sova_extract, parse_legacy_sova_extract,
+        )
+
+        cleaned = super().clean()
+        scale = cleaned.get("legacy_personality_scale")
+        for uploaded in cleaned.get("files") or []:
+            try:
+                if is_legacy_sova_extract(uploaded):
+                    if not scale:
+                        raise ValueError("Select the personality scale for the combined extract.")
+                    parse_legacy_sova_extract(uploaded, scale)
+            except (ValueError, OSError, KeyError) as exc:
+                raise forms.ValidationError(f"{uploaded.name}: {exc}") from exc
+            finally:
+                uploaded.seek(0)
+        return cleaned
