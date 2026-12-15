@@ -249,49 +249,60 @@ def json_safe_value(value):
 
 
 @transaction.atomic
-def import_historical_assessment_file(process, uploaded_file, user=None):
+def import_historical_assessment_file(process, uploaded_file, user=None, legacy_scale=None):
+    from apps.processes.services.legacy_sova_extract import (
+        is_legacy_sova_extract, parse_legacy_sova_extract,
+    )
+
+    if is_legacy_sova_extract(uploaded_file):
+        parts = parse_legacy_sova_extract(uploaded_file, legacy_scale)
+        results = []
+        stored_file_name = None
+        for kind, scale, frame in parts:
+            result = _import_historical_assessment_data(
+                process, uploaded_file, user, prepared_frame=frame,
+                assessment_type=kind, scale=scale, stored_file_name=stored_file_name,
+            )
+            stored_file_name = result["import_record"].file.name
+            results.append(result)
+        return {
+            "import_record": results[0]["import_record"],
+            "filename": uploaded_file.name,
+            "assessment_type": "mixed",
+            "scale": "mixed",
+            "rows_processed": max(item["rows_processed"] for item in results),
+            **{key: sum(item[key] for item in results) for key in
+               ("candidates_created", "results_created", "scores_created")},
+        }
+    return _import_historical_assessment_data(process, uploaded_file, user)
+
+
+def _import_historical_assessment_data(
+    process, uploaded_file, user=None, *, prepared_frame=None,
+    assessment_type=None, scale=None, stored_file_name=None,
+):
     original_filename = uploaded_file.name
-    assessment_type = detect_assessment_type(original_filename)
-    scale = detect_scale(original_filename)
+    assessment_type = assessment_type or detect_assessment_type(original_filename)
+    scale = scale or detect_scale(original_filename)
+    uploaded_file.seek(0)
 
     import_record = HistoricalAssessmentImport.objects.create(
         process=process,
         uploaded_by=user,
-        file=uploaded_file,
+        file=stored_file_name or uploaded_file,
         original_filename=original_filename,
         assessment_type=assessment_type,
         scale=scale,
         status="processing",
     )
 
-    uploaded_file.seek(0)
-    header_row = find_header_row(uploaded_file)
-
-    uploaded_file.seek(0)
-    df = pd.read_excel(
-        uploaded_file,
-        header=header_row,
-        engine="openpyxl",
-    )
-
-    df = df.where(pd.notnull(df), None)
-    df = df.dropna(how="all")
-
-    df = df.where(pd.notnull(df), None)
-
-    # Remove completely empty rows
-    df = df.dropna(how="all")
-
-
-    uploaded_file.seek(0)
-    header_row = find_header_row(uploaded_file)
-
-    uploaded_file.seek(0)
-    df = pd.read_excel(
-        uploaded_file,
-        header=header_row,
-        engine="openpyxl",
-    )
+    if prepared_frame is None:
+        uploaded_file.seek(0)
+        header_row = find_header_row(uploaded_file)
+        uploaded_file.seek(0)
+        df = pd.read_excel(uploaded_file, header=header_row, engine="openpyxl")
+    else:
+        df = prepared_frame
 
     df = df.where(pd.notnull(df), None)
     df = df.dropna(how="all")
