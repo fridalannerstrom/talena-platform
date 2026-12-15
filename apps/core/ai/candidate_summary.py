@@ -50,6 +50,10 @@ def _get_score_parts(
     if sten is not None:
         parts.append(f"sten {sten}")
 
+    if (item.get("scale") == "one_to_five" and item.get("score") is not None
+            and item.get("stive") is None):
+        parts.append(f"score (1–5) {item['score']}")
+
     if stive is not None:
         parts.append(f"stive {stive}")
 
