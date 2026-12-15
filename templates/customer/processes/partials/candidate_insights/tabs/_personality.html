@@ -79,6 +79,9 @@
         data-insights-subpanel="results"
       >
         {% include "customer/processes/partials/candidate_insights/personality/_results.html" %}
+        {% if is_historical %}
+          {% include "customer/processes/partials/candidate_insights/personality/_historical_personality_scores.html" %}
+        {% endif %}
       </div>
 
 
@@ -121,6 +124,9 @@
   <div class="alert alert-light border">
     {% trans "Personality results exist, but the personality profile could not be built." %}
   </div>
+  {% if is_historical %}
+    {% include "customer/processes/partials/candidate_insights/personality/_historical_personality_scores.html" %}
+  {% endif %}
 
 
 {% else %}
