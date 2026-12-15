@@ -6,6 +6,12 @@ import pandas as pd
 from django.db import transaction
 from django.utils import timezone
 
+from apps.processes.services.historical_assessment_metadata import (
+    detect_assessment_type,
+    detect_scale,
+    is_metadata_column,
+)
+
 from apps.processes.models import (
     Candidate,
     HistoricalProcessCandidate,
@@ -27,60 +33,6 @@ TEAM_STYLE_COLUMNS = {
     "harmonizer",
     "architect",
 }
-
-
-KNOWN_METADATA_COLUMNS = {
-    "Full Name",
-    "First Name",
-    "Last Name",
-    "Email",
-    "Candidate ID",
-    "Result ID",
-    "Time Added",
-    "Time Completed",
-    "Language",
-    "Status",
-    "Labels",
-    "ATS ID",
-    "Total Time Spent",
-    "Sova Score",
-}
-
-
-def detect_assessment_type(filename):
-    name = filename.lower()
-
-    if "personality" in name:
-        return "personality"
-
-    if "motivation" in name:
-        return "motivation"
-
-    if "verbal" in name:
-        return "verbal"
-
-    if "logical" in name:
-        return "logical"
-
-    if "numerical" in name:
-        return "numerical"
-
-    return "unknown"
-
-
-def detect_scale(filename):
-    name = filename.lower()
-
-    if "sten" in name:
-        return "sten"
-
-    if "1-to-5" in name or "1_to_5" in name or "1 to 5" in name:
-        return "one_to_five"
-
-    if "percentile" in name:
-        return "percentile"
-
-    return "unknown"
 
 
 def clean_value(value):
@@ -203,7 +155,7 @@ def is_score_column(column_name, assessment_type):
     if not column_name:
         return False
 
-    if column_name in KNOWN_METADATA_COLUMNS:
+    if is_metadata_column(column_name):
         return False
 
     # For ability files, keep columns that contain score/percentile or the test name itself
