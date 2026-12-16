@@ -32,7 +32,12 @@ from django.db.models import Q
 from django.urls import reverse
 from django.views.decorators.http import require_GET
 
-from apps.processes.models import Candidate, TestProcess, TestInvitation
+from apps.processes.models import (
+    Candidate,
+    HistoricalProcessCandidate,
+    TestProcess,
+    TestInvitation,
+)
 from apps.accounts.utils.permissions import filter_by_user_accounts
 
 from apps.accounts.models import CompanyMember
@@ -1301,12 +1306,7 @@ def global_search(request):
 
         if latest_invitation:
             process = latest_invitation.process
-            if admin:
-                url = (
-                    f"{reverse('processes:process_detail', kwargs={'pk': process.id})}"
-                    f"?focus_candidate={candidate.id}"
-                )
-            else:
+            if not admin:
                 url = reverse(
                     "processes:process_candidate_detail",
                     kwargs={
@@ -1315,7 +1315,25 @@ def global_search(request):
                     },
                 )
         else:
-            url = "#"
+            if not admin:
+                continue
+
+            historical_record = (
+                HistoricalProcessCandidate.objects
+                .filter(candidate=candidate)
+                .select_related("process")
+                .order_by("-pk")
+                .first()
+            )
+            if not historical_record:
+                continue
+            process = historical_record.process
+
+        if admin:
+            url = (
+                f"{reverse('processes:process_detail', kwargs={'pk': process.id})}"
+                f"?focus_candidate={candidate.id}"
+            )
 
         results.append({
             "type": "candidate",
