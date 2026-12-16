@@ -12991,13 +12991,13 @@ def process_candidate_personality_questions_stream(
             #
             # Talena only requires:
             # - at least one valid selected trait
-            # - no more than six selected traits because the UI
-            #   currently supports a maximum of six
+            # - no more than eight selected traits, matching the
+            #   project selection UI and personality prompt contract
             # - at least one valid question
             # ---------------------------------------------------------
 
             if not (
-                1 <= len(selected_traits) <= 6
+                1 <= len(selected_traits) <= 8
             ):
                 raise ValueError(
                     "The personality trait selection was invalid."
@@ -13213,12 +13213,12 @@ def process_candidate_personality_traits_update(
     )
 
     # Zero selected traits means automatic selection.
-    # A manual selection may contain no more than six traits.
-    if len(selected_traits) > 6:
+    # A manual selection may contain no more than eight traits.
+    if len(selected_traits) > 8:
         return JsonResponse(
             {
                 "error": (
-                    "Select no more than six "
+                    "Select no more than eight "
                     "available personality traits."
                 )
             },
