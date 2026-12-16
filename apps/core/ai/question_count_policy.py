@@ -230,15 +230,15 @@ def _personality_fallback(
 
     try:
         # A valid question event can still contain the wrong number of items.
-        # Give the model one focused repair opportunity with the selected traits
-        # and the same admin guidance before silently replacing its work with
-        # deterministic fallback questions.
+        # The underlying stream already makes one focused repair request when
+        # it cannot parse any questions, so only make this additional request
+        # when it did return a question set that needs its count repaired.
         repair_builder = getattr(
             module,
             "_generate_repaired_personality_questions_event",
             None,
         )
-        if callable(repair_builder) and owner is not None:
+        if callable(repair_builder) and owner is not None and initial_questions:
             try:
                 repaired_event = repair_builder(
                     owner=owner,
@@ -330,11 +330,11 @@ def _install_stream_rule(
         last_events: list[dict[str, Any]] = []
         last_error: Exception | None = None
 
-        # Reserve one request for a focused exact-count repair on personality
-        # questions. This keeps the total request budget the same while giving a
-        # count-mismatch response a chance to retain candidate-specific content.
+        # Personality generation already has an internal repair step and a
+        # candidate-grounded fallback. Repeating the full stream adds latency
+        # without improving recovery when the parser returns no questions.
         max_attempts = (
-            max(1, _MAX_GENERATION_ATTEMPTS - 1)
+            1
             if feature == "personality"
             else _MAX_GENERATION_ATTEMPTS
         )

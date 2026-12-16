@@ -455,9 +455,10 @@ def _quality_check_events(
     if not failed:
         return events
 
-    for attempt in range(1, 3):
-        if not failed:
-            break
+    # One targeted repair is enough for this best-effort quality gate. A second
+    # repair plus another model review adds two sequential calls and often
+    # cannot resolve the last borderline question, so it only delays display.
+    for attempt in range(1, 2):
         logger.info(
             "Personality context quality: repair_round=%s flagged=%s total=%s.",
             attempt, len(failed), len(questions),
