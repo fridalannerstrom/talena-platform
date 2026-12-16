@@ -100,13 +100,13 @@
       "class": "team-wheel-person"
     });
     g.appendChild(node("rect", {
-      x: x - 20, y: y - 12, width: 40, height: 24,
-      rx: 8, fill: "#ffffff", "fill-opacity": 0.84
+      x: x - 16, y: y - 10, width: 32, height: 20,
+      rx: 6, fill: "#ffffff", "fill-opacity": 0.84
     }));
     g.appendChild(node("text", {
       x: x, y: y + 4,
       "text-anchor": "middle",
-      "font-size": "13",
+      "font-size": "11",
       "font-weight": "700",
       "fill": "#514745",
       "data-team-wheel-initial": ""
@@ -122,8 +122,8 @@
     // Cap visible initials per sector to keep long teams readable. The
     // expandable accessible list below the wheel includes everyone.
     // Keep more tied team members visible in each style area before adding
-    // the overflow marker. The chart has room for three rows per ring now.
-    const maximum = kind === "most" ? 9 : 6;
+    // the overflow marker. Smaller badges leave room for four rows per ring.
+    const maximum = kind === "most" ? 12 : 8;
     const overflow = candidates.length > maximum;
     const shown = overflow ? candidates.slice(0, maximum - 1) : candidates.slice();
     const entries = shown.map(function (person) { return { person: person }; });
@@ -138,19 +138,19 @@
       const first = row * columns;
       const count = Math.min(columns, entries.length - first);
       const column = index - first;
-      const x = center.x + (column - (count - 1) / 2) * 46;
-      const y = center.y + (row - (rows - 1) / 2) * 30;
+      const x = center.x + (column - (count - 1) / 2) * 38;
+      const y = center.y + (row - (rows - 1) / 2) * 22;
 
       if (entry.person) {
         badge(layer, x, y, entry.person);
       } else {
         const more = node("g", { "class": "team-wheel-overflow" });
         more.appendChild(node("rect", {
-          x: x - 20, y: y - 12, width: 40, height: 24, rx: 8,
+          x: x - 16, y: y - 10, width: 32, height: 20, rx: 6,
           fill: "#ffffff", "fill-opacity": 0.62
         }));
         more.appendChild(node("text", {
-          x: x, y: y + 4, "text-anchor": "middle", "font-size": 11,
+          x: x, y: y + 4, "text-anchor": "middle", "font-size": 10,
           "font-weight": 700, fill: "#655953"
         }, "+" + entry.overflow));
         more.appendChild(node("title", {}, overflowLabel));
