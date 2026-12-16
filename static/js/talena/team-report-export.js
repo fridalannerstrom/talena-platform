@@ -168,6 +168,11 @@
         const parts = sources.map(source => {
           const node = newElement("section", "team-report-pdf-part");
           node.append(source.cloneNode(true));
+          // Person-by-person collaboration sections are collapsed on screen;
+          // include the complete generated insight in the PDF export.
+          node.querySelectorAll(".team-insight-person").forEach(person => {
+            person.open = true;
+          });
           sanitizeStage(node, anonymous);
           return node;
         });

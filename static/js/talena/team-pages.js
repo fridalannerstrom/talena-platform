@@ -918,6 +918,11 @@
     );
 
     initTeamInsightSources();
+    document.querySelectorAll(
+      '[data-team-insight-type="collaboration"] .team-insight-copy'
+    ).forEach(function (content) {
+      renderTeamCollaborationInsight(content, content.innerText || content.textContent);
+    });
     if (!forms.length) {
       return;
     }
@@ -971,7 +976,15 @@
           content.className = "team-insight-copy";
           status.insertAdjacentElement("afterend", content);
         }
-        content.textContent = result.content || "";
+        if (card.dataset.teamInsightType === "collaboration") {
+          const structured = renderTeamCollaborationInsight(
+            content,
+            result.content || ""
+          );
+          if (!structured) content.textContent = result.content || "";
+        } else {
+          content.textContent = result.content || "";
+        }
         card.teamInsightSources = result.sources || null;
         const sourceButton = card.querySelector("[data-team-insight-sources]");
         if (sourceButton) sourceButton.disabled = false;
@@ -1038,6 +1051,93 @@
     });
 
     automaticForms.forEach(generateInsight);
+  }
+
+  function renderTeamCollaborationInsight(content, rawContent) {
+    const headingPattern = /^\*{0,2}\s*(Teamet som helhet|The team as a whole|Individuella teambidrag|Individual contributions|Person\s+\d+)\s*\*{0,2}$/i;
+    const lines = String(rawContent || "").replace(/\r\n?/g, "\n").split("\n");
+    const blocks = [];
+    let current = { heading: "", lines: [] };
+
+    lines.forEach(function (line) {
+      const match = line.trim().match(headingPattern);
+      if (match) {
+        if (current.heading || current.lines.some(text => text.trim())) {
+          blocks.push(current);
+        }
+        current = { heading: match[1], lines: [] };
+      } else {
+        current.lines.push(line);
+      }
+    });
+    if (current.heading || current.lines.some(text => text.trim())) {
+      blocks.push(current);
+    }
+
+    const hasTeamSection = blocks.some(block =>
+      /^(Teamet som helhet|The team as a whole)$/i.test(block.heading)
+    );
+    const hasIndividualSection = blocks.some(block =>
+      /^(Individuella teambidrag|Individual contributions)$/i.test(block.heading)
+    );
+    if (!hasTeamSection || !hasIndividualSection) return false;
+
+    function appendParagraphs(container, text) {
+      text.split(/\n\s*\n/).map(part => part.trim()).filter(Boolean)
+        .forEach(function (paragraphText) {
+          const paragraph = document.createElement("p");
+          paragraph.className = "team-insight-copy__paragraph";
+          paragraphText.split("\n").forEach(function (line, index) {
+            if (index) paragraph.appendChild(document.createElement("br"));
+            paragraph.appendChild(document.createTextNode(line));
+          });
+          container.appendChild(paragraph);
+        });
+    }
+
+    content.replaceChildren();
+    let teamSection = null;
+    let individualSection = null;
+    blocks.forEach(function (block) {
+      if (/^(Teamet som helhet|The team as a whole)$/i.test(block.heading)) {
+        teamSection = document.createElement("section");
+        teamSection.className = "team-insight-content-section";
+        const heading = document.createElement("h4");
+        heading.textContent = block.heading;
+        teamSection.appendChild(heading);
+        content.appendChild(teamSection);
+        appendParagraphs(teamSection, block.lines.join("\n"));
+      } else if (/^(Individuella teambidrag|Individual contributions)$/i.test(block.heading)) {
+        individualSection = document.createElement("section");
+        individualSection.className = "team-insight-content-section team-insight-content-section--individuals";
+        const heading = document.createElement("h4");
+        heading.textContent = block.heading;
+        individualSection.appendChild(heading);
+        content.appendChild(individualSection);
+        appendParagraphs(individualSection, block.lines.join("\n"));
+      } else if (/^Person\s+\d+$/i.test(block.heading) && individualSection) {
+        const details = document.createElement("details");
+        details.className = "team-insight-person";
+        const summary = document.createElement("summary");
+        summary.textContent = block.heading;
+        details.appendChild(summary);
+        const personContent = document.createElement("div");
+        personContent.className = "team-insight-person__content";
+        appendParagraphs(personContent, block.lines.join("\n"));
+        details.appendChild(personContent);
+        individualSection.appendChild(details);
+      } else if (!block.heading) {
+        appendParagraphs(content, block.lines.join("\n"));
+      } else {
+        const paragraph = document.createElement("p");
+        paragraph.className = "team-insight-copy__paragraph";
+        paragraph.textContent = block.heading;
+        content.appendChild(paragraph);
+        appendParagraphs(content, block.lines.join("\n"));
+      }
+    });
+    content.dataset.teamInsightStructured = "true";
+    return true;
   }
 
   if (document.readyState === "loading") {
