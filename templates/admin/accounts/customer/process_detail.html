@@ -211,10 +211,8 @@
 
                   <div class="min-w-0">
                     <div class="fw-semibold text-truncate">
-                      <a class="user-link js-open-candidate"
-                         href="{% url 'accounts:admin_candidate_detail' process.id inv.candidate.id %}"
-                         data-sheet-url="{% url 'accounts:admin_candidate_detail' process.id inv.candidate.id %}"
-                         data-candidate-name="{{ inv.candidate.first_name }} {{ inv.candidate.last_name|escape }}">
+                      <a class="user-link"
+                         href="{% url 'processes:process_detail' process.id %}?focus_candidate={{ inv.candidate.id }}">
                         {{ inv.candidate.first_name }} {{ inv.candidate.last_name }}
                       </a>
                       {% include "customer/processes/partials/_integrity_guard_badge.html" with inv=inv %}
