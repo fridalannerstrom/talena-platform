@@ -181,6 +181,7 @@ def _build_leadership_chart_svg(
     sova_quadrant_layout: bool = False,
     chart_radius: float = 245,
     prominent_quadrant_separators: bool = False,
+    team_style_quadrant_labels: bool = False,
 ) -> str:
     """Render a balanced eight-petal leadership profile from SOVA 1–5 scores.
 
@@ -280,9 +281,9 @@ def _build_leadership_chart_svg(
 
     # Four radial boundaries distinguish areas without heavy spokes crossing
     # the score petals. Team reports use a clearer neutral line treatment.
-    separator_color = "#8e827a" if prominent_quadrant_separators else "#aaa8a8"
-    separator_opacity = "0.62" if prominent_quadrant_separators else "0.28"
-    separator_width = "1.6" if prominent_quadrant_separators else "1.2"
+    separator_color = "#786b63" if prominent_quadrant_separators else "#aaa8a8"
+    separator_opacity = "0.84" if prominent_quadrant_separators else "0.28"
+    separator_width = "2.1" if prominent_quadrant_separators else "1.2"
     for boundary in range(4):
         angle = -135 + angle_offset + boundary * 90
         x, y = point(radius, angle)
@@ -345,11 +346,12 @@ def _build_leadership_chart_svg(
 
     if sova_quadrant_layout:
         # The four SOVA quadrants appear NW, NE, SE, SW respectively.
+        bottom_label_y = height - 35 if team_style_quadrant_labels else height - 95
         quadrant_positions = (
             (70, 95, "start"),
             (width - 70, 95, "end"),
-            (width - 70, height - 95, "end"),
-            (70, height - 95, "start"),
+            (width - 70, bottom_label_y, "end"),
+            (70, bottom_label_y, "start"),
         )
     else:
         quadrant_positions = (

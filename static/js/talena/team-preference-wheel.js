@@ -235,7 +235,7 @@
       const end = point(289, angle);
       dividers.appendChild(node("line", {
         x1: CENTER.x, y1: CENTER.y, x2: end.x, y2: end.y,
-        stroke: "#8e827a", "stroke-opacity": 0.62, "stroke-width": 1.6
+        stroke: "#786b63", "stroke-opacity": 0.84, "stroke-width": 2.1
       }));
     });
     svg.appendChild(dividers);
