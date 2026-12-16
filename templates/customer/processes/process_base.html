@@ -659,28 +659,38 @@ if (modal.parentElement !== document.body) {
 
   async function postJson(url) {
     const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 30000);
-    const response = await fetch(
-      url,
-      {
-        method: "POST",
+    const timeout = window.setTimeout(() => controller.abort(), 120000);
+    let response;
+    try {
+      response = await fetch(
+        url,
+        {
+          method: "POST",
 
-        headers: {
-          "Accept":
-            "application/json",
+          headers: {
+            "Accept":
+              "application/json",
 
-          "X-CSRFToken":
-            getCookie("csrftoken"),
+            "X-CSRFToken":
+              getCookie("csrftoken"),
 
-          "X-Requested-With":
-            "XMLHttpRequest",
-        },
+            "X-Requested-With":
+              "XMLHttpRequest",
+          },
 
-        credentials:
-          "same-origin",
-        signal: controller.signal,
+          credentials:
+            "same-origin",
+          signal: controller.signal,
+        }
+      );
+    } catch (error) {
+      if (controller.signal.aborted) {
+        throw new Error(window.TALENA_PROCESS_I18N.updateRequestFailed);
       }
-    ).finally(() => window.clearTimeout(timeout));
+      throw error;
+    } finally {
+      window.clearTimeout(timeout);
+    }
 
 
     if (!response.ok) {
