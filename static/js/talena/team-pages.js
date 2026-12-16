@@ -1117,10 +1117,36 @@
         appendParagraphs(individualSection, block.lines.join("\n"));
       } else if (/^Person\s+\d+$/i.test(block.heading) && individualSection) {
         const details = document.createElement("details");
-        details.className = "team-insight-person";
+        details.className = "team-member-profile-item team-insight-person";
         const summary = document.createElement("summary");
-        summary.textContent = block.heading;
+        const person = document.createElement("div");
+        person.className = "team-member-profile-person";
+        const badge = document.createElement("span");
+        badge.className = "team-person-badge";
+        badge.setAttribute("aria-hidden", "true");
+        badge.textContent = block.heading.match(/\d+/)?.[0] || "";
+        const name = document.createElement("div");
+        name.className = "team-member-profile-name";
+        name.textContent = block.heading;
+        person.append(badge, name);
+        const action = document.createElement("div");
+        action.className = "team-member-profile-action";
+        const actionLabel = document.createElement("span");
+        actionLabel.className = "team-member-profile-action-label";
+        const swedish = (document.documentElement.lang || "").toLowerCase().startsWith("sv");
+        actionLabel.textContent = swedish ? "Visa bidrag" : "View contribution";
+        const chevron = document.createElement("span");
+        chevron.className = "team-guide-chevron";
+        chevron.setAttribute("aria-hidden", "true");
+        chevron.textContent = "⌄";
+        action.append(actionLabel, chevron);
+        summary.append(person, action);
         details.appendChild(summary);
+        details.addEventListener("toggle", function () {
+          actionLabel.textContent = details.open
+            ? (swedish ? "Dölj bidrag" : "Hide contribution")
+            : (swedish ? "Visa bidrag" : "View contribution");
+        });
         const personContent = document.createElement("div");
         personContent.className = "team-insight-person__content";
         appendParagraphs(personContent, block.lines.join("\n"));

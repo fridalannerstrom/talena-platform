@@ -842,10 +842,8 @@
 .team-insight-content-section h4 { margin: 0 0 0.75rem; color: #342e2d; font-size: 0.92rem; font-weight: 750; }
 .team-insight-copy__paragraph { margin: 0 0 0.9rem; }
 .team-insight-copy__paragraph:last-child { margin-bottom: 0; }
-.team-insight-content-section--individuals { margin-top: 1.5rem; padding-top: 1.1rem; border-top: 1px solid #eee8e4; }
-.team-insight-person { border-bottom: 1px solid #eee8e4; }
-.team-insight-person summary { padding: 0.8rem 1.5rem 0.8rem 0; color: #433c38; font-size: 0.86rem; font-weight: 700; cursor: pointer; }
-.team-insight-person__content { padding: 0 0 1rem; }
+.team-insight-content-section--individuals { display: grid; gap: 0.65rem; margin-top: 1.5rem; padding-top: 1.1rem; border-top: 1px solid #eee8e4; }
+.team-insight-person__content { padding: 0.9rem 1rem 1rem; border-top: 1px solid var(--talena-border); }
 .team-insight-person__content .team-insight-copy__paragraph { margin-bottom: 0.75rem; }
 .team-insight-person__content .team-insight-copy__paragraph:last-child { margin-bottom: 0; }
 
