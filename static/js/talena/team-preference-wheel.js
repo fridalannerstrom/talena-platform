@@ -252,12 +252,6 @@
       x: CENTER.x, y: CENTER.y + 4, "text-anchor": "middle",
       "font-size": 19, "font-weight": "780", fill: "#342E2D"
     }, swedish ? "Teamprofil" : "Team profile"));
-    svg.appendChild(node("text", {
-      x: CENTER.x, y: CENTER.y + 28, "text-anchor": "middle",
-      "font-size": 12, "font-weight": "600", fill: "#827670"
-    }, (root.dataset.membersCount || "0") + " " +
-      (root.dataset.wheelMemberLabel || "")));
-
     const quadrants = swedish
       ? ["UTFORSKA", "LEDA", "LEVERERA", "KRITISKT GRANSKA"]
       : ["EXPLORING", "DIRECTING", "DELIVERING", "CRITIQUING"];

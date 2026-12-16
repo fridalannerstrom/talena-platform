@@ -71,8 +71,8 @@ const buttons = ["both", "most", "least"].map(mode => ({
 const section = { querySelectorAll: () => buttons };
 const root = new Element("div");
 root.dataset = {
-  membersCount: "12", wheelLabel: "Teamets preferenser",
-  wheelMemberLabel: "med resultat", wheelOverflowLabel: "Se listan nedanför"
+  wheelLabel: "Teamets preferenser",
+  wheelOverflowLabel: "Se listan nedanför"
 };
 root.section = section;
 const document = {
