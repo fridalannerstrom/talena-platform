@@ -87,7 +87,7 @@ def _generate_personality_questions(owner, language_code):
             result = apply_personality_questions_event(result, event)
 
         selected_traits = result.get("selected_traits") or []
-        if not 1 <= len(selected_traits) <= 6:
+        if not 1 <= len(selected_traits) <= 8:
             raise ValueError("The personality trait selection was invalid.")
         if not result.get("questions"):
             raise ValueError("No valid personality questions were generated.")
