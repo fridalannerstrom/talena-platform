@@ -182,11 +182,12 @@ def _build_leadership_chart_svg(
     chart_radius: float = 245,
     prominent_quadrant_separators: bool = False,
     team_style_quadrant_labels: bool = False,
+    team_style_pie_slices: bool = False,
 ) -> str:
-    """Render a balanced eight-petal leadership profile from SOVA 1–5 scores.
+    """Render an eight-style role profile from SOVA 1–5 scores.
 
-    Same four-area flower language as the candidate Team report.  The SVG is
-    generated server-side (not by Chart.js); only presentation is changed.
+    Team reports can use filled radial sectors; leadership retains the rounded
+    petal chart. The SVG is generated server-side, with no score conversion.
     """
     width, height = 900, 780
     cx, cy, radius = 450, 390, chart_radius
@@ -254,9 +255,9 @@ def _build_leadership_chart_svg(
         for competency in quadrant["competencies"]
     ]
 
-    # Pale guide petals retain the full extent of the 1–5 scale, even when
+    # Pale guide sectors retain the full extent of the 1–5 scale, even when
     # a person's individual preferences are lower. The actual scores are
-    # represented only by the opaque foreground petals further below.
+    # represented by the opaque foreground sectors further below.
     for index, (quadrant_index, _competency) in enumerate(flattened[:8]):
         angle_start = -135 + angle_offset + index * 45
         parts.append(
@@ -265,33 +266,34 @@ def _build_leadership_chart_svg(
             f'fill="{quadrant_colors[quadrant_index]}" fill-opacity="0.045"/>'
         )
 
-    for level in range(1, 6):
-        ring_radius = radius * level / 5
-        parts.append(
-            f'<circle cx="{cx}" cy="{cy}" r="{fmt(ring_radius)}" '
-            f'fill="none" stroke="#e5e4e3" stroke-width="1.15"/>'
-        )
-        # The top gap between the two first petals is clearer than the
-        # previous diagonal, where the ring numbers overlapped competence text.
-        label_x, label_y = point(ring_radius, -90)
-        parts.append(
-            f'<text class="leadership-wheel__ring-label" x="{fmt(label_x)}" '
-            f'y="{fmt(label_y - 1)}" text-anchor="middle">{level}</text>'
-        )
+    if not team_style_pie_slices:
+        for level in range(1, 6):
+            ring_radius = radius * level / 5
+            parts.append(
+                f'<circle cx="{cx}" cy="{cy}" r="{fmt(ring_radius)}" '
+                f'fill="none" stroke="#e5e4e3" stroke-width="1.15"/>'
+            )
+            # Keep the five scale values on the top spoke.
+            label_x, label_y = point(ring_radius, -90)
+            parts.append(
+                f'<text class="leadership-wheel__ring-label" x="{fmt(label_x)}" '
+                f'y="{fmt(label_y - 1)}" text-anchor="middle">{level}</text>'
+            )
 
     # Four radial boundaries distinguish areas without heavy spokes crossing
     # the score petals. Team reports use a clearer neutral line treatment.
     separator_color = "#786b63" if prominent_quadrant_separators else "#aaa8a8"
     separator_opacity = "0.84" if prominent_quadrant_separators else "0.28"
     separator_width = "2.1" if prominent_quadrant_separators else "1.2"
-    for boundary in range(4):
-        angle = -135 + angle_offset + boundary * 90
-        x, y = point(radius, angle)
-        parts.append(
-            f'<line x1="{cx}" y1="{cy}" x2="{fmt(x)}" y2="{fmt(y)}" '
-            f'stroke="{separator_color}" stroke-opacity="{separator_opacity}" '
-            f'stroke-width="{separator_width}"/>'
-        )
+    if not team_style_pie_slices:
+        for boundary in range(4):
+            angle = -135 + angle_offset + boundary * 90
+            x, y = point(radius, angle)
+            parts.append(
+                f'<line x1="{cx}" y1="{cy}" x2="{fmt(x)}" y2="{fmt(y)}" '
+                f'stroke="{separator_color}" stroke-opacity="{separator_opacity}" '
+                f'stroke-width="{separator_width}"/>'
+            )
 
     for index, (quadrant_index, _competency) in enumerate(flattened[:8]):
         result = scores_by_key.get(source_keys[index])
@@ -299,12 +301,47 @@ def _build_leadership_chart_svg(
             continue
         _score, rounded_score = result
         sector_radius = radius * rounded_score / 5
+        sector_path = (
+            radial_sector(
+                -135 + angle_offset + index * 45,
+                -90 + angle_offset + index * 45,
+                sector_radius,
+            )
+            if team_style_pie_slices else petal_path(index, sector_radius)
+        )
         parts.append(
             f'<path class="leadership-wheel__petal" '
-            f'd="{petal_path(index, sector_radius)}" '
+            f'd="{sector_path}" '
             f'fill="{quadrant_colors[quadrant_index]}" '
-            f'stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>'
+            f'stroke="#fff" stroke-width="{1.1 if team_style_pie_slices else 2.2}" '
+            f'stroke-linejoin="round"/>'
         )
+
+    if team_style_pie_slices:
+        # Draw the five score rings and four role boundaries over the filled
+        # sectors so the 1–5 steps remain visible inside the results.
+        for level in range(1, 6):
+            ring_radius = radius * level / 5
+            parts.append(
+                f'<circle cx="{cx}" cy="{cy}" r="{fmt(ring_radius)}" '
+                'fill="none" stroke="#a99e97" stroke-opacity="0.78" '
+                'stroke-width="1.25"/>'
+            )
+            label_x, label_y = point(ring_radius, -90)
+            parts.append(
+                f'<text class="leadership-wheel__ring-label" x="{fmt(label_x)}" '
+                f'y="{fmt(label_y - 1)}" text-anchor="middle" '
+                'stroke="#fff" stroke-width="3" paint-order="stroke">'
+                f'{level}</text>'
+            )
+        for boundary in range(4):
+            angle = -135 + angle_offset + boundary * 90
+            x, y = point(radius, angle)
+            parts.append(
+                f'<line x1="{cx}" y1="{cy}" x2="{fmt(x)}" y2="{fmt(y)}" '
+                f'stroke="{separator_color}" stroke-opacity="{separator_opacity}" '
+                f'stroke-width="{separator_width}"/>'
+            )
 
     # The center is a quiet hub, as in the Team report. It covers the sharp
     # starts of the petals, but never obscures score numbers.
