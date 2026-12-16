@@ -214,13 +214,19 @@ def _build_leadership_chart_svg(
             f"{fmt(end_x)} {fmt(end_y)} Z"
         )
 
-    def petal_path(index: int, sector_radius: float) -> str:
-        """Round the outer corners of a radial sector without changing its reach."""
-        # Two neighbouring petals have a little space around their edges.
-        start_angle = -135 + angle_offset + index * 45 + 2.5
-        end_angle = -90 + angle_offset + index * 45 - 2.5
-        shoulder_radius = max(22.0, sector_radius - 16.0)
-        corner_angle = min(10.0, math.degrees(15.0 / sector_radius))
+    def petal_path(
+        index: int,
+        sector_radius: float,
+        *,
+        gap_degrees: float = 2.5,
+        shoulder_inset: float = 16.0,
+        corner_radius: float = 15.0,
+    ) -> str:
+        """Round a sector's outer corners and leave a small radial gap."""
+        start_angle = -135 + angle_offset + index * 45 + gap_degrees
+        end_angle = -90 + angle_offset + index * 45 - gap_degrees
+        shoulder_radius = max(22.0, sector_radius - shoulder_inset)
+        corner_angle = min(10.0, math.degrees(corner_radius / sector_radius))
 
         shoulder_start = point(shoulder_radius, start_angle)
         tip_start = point(sector_radius, start_angle)
@@ -301,14 +307,16 @@ def _build_leadership_chart_svg(
             continue
         _score, rounded_score = result
         sector_radius = radius * rounded_score / 5
-        sector_path = (
-            radial_sector(
-                -135 + angle_offset + index * 45,
-                -90 + angle_offset + index * 45,
+        if team_style_pie_slices:
+            sector_path = petal_path(
+                index,
                 sector_radius,
+                gap_degrees=3.25,
+                shoulder_inset=18.0,
+                corner_radius=18.0,
             )
-            if team_style_pie_slices else petal_path(index, sector_radius)
-        )
+        else:
+            sector_path = petal_path(index, sector_radius)
         parts.append(
             f'<path class="leadership-wheel__petal" '
             f'd="{sector_path}" '
