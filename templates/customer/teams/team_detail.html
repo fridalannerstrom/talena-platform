@@ -6,7 +6,7 @@
 
 {% block extra_css %}
   <link href="{% static 'css/talena/pages/teams.css' %}" rel="stylesheet" />
-  <link href="{% static 'css/talena/pages/team-polish.css' %}?v=20261216-team-insight-layout-3" rel="stylesheet" />
+  <link href="{% static 'css/talena/pages/team-polish.css' %}?v=20261216-team-insight-layout-4" rel="stylesheet" />
   <link href="{% static 'css/talena/pages/candidate-insights.css' %}" rel="stylesheet" />
   <link href="{% static 'css/talena/pages/candidate-decision-support.css' %}" rel="stylesheet" />
   <link href="{% static 'css/talena/pages/candidate-assessments.css' %}" rel="stylesheet" />
@@ -402,6 +402,7 @@
 
   <section class="card mb-4" aria-labelledby="team-ai-insights-heading" data-team-report-insights>
     <div class="card-header">
+      <p class="team-page-eyebrow mb-1">{% if LANGUAGE_CODE|slice:":2" == "sv" %}AI-INSIKTER{% else %}AI INSIGHTS{% endif %}</p>
       <h2 id="team-ai-insights-heading" class="team-section-title">{% trans "Team insights" %}</h2>
       <p class="team-section-copy mb-0">{% trans "Separate reflections based on the team’s goals and available assessment results." %}</p>
     </div>
