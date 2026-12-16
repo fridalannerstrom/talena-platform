@@ -527,7 +527,6 @@ def build_team_style_statistics(team, candidate_ids=None, process_ids=None):
     maximum_by_style = {row["style"]: row["maximum"] for row in maximum_rows}
     summary_chart_svgs = {
         "average": _build_team_summary_chart(average_by_style, "average"),
-        "minimum": _build_team_summary_chart(minimum_by_style, "minimum"),
         "maximum": _build_team_summary_chart(maximum_by_style, "maximum"),
     }
 
