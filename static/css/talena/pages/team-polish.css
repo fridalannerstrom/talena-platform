@@ -843,6 +843,12 @@
 .team-insight-copy__paragraph { margin: 0 0 0.9rem; }
 .team-insight-copy__paragraph:last-child { margin-bottom: 0; }
 .team-insight-content-section--individuals { display: grid; gap: 0.65rem; margin-top: 1.5rem; padding-top: 1.1rem; border-top: 1px solid #eee8e4; }
+.talena-team-page .team-insight-person { border-radius: 11px; background: #fcfbfa; }
+.talena-team-page .team-insight-person[open] { border-color: #ded8d4; box-shadow: none; }
+.talena-team-page .team-insight-person > summary { padding: 0.65rem 0.8rem; }
+.talena-team-page .team-insight-person .team-person-badge { width: 28px; height: 28px; border-color: #e8e2de; background: #f3efed; color: #746c68; font-size: 0.62rem; }
+.talena-team-page .team-insight-person .team-member-profile-action { color: #746c68; font-size: 0.6rem; }
+.talena-team-page .team-insight-person .team-guide-chevron { width: 24px; height: 24px; background: transparent; font-size: 0.8rem; }
 .team-insight-person__content { padding: 0.9rem 1rem 1rem; border-top: 1px solid var(--talena-border); }
 .team-insight-person__content .team-insight-copy__paragraph { margin-bottom: 0.75rem; }
 .team-insight-person__content .team-insight-copy__paragraph:last-child { margin-bottom: 0; }
