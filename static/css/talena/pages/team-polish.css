@@ -879,24 +879,6 @@
   border-top: 1px solid #eee8e4;
 }
 
-.talena-team-page .team-chart-transition {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  color: var(--talena-text-muted);
-  font-size: 0.7rem;
-  font-weight: 650;
-  letter-spacing: 0.015em;
-}
-
-.talena-team-page .team-chart-transition::before,
-.talena-team-page .team-chart-transition::after {
-  content: "";
-  height: 1px;
-  flex: 1 1 auto;
-  background: #eee8e4;
-}
-
 .talena-team-page .team-ranked-overview {
   margin: 0 0 1.25rem;
   padding: 1.25rem clamp(1rem, 2vw, 1.65rem);

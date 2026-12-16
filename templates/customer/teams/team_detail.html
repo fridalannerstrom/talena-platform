@@ -6,7 +6,7 @@
 
 {% block extra_css %}
   <link href="{% static 'css/talena/pages/teams.css' %}" rel="stylesheet" />
-  <link href="{% static 'css/talena/pages/team-polish.css' %}?v=20261216-team-chart-565-2" rel="stylesheet" />
+  <link href="{% static 'css/talena/pages/team-polish.css' %}?v=20261216-team-chart-565-3" rel="stylesheet" />
   <link href="{% static 'css/talena/pages/candidate-insights.css' %}" rel="stylesheet" />
   <link href="{% static 'css/talena/pages/candidate-decision-support.css' %}" rel="stylesheet" />
   <link href="{% static 'css/talena/pages/candidate-assessments.css' %}" rel="stylesheet" />
@@ -328,10 +328,6 @@
                 {% if LANGUAGE_CODE|slice:":2" == "sv" %}Ringarna visar skalan 1–5. Ju längre ut sektorn når, desto högre är värdet.{% else %}The rings show the 1–5 scale. The farther a segment reaches, the higher its score.{% endif %}
               </p>
             </section>
-
-            <div class="team-chart-transition" aria-hidden="true">
-              <span>{% if LANGUAGE_CODE|slice:":2" == "sv" %}Från teamets helhetsbild till individuella mönster{% else %}From the team overview to individual patterns{% endif %}</span>
-            </div>
 
             <section class="team-preference-wheel-card" aria-labelledby="teamPreferenceWheelTitle">
             <div class="team-composite-chart-header">
