@@ -6633,8 +6633,8 @@ msgstr ""
 
 #: .\templates\customer\teams\team_detail.html:92
 #, python-format
-msgid "%(available)s / %(total)s with data"
-msgstr "%(available)s / %(total)s med data"
+msgid "%(available)s/%(total)s profiles"
+msgstr "%(available)s/%(total)s profiler"
 
 #: .\templates\customer\teams\team_detail.html:106
 msgid "Members with team style data"
