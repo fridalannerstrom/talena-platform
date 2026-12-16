@@ -71,8 +71,8 @@ const buttons = ["both", "most", "least"].map(mode => ({
 const section = { querySelectorAll: () => buttons };
 const root = new Element("div");
 root.dataset = {
-  membersCount: "12", wheelLabel: "Teamets cirkulära preferenskarta",
-  wheelMemberLabel: "med resultat", wheelOverflowLabel: "Se listan nedanför"
+  wheelLabel: "Teamets preferenser",
+  wheelOverflowLabel: "Se listan nedanför"
 };
 root.section = section;
 const document = {
@@ -113,7 +113,7 @@ assert.deepEqual(sectors.filter(n => n.attrs["data-wheel-preference"] === "most"
 const badges = elements(svg, n => n.attrs["data-team-wheel-person"] !== undefined);
 assert.ok(badges.length > 15, "member initials must be inside wheel sectors");
 assert.ok(badges.some(n => elements(n, x => x.tag === "text" && x.textContent === "AE").length));
-assert.ok(elements(svg, n => n.tag === "text" && n.textContent === "+7").length,
+assert.ok(elements(svg, n => n.tag === "text" && n.textContent === "+4").length,
   "overflow should be summarised, with all names available below");
 const rings = elements(svg, n => !!n.attrs["data-team-wheel-ring"]);
 const outer = rings.find(n => n.attrs["data-team-wheel-ring"] === "most");

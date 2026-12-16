@@ -621,6 +621,123 @@
   gap:24px !important;
 }
 
+/* Standalone Overview printing: let the browser create a vector/text PDF.
+   This keeps text selectable and uses physical type sizes so print scaling
+   cannot shrink the report's small labels to an unreadable raster. */
+@page talena-overview {
+  size:A4;
+  margin:14mm 15mm 16mm;
+}
+@media print {
+  body.talena-printing-overview {
+    margin:0 !important;
+    padding:0 !important;
+    background:#fff !important;
+  }
+  body.talena-printing-overview > :not(.talena-candidate-pdf-stage) {
+    display:none !important;
+  }
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] {
+    display:block !important;
+    position:static !important;
+    inset:auto !important;
+    width:auto !important;
+    max-width:none !important;
+    height:auto !important;
+    max-height:none !important;
+    margin:0 !important;
+    padding:0 !important;
+    overflow:visible !important;
+    z-index:auto !important;
+    background:#fff !important;
+    pointer-events:auto !important;
+    page:talena-overview;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  body.talena-printing-overview .talena-candidate-pdf-cover {
+    display:none !important;
+  }
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .talena-candidate-pdf-body {
+    display:block !important;
+    width:auto !important;
+    max-width:none !important;
+    margin:0 !important;
+    padding:0 !important;
+    color:#282522 !important;
+    font-size:10pt !important;
+    line-height:1.45 !important;
+  }
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .talena-candidate-pdf-heading {
+    margin:0 0 7mm !important;
+    padding:0 0 4mm !important;
+    font-size:21pt !important;
+    line-height:1.2 !important;
+    break-after:avoid-page;
+  }
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .ai-overview-header .insight-summary-title {
+    font-size:17pt !important;
+    line-height:1.25 !important;
+  }
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .ai-overview-header p,
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .personality-overview-chart__intro {
+    font-size:10pt !important;
+    line-height:1.45 !important;
+  }
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__grid,
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__side {
+    gap:6mm !important;
+  }
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__area-title,
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .personality-overview-chart__title {
+    font-size:13pt !important;
+    line-height:1.3 !important;
+  }
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__motivation-cards {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:4mm !important;
+  }
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__motivation-card {
+    padding:4mm !important;
+    break-inside:avoid;
+  }
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__motivation-card-name,
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-name {
+    font-size:10.5pt !important;
+    line-height:1.35 !important;
+  }
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__motivation-card-description,
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-interpretation {
+    font-size:9.5pt !important;
+    line-height:1.45 !important;
+  }
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__motivation-list-label {
+    font-size:9pt !important;
+  }
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-ring {
+    width:23mm !important;
+    height:23mm !important;
+  }
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-value {
+    font-size:13pt !important;
+  }
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-unit,
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-comparison-label,
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-comparison-labels {
+    font-size:8.5pt !important;
+    line-height:1.35 !important;
+  }
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .personality-overview-item__label {
+    font-size:9pt !important;
+  }
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__area,
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__personality,
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-card,
+  body.talena-printing-overview .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .personality-overview-chart__groups {
+    break-inside:avoid-page;
+  }
+}
+
 
 /* Motivation · Resultat PDF only: the .candidate-insight-page class is
    reused by the PDF body and otherwise brings the screen's full-page frame.

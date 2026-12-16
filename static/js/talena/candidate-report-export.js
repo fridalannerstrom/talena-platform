@@ -11,7 +11,8 @@
   let observer = null;
   const sv = (document.documentElement.lang || "").toLowerCase().startsWith("sv");
   const copy = sv ? {
-    action: "Ladda ner PDF-rapport", busy: "Skapar PDF…",
+    action: "Ladda ner PDF-rapport", overviewAction: "Skriv ut eller spara översikten som PDF",
+    busy: "Skapar PDF…", overviewSuccess: "Välj Spara som PDF i utskriftsdialogen.",
     unavailable: "PDF tillgänglig när innehållet är klart.",
     outdated: "Uppdatera tolkningen före export.",
     error: "PDF:en kunde inte skapas. Försök igen.",
@@ -20,7 +21,8 @@
     wordSuccess: "Word-dokumentet har laddats ner.",
     pdfChoice: "Ladda ner som PDF", wordChoice: "Ladda ner som Word"
   } : {
-    action: "Download PDF report", busy: "Creating PDF…",
+    action: "Download PDF report", overviewAction: "Print or save the overview as a PDF",
+    busy: "Creating PDF…", overviewSuccess: "Choose Save as PDF in the print dialog.",
     unavailable: "PDF available when the content is ready.",
     outdated: "Update the interpretation before exporting.",
     error: "The PDF could not be created. Please try again.",
@@ -715,7 +717,8 @@
     const item = byId.get(id);
     if (!item || !isReady(item)) throw Error(copy.unavailable);
     if (exporting) throw Error(copy.busy);
-    if (!window.TalenaPdfExport?.exportSections) throw Error(copy.error);
+    if ((id !== "overview" || options.returnBlob) && !window.TalenaPdfExport?.exportSections)
+      throw Error(copy.error);
     if (id === "manager-report") {
       // Public exportReport API may also be called without the inline report
       // button. Both routes need the same human-review checkpoint.
@@ -783,6 +786,20 @@
       stage.append(cover, body);
       document.body.append(stage);
       await new Promise(resolve => requestAnimationFrame(resolve));
+      // The standalone Overview is printed from its HTML so the browser writes
+      // real, selectable text to the PDF. Report packages still use the shared
+      // blob renderer because they need a PDF Blob for ZIP/merge operations.
+      if (id === "overview" && !options.returnBlob) {
+        stage.querySelector(".talena-candidate-pdf-cover")?.remove();
+        document.body.classList.add("talena-printing-overview");
+        try {
+          if (document.fonts?.ready) await document.fonts.ready;
+          window.print();
+        } finally {
+          document.body.classList.remove("talena-printing-overview");
+        }
+        return { printed: true };
+      }
       const blob = await window.TalenaPdfExport.exportSections(
         [{node:cover, cover:true}, {node:body, continuous:true}],
         {title:item.label, subject:item.label, returnBlob:true}
@@ -943,8 +960,9 @@
       "btn btn-icon btn-light talena-candidate-pdf-button talena-report-action-button");
     button.type = "button";
     button.innerHTML = pdfIcon;
-    button.setAttribute("aria-label", copy.action);
-    button.title = copy.action;
+    const actionLabel = item.id === "overview" ? copy.overviewAction : copy.action;
+    button.setAttribute("aria-label", actionLabel);
+    button.title = actionLabel;
     const message = create("span", "talena-candidate-pdf-message");
     message.setAttribute("role", "status");
     message.setAttribute("aria-live", "polite");
@@ -1025,7 +1043,8 @@
       message.classList.remove("is-error");
       try {
         const generated = await exportReport(item.id);
-        if (generated != null) message.textContent = copy.success;
+        if (generated != null) message.textContent = item.id === "overview"
+          ? copy.overviewSuccess : copy.success;
       } catch (_) {
         message.textContent = copy.error;
         message.classList.add("is-error");

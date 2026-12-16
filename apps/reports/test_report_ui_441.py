@@ -879,7 +879,7 @@ class ReportUi441Tests(SimpleTestCase):
                      for q in quadrants],
                     [
                         ("70", "95", "start"), ("830", "95", "end"),
-                        ("830", "685", "end"), ("70", "685", "start"),
+                        ("830", "745", "end"), ("70", "745", "start"),
                     ],
                 )
                 self.assertEqual(

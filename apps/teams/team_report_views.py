@@ -192,6 +192,9 @@ def _build_team_summary_chart(values_by_style, metric):
         svg_extra_class="team-style-flower__wheel team-summary-wheel-svg",
         sova_quadrant_layout=True,
         chart_radius=289,
+        prominent_quadrant_separators=True,
+        team_style_quadrant_labels=True,
+        team_style_pie_slices=True,
     )
 
 
@@ -524,7 +527,6 @@ def build_team_style_statistics(team, candidate_ids=None, process_ids=None):
     maximum_by_style = {row["style"]: row["maximum"] for row in maximum_rows}
     summary_chart_svgs = {
         "average": _build_team_summary_chart(average_by_style, "average"),
-        "minimum": _build_team_summary_chart(minimum_by_style, "minimum"),
         "maximum": _build_team_summary_chart(maximum_by_style, "maximum"),
     }
 

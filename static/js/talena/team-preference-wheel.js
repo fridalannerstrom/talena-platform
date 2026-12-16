@@ -100,13 +100,13 @@
       "class": "team-wheel-person"
     });
     g.appendChild(node("rect", {
-      x: x - 20, y: y - 12, width: 40, height: 24,
-      rx: 8, fill: "#ffffff", "fill-opacity": 0.84
+      x: x - 16, y: y - 10, width: 32, height: 20,
+      rx: 6, fill: "#ffffff", "fill-opacity": 0.84
     }));
     g.appendChild(node("text", {
       x: x, y: y + 4,
       "text-anchor": "middle",
-      "font-size": "12",
+      "font-size": "11",
       "font-weight": "700",
       "fill": "#514745",
       "data-team-wheel-initial": ""
@@ -121,7 +121,9 @@
 
     // Cap visible initials per sector to keep long teams readable. The
     // expandable accessible list below the wheel includes everyone.
-    const maximum = kind === "most" ? 6 : 4;
+    // Keep more tied team members visible in each style area before adding
+    // the overflow marker. Smaller badges leave room for four rows per ring.
+    const maximum = kind === "most" ? 12 : 8;
     const overflow = candidates.length > maximum;
     const shown = overflow ? candidates.slice(0, maximum - 1) : candidates.slice();
     const entries = shown.map(function (person) { return { person: person }; });
@@ -136,19 +138,19 @@
       const first = row * columns;
       const count = Math.min(columns, entries.length - first);
       const column = index - first;
-      const x = center.x + (column - (count - 1) / 2) * 46;
-      const y = center.y + (row - (rows - 1) / 2) * 30;
+      const x = center.x + (column - (count - 1) / 2) * 38;
+      const y = center.y + (row - (rows - 1) / 2) * 22;
 
       if (entry.person) {
         badge(layer, x, y, entry.person);
       } else {
         const more = node("g", { "class": "team-wheel-overflow" });
         more.appendChild(node("rect", {
-          x: x - 20, y: y - 12, width: 40, height: 24, rx: 8,
+          x: x - 16, y: y - 10, width: 32, height: 20, rx: 6,
           fill: "#ffffff", "fill-opacity": 0.62
         }));
         more.appendChild(node("text", {
-          x: x, y: y + 4, "text-anchor": "middle", "font-size": 11,
+          x: x, y: y + 4, "text-anchor": "middle", "font-size": 10,
           "font-weight": 700, fill: "#655953"
         }, "+" + entry.overflow));
         more.appendChild(node("title", {}, overflowLabel));
@@ -165,11 +167,11 @@
       xmlns: NS, viewBox: "0 0 900 890",
       class: "team-preference-wheel-svg",
       role: "img",
-      "aria-label": root.dataset.wheelLabel || "Team preference wheel",
+      "aria-label": root.dataset.wheelLabel || "Team preferences",
       preserveAspectRatio: "xMidYMid meet"
     });
     svg.appendChild(node("title", {},
-      root.dataset.wheelLabel || "Team preference wheel"));
+      root.dataset.wheelLabel || "Team preferences"));
 
     const outer = node("g", { "class": "team-wheel-ring team-wheel-ring--most",
       "data-team-wheel-ring": "most" });
@@ -224,6 +226,19 @@
     }));
     svg.appendChild(outer);
     svg.appendChild(inner);
+    const dividers = node("g", {
+      "class": "team-wheel-quadrant-dividers",
+      "aria-hidden": "true",
+      "pointer-events": "none"
+    });
+    [-180, -90, 0, 90].forEach(function (angle) {
+      const end = point(289, angle);
+      dividers.appendChild(node("line", {
+        x1: CENTER.x, y1: CENTER.y, x2: end.x, y2: end.y,
+        stroke: "#786b63", "stroke-opacity": 0.84, "stroke-width": 2.1
+      }));
+    });
+    svg.appendChild(dividers);
     svg.appendChild(node("circle", {
       cx: CENTER.x, cy: CENTER.y, r: 82,
       fill: "#ffffff", stroke: "#E8E4E0", "stroke-width": 2
@@ -237,12 +252,6 @@
       x: CENTER.x, y: CENTER.y + 4, "text-anchor": "middle",
       "font-size": 19, "font-weight": "780", fill: "#342E2D"
     }, swedish ? "Teamprofil" : "Team profile"));
-    svg.appendChild(node("text", {
-      x: CENTER.x, y: CENTER.y + 28, "text-anchor": "middle",
-      "font-size": 12, "font-weight": "600", fill: "#827670"
-    }, (root.dataset.membersCount || "0") + " " +
-      (root.dataset.wheelMemberLabel || "")));
-
     const quadrants = swedish
       ? ["UTFORSKA", "LEDA", "LEVERERA", "KRITISKT GRANSKA"]
       : ["EXPLORING", "DIRECTING", "DELIVERING", "CRITIQUING"];
@@ -253,7 +262,7 @@
       labelLayer.appendChild(node("text", {
         x: positions[index][0], y: positions[index][1],
         "text-anchor": "middle",
-        "font-size": 16, "font-weight": 800,
+        "font-size": 19, "font-weight": 850, "letter-spacing": 0.5,
         fill: QUADRANT_COLOR
       }, text));
     });

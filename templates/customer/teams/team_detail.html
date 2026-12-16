@@ -6,14 +6,14 @@
 
 {% block extra_css %}
   <link href="{% static 'css/talena/pages/teams.css' %}" rel="stylesheet" />
-  <link href="{% static 'css/talena/pages/team-polish.css' %}?v=20261127-528-4" rel="stylesheet" />
+  <link href="{% static 'css/talena/pages/team-polish.css' %}?v=20261216-team-insight-layout-6" rel="stylesheet" />
   <link href="{% static 'css/talena/pages/candidate-insights.css' %}" rel="stylesheet" />
   <link href="{% static 'css/talena/pages/candidate-decision-support.css' %}" rel="stylesheet" />
   <link href="{% static 'css/talena/pages/candidate-assessments.css' %}" rel="stylesheet" />
   <link href="{% static 'css/talena/pages/candidate-charts.css' %}" rel="stylesheet" />
   <link href="{% static 'css/talena/pages/personality-trait-scale-experiment.css' %}" rel="stylesheet" />
-  <link href="{% static 'css/talena/pages/team-styles.css' %}?v=20261202-shared-member" rel="stylesheet" />
-  <link href="{% static 'css/talena/pages/team-profile-export.css' %}?v=20261202-shared-member" rel="stylesheet" />
+  <link href="{% static 'css/talena/pages/team-styles.css' %}?v=20261216-team-chart-565-2" rel="stylesheet" />
+  <link href="{% static 'css/talena/pages/team-profile-export.css' %}?v=20261216-team-chart-565-2" rel="stylesheet" />
   <link href="{% static 'css/talena/pages/team-report-export.css' %}" rel="stylesheet" />
   {# #449: shared PDF/ZIP picker styles, with a team-specific header action. #}
   <link href="{% static 'css/talena/pages/candidate-report-packages.css' %}?v=20261104-449-1" rel="stylesheet" />
@@ -263,7 +263,7 @@
           <h2 class="team-section-title mb-1" id="teamRankedOverviewTitle">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Rangordnade teamstilar{% else %}Ranked team styles{% endif %}</h2>
           <p class="team-section-copy mb-0">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Teamstilarna sorterade efter medelvärde. Det ger en snabb överblick innan du tittar närmare på teamets profil och individuella mönster.{% else %}Styles ranked by average score, giving a quick overview before exploring the team profile and individual patterns.{% endif %}</p>
         </div>
-        <span class="team-data-badge">{% blocktrans trimmed with available=team_style_stats.members_with_scores total=team_style_stats.members_total %}{{ available }} / {{ total }} with data{% endblocktrans %}</span>
+        <span class="team-data-badge">{% blocktrans trimmed with available=team_style_stats.members_with_scores total=team_style_stats.members_total %}{{ available }}/{{ total }} profiles{% endblocktrans %}</span>
       </div>
       <div class="team-ranked-overview__list" role="list">
         {% for row in team_style_stats.ranked_averages %}
@@ -286,10 +286,7 @@
     <div class="card-header d-flex justify-content-between align-items-start gap-3 flex-wrap">
       <div>
         <p class="team-page-eyebrow mb-1">{% trans "Team styles" %}</p>
-        <h2 class="team-section-title">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Teamets teamstilsprofil{% else %}The team style profile{% endif %}</h2>
-        <p class="team-section-copy">
-          {% trans "Aggregated team style scores based on imported SOVA personality data." %}
-        </p>
+        <h2 class="team-section-title">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Teamets sammansatta profil{% else %}The team's combined profile{% endif %}</h2>
       </div>
 
     </div>
@@ -309,16 +306,12 @@
                 </div>
                 <div class="team-composite-chart-modes" role="group" aria-label="{% if LANGUAGE_CODE|slice:":2" == "sv" %}Välj värde att visa{% else %}Choose value to display{% endif %}">
                   <button type="button" class="team-composite-chart-mode is-active" data-team-summary-mode="average" aria-pressed="true">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Medelvärde{% else %}Average{% endif %}</button>
-                  <button type="button" class="team-composite-chart-mode" data-team-summary-mode="minimum" aria-pressed="false">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Lägsta{% else %}Minimum{% endif %}</button>
                   <button type="button" class="team-composite-chart-mode" data-team-summary-mode="maximum" aria-pressed="false">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Högsta{% else %}Maximum{% endif %}</button>
                 </div>
               </div>
               <div id="teamStyleSummaryWheel" class="team-summary-wheel">
                 <div data-team-summary-chart="average">
                   {{ team_style_stats.summary_chart_svgs.average|safe }}
-                </div>
-                <div data-team-summary-chart="minimum" hidden>
-                  {{ team_style_stats.summary_chart_svgs.minimum|safe }}
                 </div>
                 <div data-team-summary-chart="maximum" hidden>
                   {{ team_style_stats.summary_chart_svgs.maximum|safe }}
@@ -329,14 +322,10 @@
               </p>
             </section>
 
-            <div class="team-chart-transition" aria-hidden="true">
-              <span>{% if LANGUAGE_CODE|slice:":2" == "sv" %}Från teamets helhetsbild till individuella mönster{% else %}From the team overview to individual patterns{% endif %}</span>
-            </div>
-
             <section class="team-preference-wheel-card" aria-labelledby="teamPreferenceWheelTitle">
             <div class="team-composite-chart-header">
               <div>
-                <h3 class="team-composite-chart-title" id="teamPreferenceWheelTitle">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Teamets preferenskarta{% else %}Team preference wheel{% endif %}</h3>
+                <h3 class="team-composite-chart-title" id="teamPreferenceWheelTitle">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Teamets preferenser{% else %}Team preferences{% endif %}</h3>
                 <p class="team-composite-chart-copy">
                   {% if LANGUAGE_CODE|slice:":2" == "sv" %}Se vilka teamstilar som tillhör varje persons två högst respektive två lägst rankade resultat. Initialerna syns direkt i cirkeln.{% else %}Each member's two highest and two lowest ranked team styles are shown, with initials directly in the wheel.{% endif %}
                 </p>
@@ -363,11 +352,9 @@
                    data-style-harmoniser="{% trans 'Harmoniser' %}"
                    data-style-analyst="{% trans 'Analyst' %}"
                    data-style-auditor="{% trans 'Auditor' %}"
-                   data-members-count="{{ team_style_stats.preference_wheel_member_count }}"
-                   data-wheel-label="{% if LANGUAGE_CODE|slice:":2" == "sv" %}Teamets cirkulära preferenskarta{% else %}Circular team preference wheel{% endif %}"
-                   data-wheel-member-label="{% if LANGUAGE_CODE|slice:":2" == "sv" %}med resultat{% else %}with results{% endif %}"
+                   data-wheel-label="{% if LANGUAGE_CODE|slice:":2" == "sv" %}Teamets preferenser{% else %}Team preferences{% endif %}"
                    data-wheel-overflow-label="{% if LANGUAGE_CODE|slice:":2" == "sv" %}Fler personer finns i listan nedanför{% else %}More members are listed below{% endif %}">
-                <p class="text-muted small mb-0">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Teamkartan visas när sidan har laddats färdigt.{% else %}The team wheel appears when the page finishes loading.{% endif %}</p>
+                <p class="text-muted small mb-0">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Teamets preferenser visas när sidan har laddats färdigt.{% else %}Team preferences appear when the page finishes loading.{% endif %}</p>
               </div>
             </div>
 
@@ -415,6 +402,7 @@
 
   <section class="card mb-4" aria-labelledby="team-ai-insights-heading" data-team-report-insights>
     <div class="card-header">
+      <p class="team-page-eyebrow mb-1">{% if LANGUAGE_CODE|slice:":2" == "sv" %}AI-INSIKTER{% else %}AI INSIGHTS{% endif %}</p>
       <h2 id="team-ai-insights-heading" class="team-section-title">{% trans "Team insights" %}</h2>
       <p class="team-section-copy mb-0">{% trans "Separate reflections based on the team’s goals and available assessment results." %}</p>
     </div>
@@ -644,12 +632,12 @@
 {% block extra_js %}
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="{% static 'js/talena/team-style-summary-wheel.js' %}?v=20261127-527-1"></script>
-  <script src="{% static 'js/talena/team-preference-wheel.js' %}?v=20261127-528-4"></script>
-  <script src="{% static 'js/talena/team-pages.js' %}?v=20261210-collaboration-prompt-sources-1"></script>
+  <script src="{% static 'js/talena/team-preference-wheel.js' %}?v=20261216-team-wheel-no-center-count-1"></script>
+  <script src="{% static 'js/talena/team-pages.js' %}?v=20261216-team-insight-layout-3"></script>
   <script src="{% static 'js/talena/report-export-activity.js' %}?v=20261118-435-1"></script>
   <script src="{% static 'js/talena/team-profile-export.js' %}?v=20261202-shared-member"></script>
   <script src="{% static 'js/talena/pdf-export-core.js' %}"></script>
-  <script src="{% static 'js/talena/team-report-export.js' %}?v=20261118-435-1"></script>
+  <script src="{% static 'js/talena/team-report-export.js' %}?v=20261216-team-insight-layout-1"></script>
   {# #449: assemble already-rendered team PDFs using the same core as #360. #}
   <script src="{% static 'js/talena/report-package-core.js' %}?v=20261104-449-1"></script>
   <script src="{% static 'js/talena/team-report-packages.js' %}?v=20261118-435-1"></script>
