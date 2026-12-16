@@ -329,7 +329,7 @@
             <section class="team-preference-wheel-card" aria-labelledby="teamPreferenceWheelTitle">
             <div class="team-composite-chart-header">
               <div>
-                <h3 class="team-composite-chart-title" id="teamPreferenceWheelTitle">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Teamets preferenskarta{% else %}Team preference wheel{% endif %}</h3>
+                <h3 class="team-composite-chart-title" id="teamPreferenceWheelTitle">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Teamets preferenser{% else %}Team preferences{% endif %}</h3>
                 <p class="team-composite-chart-copy">
                   {% if LANGUAGE_CODE|slice:":2" == "sv" %}Se vilka teamstilar som tillhör varje persons två högst respektive två lägst rankade resultat. Initialerna syns direkt i cirkeln.{% else %}Each member's two highest and two lowest ranked team styles are shown, with initials directly in the wheel.{% endif %}
                 </p>
@@ -357,10 +357,10 @@
                    data-style-analyst="{% trans 'Analyst' %}"
                    data-style-auditor="{% trans 'Auditor' %}"
                    data-members-count="{{ team_style_stats.preference_wheel_member_count }}"
-                   data-wheel-label="{% if LANGUAGE_CODE|slice:":2" == "sv" %}Teamets cirkulära preferenskarta{% else %}Circular team preference wheel{% endif %}"
+                   data-wheel-label="{% if LANGUAGE_CODE|slice:":2" == "sv" %}Teamets preferenser{% else %}Team preferences{% endif %}"
                    data-wheel-member-label="{% if LANGUAGE_CODE|slice:":2" == "sv" %}med resultat{% else %}with results{% endif %}"
                    data-wheel-overflow-label="{% if LANGUAGE_CODE|slice:":2" == "sv" %}Fler personer finns i listan nedanför{% else %}More members are listed below{% endif %}">
-                <p class="text-muted small mb-0">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Teamkartan visas när sidan har laddats färdigt.{% else %}The team wheel appears when the page finishes loading.{% endif %}</p>
+                <p class="text-muted small mb-0">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Teamets preferenser visas när sidan har laddats färdigt.{% else %}Team preferences appear when the page finishes loading.{% endif %}</p>
               </div>
             </div>
 
@@ -637,7 +637,7 @@
 {% block extra_js %}
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="{% static 'js/talena/team-style-summary-wheel.js' %}?v=20261127-527-1"></script>
-  <script src="{% static 'js/talena/team-preference-wheel.js' %}?v=20261216-team-chart-565-2"></script>
+  <script src="{% static 'js/talena/team-preference-wheel.js' %}?v=20261216-team-chart-566-1"></script>
   <script src="{% static 'js/talena/team-pages.js' %}?v=20261210-collaboration-prompt-sources-1"></script>
   <script src="{% static 'js/talena/report-export-activity.js' %}?v=20261118-435-1"></script>
   <script src="{% static 'js/talena/team-profile-export.js' %}?v=20261202-shared-member"></script>

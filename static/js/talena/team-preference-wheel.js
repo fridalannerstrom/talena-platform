@@ -167,11 +167,11 @@
       xmlns: NS, viewBox: "0 0 900 890",
       class: "team-preference-wheel-svg",
       role: "img",
-      "aria-label": root.dataset.wheelLabel || "Team preference wheel",
+      "aria-label": root.dataset.wheelLabel || "Team preferences",
       preserveAspectRatio: "xMidYMid meet"
     });
     svg.appendChild(node("title", {},
-      root.dataset.wheelLabel || "Team preference wheel"));
+      root.dataset.wheelLabel || "Team preferences"));
 
     const outer = node("g", { "class": "team-wheel-ring team-wheel-ring--most",
       "data-team-wheel-ring": "most" });
