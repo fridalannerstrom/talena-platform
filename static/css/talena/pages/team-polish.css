@@ -1418,3 +1418,13 @@
     margin-right: 0;
   }
 }
+
+/* Keep the summary and preference wheels at the same desktop size. */
+@media (min-width: 621px) {
+  .talena-team-page .team-summary-wheel,
+  .talena-team-page .team-style-chart-box--composite {
+    max-width: 840px;
+    margin-right: auto;
+    margin-left: auto;
+  }
+}
