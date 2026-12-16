@@ -32,7 +32,12 @@ from django.db.models import Q
 from django.urls import reverse
 from django.views.decorators.http import require_GET
 
-from apps.processes.models import Candidate, TestProcess, TestInvitation
+from apps.processes.models import (
+    Candidate,
+    HistoricalProcessCandidate,
+    TestProcess,
+    TestInvitation,
+)
 from apps.accounts.utils.permissions import filter_by_user_accounts
 
 from apps.accounts.models import CompanyMember
@@ -1278,26 +1283,63 @@ def global_search(request):
 
     cand_qs = cand_qs.distinct().order_by("first_name", "last_name")[:limit_each]
 
-    for c in cand_qs:
-        full_name = f"{c.first_name} {c.last_name}".strip() or c.email
-
-        inv_qs = TestInvitation.objects.filter(candidate=c).select_related("process").order_by("-created_at")
-        if not admin:
-            inv_qs = inv_qs.filter(process__created_by=request.user)
-
-        latest_inv = inv_qs.first()
-
-        if latest_inv:
-            p = latest_inv.process
-            url = (
-                reverse("accounts:admin_candidate_detail", kwargs={"process_pk": p.id, "candidate_pk": c.id})
-                if admin
-                else reverse("processes:process_candidate_detail", kwargs={"process_id": p.id, "candidate_id": c.id})
+    for candidate in cand_qs:
+        full_name = (
+            f"{candidate.first_name} {candidate.last_name}".strip()
+            or candidate.email
+        )
+        invitation_qs = (
+            TestInvitation.objects
+            .filter(candidate=candidate)
+            .select_related("process")
+            .order_by("-created_at")
+        )
+        if admin:
+            invitation_qs = invitation_qs.filter(
+                removed_from_process_at__isnull=True
             )
         else:
-            url = "#"
+            invitation_qs = invitation_qs.filter(
+                process__created_by=request.user
+            )
+        latest_invitation = invitation_qs.first()
 
-        results.append({"type": "candidate", "label": full_name, "url": url})
+        if latest_invitation:
+            process = latest_invitation.process
+            if not admin:
+                url = reverse(
+                    "processes:process_candidate_detail",
+                    kwargs={
+                        "process_id": process.id,
+                        "candidate_id": candidate.id,
+                    },
+                )
+        else:
+            if not admin:
+                continue
+
+            historical_record = (
+                HistoricalProcessCandidate.objects
+                .filter(candidate=candidate)
+                .select_related("process")
+                .order_by("-pk")
+                .first()
+            )
+            if not historical_record:
+                continue
+            process = historical_record.process
+
+        if admin:
+            url = (
+                f"{reverse('processes:process_detail', kwargs={'pk': process.id})}"
+                f"?focus_candidate={candidate.id}"
+            )
+
+        results.append({
+            "type": "candidate",
+            "label": full_name,
+            "url": url,
+        })
 
     # -----------------------------
     # Sort + limit

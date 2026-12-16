@@ -373,11 +373,8 @@
             <tr>
 <td>
 <a
-  href="{% url 'accounts:company_process_candidate_detail' company.pk process.pk record.candidate.id %}"
-  class="fw-semibold text-decoration-none user-name-link js-open-candidate"
-  data-sheet-url="{% url 'accounts:company_process_candidate_detail' company.pk process.pk record.candidate.id %}"
-  data-candidate-id="{{ record.candidate.id }}"
-  data-candidate-name="{{ record.candidate.first_name }} {{ record.candidate.last_name|escape }}"
+  href="{% url 'processes:process_detail' process.pk %}?focus_candidate={{ record.candidate.id }}"
+  class="fw-semibold text-decoration-none user-name-link"
 >
     {% if record.candidate.first_name or record.candidate.last_name %}
       {{ record.candidate.first_name }} {{ record.candidate.last_name }}
@@ -448,11 +445,8 @@
               <td class="talena-assessment-name">
                 {% if inv.candidate %}
 <a
-  href="{% url 'accounts:company_process_candidate_detail' company.pk process.pk inv.candidate.id %}"
-  class="fw-semibold text-decoration-none user-name-link js-open-candidate"
-  data-sheet-url="{% url 'accounts:company_process_candidate_detail' company.pk process.pk inv.candidate.id %}"
-  data-candidate-id="{{ inv.candidate.id }}"
-  data-candidate-name="{{ inv.candidate.first_name }} {{ inv.candidate.last_name|escape }}"
+  href="{% url 'processes:process_detail' process.pk %}?focus_candidate={{ inv.candidate.id }}"
+  class="fw-semibold text-decoration-none user-name-link"
 >
                     {% if inv.candidate.first_name or inv.candidate.last_name %}
                       {{ inv.candidate.first_name }} {{ inv.candidate.last_name }}

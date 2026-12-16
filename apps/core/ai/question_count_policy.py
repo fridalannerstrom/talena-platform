@@ -265,37 +265,20 @@ def _personality_fallback(
             except Exception as exc:
                 repair_error_type = type(exc).__name__
 
-        is_competency_selection = any(
-            str(item or "").strip().casefold().startswith("competency::")
-            for item in selected_traits
+        logger.warning(
+            "Personality question generation failed validation after "
+            "focused repair: target_count=%s initial_count=%s "
+            "initial_labels_valid=%s repair_count=%s "
+            "repair_labels_valid=%s selected_trait_count=%s "
+            "repair_error_type=%s. Using candidate-grounded fallback.",
+            target_count,
+            initial_count,
+            initial_labels_valid,
+            repair_count,
+            repair_labels_valid,
+            len(selected_traits),
+            repair_error_type,
         )
-        if not is_competency_selection:
-            logger.warning(
-                "Personality question generation failed validation after "
-                "focused repair: target_count=%s initial_count=%s "
-                "initial_labels_valid=%s repair_count=%s "
-                "repair_labels_valid=%s selected_trait_count=%s "
-                "repair_error_type=%s",
-                target_count,
-                initial_count,
-                initial_labels_valid,
-                repair_count,
-                repair_labels_valid,
-                len(selected_traits),
-                repair_error_type,
-            )
-            repair_count_status = (
-                str(repair_count)
-                if repair_count is not None
-                else "no valid response"
-            )
-            raise ValueError(
-                "Personality question generation failed to produce the "
-                "required number of questions. "
-                f"Initial output: {initial_count}/{target_count} questions. "
-                f"Focused repair: {repair_count_status}/{target_count} "
-                "questions. Generic parent-trait fallback questions are disabled."
-            )
 
         fallback_builder = module._build_safe_personality_questions_event
         fallback_kwargs = {
