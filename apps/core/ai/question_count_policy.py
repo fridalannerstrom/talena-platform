@@ -143,12 +143,16 @@ def _generate_events(
     original_stream: Callable[..., Iterable[dict[str, Any]]],
     *args,
     **kwargs,
-) -> list[dict[str, Any]]:
-    return [
-        event
-        for event in original_stream(*args, **kwargs)
-        if isinstance(event, dict)
-    ]
+) -> tuple[list[dict[str, Any]], Exception | None]:
+    """Collect valid events and retain any emitted before a stream error."""
+    events: list[dict[str, Any]] = []
+    try:
+        for event in original_stream(*args, **kwargs):
+            if isinstance(event, dict):
+                events.append(event)
+    except Exception as exc:
+        return events, exc
+    return events, None
 
 
 def _personality_questions_have_valid_labels(
@@ -336,24 +340,30 @@ def _install_stream_rule(
         )
 
         for _attempt in range(max_attempts):
-            try:
-                events = _generate_events(
-                    original_stream,
-                    *args,
-                    **kwargs,
-                )
-            except Exception as exc:
-                last_error = exc
-                continue
-
-            last_events = events
+            events, stream_error = _generate_events(
+                original_stream,
+                *args,
+                **kwargs,
+            )
+            if stream_error is not None:
+                last_error = stream_error
+            if events:
+                last_events = events
             questions = _question_items(events)
 
             if len(questions) == target_count:
                 yield from events
                 return
 
-        if last_events:
+        owner = kwargs.get("owner")
+        personality_results = kwargs.get("personality_results") or []
+        can_build_personality_fallback = (
+            feature == "personality"
+            and owner is not None
+            and bool(personality_results)
+        )
+
+        if last_events or can_build_personality_fallback:
             questions = _question_items(last_events)
 
             # Over-generation is safe to normalise for cognitive and
@@ -377,8 +387,26 @@ def _install_stream_rule(
                 )
 
                 if len(fallback_questions) == target_count:
+                    replacement_events = list(last_events)
+                    if not _selected_traits(replacement_events):
+                        fallback_traits = list(
+                            getattr(owner, "selected_personality_traits", None)
+                            or []
+                        )[:8]
+                        if not fallback_traits:
+                            fallback_traits = [
+                                str(item.get("name") or "").strip()
+                                for item in personality_results[:8]
+                                if isinstance(item, dict)
+                                and str(item.get("name") or "").strip()
+                            ]
+                        if fallback_traits:
+                            replacement_events.append({
+                                "type": "selected_traits",
+                                "items": fallback_traits,
+                            })
                     yield from _replace_questions(
-                        last_events,
+                        replacement_events,
                         fallback_questions,
                     )
                     return
