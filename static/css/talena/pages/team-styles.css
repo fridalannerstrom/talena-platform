@@ -295,7 +295,7 @@
 :is(.process-page #reports-subpanel-team-report, .process-page.team-member-report-content) .team-style-polar-wrap.team-style-polar-wrap--svg {
   height: auto;
   min-height: 0;
-  max-width: 780px;
+  max-width: 900px;
 }
 :is(.process-page #reports-subpanel-team-report, .process-page.team-member-report-content) .team-style-flower__wheel {
   display: block;
@@ -306,6 +306,14 @@
   overflow: visible;
 }
 
+/* Team role headings stay in the four outer corners, with clearer hierarchy. */
+.team-style-flower__wheel .leadership-wheel__quadrant {
+  font-size: 19px !important;
+  font-weight: 850 !important;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
 @media (max-width: 620px) {
   :is(.process-page #reports-subpanel-team-report, .process-page.team-member-report-content) .team-style-chart-card {
     padding: 12px 4px;
@@ -313,6 +321,16 @@
   }
   :is(.process-page #reports-subpanel-team-report, .process-page.team-member-report-content) .team-style-polar-wrap {
     height: clamp(340px, 103vw, 460px);
+  }
+  :is(.process-page #reports-subpanel-team-report, .process-page.team-member-report-content) .team-style-polar-wrap.team-style-polar-wrap--svg {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  :is(.process-page #reports-subpanel-team-report, .process-page.team-member-report-content) .team-style-flower__wheel {
+    min-width: 620px;
+    max-width: none;
   }
 }
 

@@ -776,6 +776,7 @@ def _build_candidate_team_style_svg(chart_styles, svg_id_prefix="team-style-whee
         svg_id_prefix=svg_id_prefix,
         svg_extra_class="team-style-flower__wheel",
         sova_quadrant_layout=True,
+        prominent_quadrant_separators=True,
     )
 
 

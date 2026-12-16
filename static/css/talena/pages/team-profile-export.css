@@ -140,9 +140,9 @@
 .team-profile-pdf-stage .team-member-report-content .team-styles-header {margin:0 0 18px!important;}
 .team-profile-pdf-stage .team-member-report-content .team-styles-header p {font-size:17px!important;line-height:1.5!important;color:#514b47!important;}
 .team-profile-pdf-stage .team-member-report-content .team-style-chart-card {border:0!important;box-shadow:none!important;padding:0!important;}
-.team-profile-pdf-stage .team-member-report-content .team-style-polar-wrap--svg {max-width:760px!important;height:auto!important;min-height:0!important;}
+.team-profile-pdf-stage .team-member-report-content .team-style-polar-wrap--svg {max-width:830px!important;height:auto!important;min-height:0!important;}
 .team-profile-pdf-stage .team-style-flower__wheel .leadership-wheel__trait {font-size:15px!important;}
-.team-profile-pdf-stage .team-style-flower__wheel .leadership-wheel__quadrant {font-size:18px!important;}
+.team-profile-pdf-stage .team-style-flower__wheel .leadership-wheel__quadrant {font-size:20px!important;font-weight:850!important;letter-spacing:.045em;text-transform:uppercase;}
 .team-profile-pdf-stage .team-style-flower__wheel .leadership-wheel__score {font-size:15px!important;}
 .team-profile-pdf-stage .team-style-flower__wheel .leadership-wheel__ring-label {font-size:12px!important;}
 .team-profile-pdf-stage .team-member-report-content .team-style-ranked-list {border:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;}

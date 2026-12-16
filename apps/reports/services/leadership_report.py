@@ -180,6 +180,7 @@ def _build_leadership_chart_svg(
     svg_extra_class: str = "",
     sova_quadrant_layout: bool = False,
     chart_radius: float = 245,
+    prominent_quadrant_separators: bool = False,
 ) -> str:
     """Render a balanced eight-petal leadership profile from SOVA 1–5 scores.
 
@@ -277,14 +278,18 @@ def _build_leadership_chart_svg(
             f'y="{fmt(label_y - 1)}" text-anchor="middle">{level}</text>'
         )
 
-    # Four diagonal boundaries distinguish areas without heavy spokes
-    # crossing the score petals.
+    # Four radial boundaries distinguish areas without heavy spokes crossing
+    # the score petals. Team reports use a clearer neutral line treatment.
+    separator_color = "#8e827a" if prominent_quadrant_separators else "#aaa8a8"
+    separator_opacity = "0.62" if prominent_quadrant_separators else "0.28"
+    separator_width = "1.6" if prominent_quadrant_separators else "1.2"
     for boundary in range(4):
         angle = -135 + angle_offset + boundary * 90
         x, y = point(radius, angle)
         parts.append(
             f'<line x1="{cx}" y1="{cy}" x2="{fmt(x)}" y2="{fmt(y)}" '
-            f'stroke="#aaa8a8" stroke-opacity="0.28" stroke-width="1.2"/>'
+            f'stroke="{separator_color}" stroke-opacity="{separator_opacity}" '
+            f'stroke-width="{separator_width}"/>'
         )
 
     for index, (quadrant_index, _competency) in enumerate(flattened[:8]):

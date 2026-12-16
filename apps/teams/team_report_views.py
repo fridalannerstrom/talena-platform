@@ -192,6 +192,7 @@ def _build_team_summary_chart(values_by_style, metric):
         svg_extra_class="team-style-flower__wheel team-summary-wheel-svg",
         sova_quadrant_layout=True,
         chart_radius=289,
+        prominent_quadrant_separators=True,
     )
 
 

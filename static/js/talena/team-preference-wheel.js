@@ -106,7 +106,7 @@
     g.appendChild(node("text", {
       x: x, y: y + 4,
       "text-anchor": "middle",
-      "font-size": "12",
+      "font-size": "13",
       "font-weight": "700",
       "fill": "#514745",
       "data-team-wheel-initial": ""
@@ -121,7 +121,9 @@
 
     // Cap visible initials per sector to keep long teams readable. The
     // expandable accessible list below the wheel includes everyone.
-    const maximum = kind === "most" ? 6 : 4;
+    // Keep more tied team members visible in each style area before adding
+    // the overflow marker. The chart has room for three rows per ring now.
+    const maximum = kind === "most" ? 9 : 6;
     const overflow = candidates.length > maximum;
     const shown = overflow ? candidates.slice(0, maximum - 1) : candidates.slice();
     const entries = shown.map(function (person) { return { person: person }; });
@@ -224,6 +226,19 @@
     }));
     svg.appendChild(outer);
     svg.appendChild(inner);
+    const dividers = node("g", {
+      "class": "team-wheel-quadrant-dividers",
+      "aria-hidden": "true",
+      "pointer-events": "none"
+    });
+    [-180, -90, 0, 90].forEach(function (angle) {
+      const end = point(289, angle);
+      dividers.appendChild(node("line", {
+        x1: CENTER.x, y1: CENTER.y, x2: end.x, y2: end.y,
+        stroke: "#8e827a", "stroke-opacity": 0.62, "stroke-width": 1.6
+      }));
+    });
+    svg.appendChild(dividers);
     svg.appendChild(node("circle", {
       cx: CENTER.x, cy: CENTER.y, r: 82,
       fill: "#ffffff", stroke: "#E8E4E0", "stroke-width": 2
@@ -253,7 +268,7 @@
       labelLayer.appendChild(node("text", {
         x: positions[index][0], y: positions[index][1],
         "text-anchor": "middle",
-        "font-size": 16, "font-weight": 800,
+        "font-size": 19, "font-weight": 850, "letter-spacing": 0.5,
         fill: QUADRANT_COLOR
       }, text));
     });

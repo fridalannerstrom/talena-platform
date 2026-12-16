@@ -1405,3 +1405,34 @@
 .team-insight-source-detail {font-size:.78rem;font-weight:600;margin-top:8px;}
 .team-insight-source-footnote {margin-top:14px;}
 @media (prefers-reduced-motion:reduce) {.team-insight-card.is-generating .team-insight-menu > summary::after {animation:none;}}
+
+
+/* Ticket 565: larger composite charts with legible labels at narrow widths. */
+.talena-team-page .team-summary-wheel {
+  max-width: 1120px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.talena-team-page .team-summary-wheel-svg {
+  max-width: 1120px;
+}
+.talena-team-page .team-style-chart-box--composite {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.talena-team-page .team-composite-wheel {
+  max-width: 1120px;
+}
+
+@media (max-width: 620px) {
+  .talena-team-page .team-summary-wheel-svg {
+    min-width: 700px;
+    max-width: none;
+  }
+  .talena-team-page .team-composite-wheel {
+    min-width: 680px;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
