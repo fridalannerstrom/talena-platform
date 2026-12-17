@@ -454,6 +454,8 @@ def import_historical_assessment_file(process, uploaded_file, user=None):
         if result_created:
             results_created += 1
 
+        score_objects_by_key = {}
+
         for column in df.columns:
             column_name = str(column).strip()
 
@@ -480,16 +482,35 @@ def import_historical_assessment_file(process, uploaded_file, user=None):
                 score_defaults["score"] = numeric_value
                 score_defaults["percentile"] = None
 
-            _, score_created = HistoricalAssessmentScore.objects.update_or_create(
+            score_key = (score_name, category, scale)
+            score_objects_by_key[score_key] = HistoricalAssessmentScore(
                 result=result,
                 name=score_name,
                 category=category,
                 scale=scale,
-                defaults=score_defaults,
+                **score_defaults,
             )
 
-            if score_created:
-                scores_created += 1
+        if score_objects_by_key:
+            existing_score_keys = set(
+                HistoricalAssessmentScore.objects.filter(
+                    result=result,
+                ).values_list("name", "category", "scale")
+            )
+
+            scores_created += sum(
+                1
+                for score_key in score_objects_by_key
+                if score_key not in existing_score_keys
+            )
+
+            HistoricalAssessmentScore.objects.bulk_create(
+                list(score_objects_by_key.values()),
+                batch_size=1000,
+                update_conflicts=True,
+                update_fields=["raw_value", "score", "percentile"],
+                unique_fields=["result", "name", "category", "scale"],
+            )
 
         rows_processed += 1
 
