@@ -44,6 +44,7 @@ KNOWN_METADATA_COLUMNS = {
     "ATS ID",
     "Total Time Spent",
     "Sova Score",
+    "Project",
 }
 
 
@@ -81,6 +82,44 @@ def detect_scale(filename):
         return "percentile"
 
     return "unknown"
+
+
+def detect_scale_from_columns(columns):
+    """Infer the score scale used by newer SOVA exports from their headers."""
+    for column in columns:
+        name = str(column or "").strip().casefold()
+
+        if "(sten)" in name:
+            return "sten"
+
+        if "(stive)" in name:
+            return "one_to_five"
+
+        if any(marker in name for marker in ("(1-to-5)", "(1 to 5)", "(1_to_5)")):
+            return "one_to_five"
+
+        if "(percentile)" in name:
+            return "percentile"
+
+    return "unknown"
+
+
+def normalize_score_name(column_name, assessment_type):
+    """Remove SOVA's newer score wrapper while retaining the competency label."""
+    name = str(column_name or "").strip()
+
+    if assessment_type not in {"personality", "motivation"}:
+        return name
+
+    if name.casefold().startswith("competency score:"):
+        name = name.split(":", 1)[1].strip()
+
+    for suffix in ("(STEN)", "(STIVE)", "(1-to-5)", "(1 to 5)", "(1_to_5)", "(Percentile)"):
+        if name.casefold().endswith(suffix.casefold()):
+            name = name[:-len(suffix)].strip()
+            break
+
+    return name
 
 
 def clean_value(value):
@@ -225,6 +264,8 @@ def find_header_row(file_obj, required_columns=None, max_rows=10):
     """
     required_columns = required_columns or {
         "Email",
+        "First Name",
+        "Last Name",
         "Candidate ID",
         "Result ID",
         "Full Name",
@@ -324,25 +365,10 @@ def import_historical_assessment_file(process, uploaded_file, user=None):
 
     df = df.where(pd.notnull(df), None)
     df = df.dropna(how="all")
-
-    df = df.where(pd.notnull(df), None)
-
-    # Remove completely empty rows
-    df = df.dropna(how="all")
-
-
-    uploaded_file.seek(0)
-    header_row = find_header_row(uploaded_file)
-
-    uploaded_file.seek(0)
-    df = pd.read_excel(
-        uploaded_file,
-        header=header_row,
-        engine="openpyxl",
-    )
-
-    df = df.where(pd.notnull(df), None)
-    df = df.dropna(how="all")
+    # New SOVA personality and motivation exports include the scale in each
+    # competency header, and may omit it from the filename.
+    if assessment_type in {"personality", "motivation"} and scale == "unknown":
+        scale = detect_scale_from_columns(df.columns)
 
     rows_processed = 0
     candidates_created = 0
@@ -440,7 +466,8 @@ def import_historical_assessment_file(process, uploaded_file, user=None):
             if numeric_value is None:
                 continue
 
-            category = get_score_category(column_name, assessment_type)
+            score_name = normalize_score_name(column_name, assessment_type)
+            category = get_score_category(score_name, assessment_type)
 
             score_defaults = {
                 "raw_value": str(value),
@@ -455,7 +482,7 @@ def import_historical_assessment_file(process, uploaded_file, user=None):
 
             _, score_created = HistoricalAssessmentScore.objects.update_or_create(
                 result=result,
-                name=column_name,
+                name=score_name,
                 category=category,
                 scale=scale,
                 defaults=score_defaults,
