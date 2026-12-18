@@ -401,7 +401,7 @@
         <section class="team-style-descriptions" aria-labelledby="teamStyleDescriptionsTitle">
           <header class="team-style-descriptions__header">
             <h3 id="teamStyleDescriptionsTitle">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Vad innebär teamstilarna?{% else %}What do the team styles mean?{% endif %}</h3>
-            <p>{% if LANGUAGE_CODE|slice:":2" == "sv" %}Beskrivningarna förklarar vad varje stil kan bidra med. De är generella och ska inte tolkas som individuella bedömningar av teammedlemmarna.{% else %}These descriptions explain what each style may contribute. They are general guidance, not individual assessments of team members.{% endif %}</p>
+            <p>{% if LANGUAGE_CODE|slice:":2" == "sv" %}Poängen visar hur framträdande varje preferens är i teamets resultat. Beskrivningarna är generella och anpassas inte efter poängen eller enskilda personer. Ett lågt värde betyder en mindre framträdande preferens, inte att teamet saknar förmåga.{% else %}The scores show how prominent each preference is in the team's results. These descriptions are general and do not change with the scores or describe individual members. A low score means a less prominent preference, not a lack of ability.{% endif %}</p>
           </header>
           <div class="team-style-descriptions__grid">
             {% for style in team_style_stats.style_guidance %}
