@@ -204,14 +204,14 @@
       initialCluster(outer, high, 234, angle, "most", overflowLabel);
 
       const lowSegment = node("path", {
-        d: sector(88, 180, start, end), fill: lowFill,
+        d: sector(28, 180, start, end), fill: lowFill,
         stroke: "#ffffff", "stroke-width": 1.5, "stroke-linejoin": "round",
         "data-team-wheel-sector": style, "data-wheel-preference": "least"
       });
       lowSegment.appendChild(node("title", {},
         (labels[style] || style) + (swedish ? " · minst föredragen" : " · least preferred")));
       inner.appendChild(lowSegment);
-      initialCluster(inner, low, 133, angle, "least", overflowLabel);
+      initialCluster(inner, low, 104, angle, "least", overflowLabel);
 
       const p = point(323, angle);
       const cosine = Math.cos(angle * Math.PI / 180);
@@ -242,18 +242,9 @@
     });
     svg.appendChild(dividers);
     svg.appendChild(node("circle", {
-      cx: CENTER.x, cy: CENTER.y, r: 82,
-      fill: "#ffffff", stroke: "#E8E4E0", "stroke-width": 2
+      cx: CENTER.x, cy: CENTER.y, r: 19,
+      fill: "#ffffff", stroke: "#E8E4E0", "stroke-width": 1.5
     }));
-    svg.appendChild(node("text", {
-      x: CENTER.x, y: CENTER.y - 24, "text-anchor": "middle",
-      "font-size": 13, "font-weight": "750", "letter-spacing": 1.5,
-      fill: "#A77D70"
-    }, "TALENA"));
-    svg.appendChild(node("text", {
-      x: CENTER.x, y: CENTER.y + 4, "text-anchor": "middle",
-      "font-size": 19, "font-weight": "780", fill: "#342E2D"
-    }, swedish ? "Teamprofil" : "Team profile"));
     const quadrants = swedish
       ? ["UTFORSKA", "LEDA", "LEVERERA", "KRITISKT GRANSKA"]
       : ["EXPLORING", "DIRECTING", "DELIVERING", "CRITIQUING"];
