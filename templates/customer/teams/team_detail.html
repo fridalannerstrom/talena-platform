@@ -398,6 +398,20 @@
           </div>
 
         </div>
+        <section class="team-style-descriptions" aria-labelledby="teamStyleDescriptionsTitle">
+          <header class="team-style-descriptions__header">
+            <h3 id="teamStyleDescriptionsTitle">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Vad innebär teamstilarna?{% else %}What do the team styles mean?{% endif %}</h3>
+            <p>{% if LANGUAGE_CODE|slice:":2" == "sv" %}Beskrivningarna förklarar vad varje stil kan bidra med. De är generella och ska inte tolkas som individuella bedömningar av teammedlemmarna.{% else %}These descriptions explain what each style may contribute. They are general guidance, not individual assessments of team members.{% endif %}</p>
+          </header>
+          <div class="team-style-descriptions__grid">
+            {% for style in team_style_stats.style_guidance %}
+              <article class="team-style-description-card team-style-description-card--{{ style.quadrant_key }}">
+                <h4>{{ style.title }}</h4>
+                {% include "customer/processes/partials/_team_style_guidance.html" with style=style %}
+              </article>
+            {% endfor %}
+          </div>
+        </section>
       {% else %}
         <div class="team-empty-state">
           <div class="team-empty-icon" aria-hidden="true">
