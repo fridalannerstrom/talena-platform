@@ -194,24 +194,24 @@
       const lowFill = styleColors[1];
 
       const highSegment = node("path", {
-        d: sector(185, 283, start, end), fill: highFill,
+        d: sector(151, 283, start, end), fill: highFill,
         stroke: "#ffffff", "stroke-width": 1.5, "stroke-linejoin": "round",
         "data-team-wheel-sector": style, "data-wheel-preference": "most"
       });
       highSegment.appendChild(node("title", {},
         (labels[style] || style) + (swedish ? " · mest föredragen" : " · most preferred")));
       outer.appendChild(highSegment);
-      initialCluster(outer, high, 234, angle, "most", overflowLabel);
+      initialCluster(outer, high, 217, angle, "most", overflowLabel);
 
       const lowSegment = node("path", {
-        d: sector(28, 180, start, end), fill: lowFill,
+        d: sector(28, 145, start, end), fill: lowFill,
         stroke: "#ffffff", "stroke-width": 1.5, "stroke-linejoin": "round",
         "data-team-wheel-sector": style, "data-wheel-preference": "least"
       });
       lowSegment.appendChild(node("title", {},
         (labels[style] || style) + (swedish ? " · minst föredragen" : " · least preferred")));
       inner.appendChild(lowSegment);
-      initialCluster(inner, low, 104, angle, "least", overflowLabel);
+      initialCluster(inner, low, 86, angle, "least", overflowLabel);
 
       const p = point(323, angle);
       const cosine = Math.cos(angle * Math.PI / 180);
@@ -258,7 +258,7 @@
       labelLayer.appendChild(node("text", {
         x: positions[index][0], y: positions[index][1],
         "text-anchor": positions[index][2],
-        "font-size": 16, "font-weight": 800,
+        "font-size": 19, "font-weight": 850, "letter-spacing": 0.5,
         "font-family": "Inter, system-ui, sans-serif",
         fill: QUADRANT_COLORS[index]
       }, text));
