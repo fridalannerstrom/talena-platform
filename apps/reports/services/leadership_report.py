@@ -268,10 +268,11 @@ def _build_leadership_chart_svg(
     # represented by the opaque foreground sectors further below.
     for index, (quadrant_index, _competency) in enumerate(flattened[:8]):
         angle_start = -135 + angle_offset + index * 45
+        track_opacity = "0.10" if team_summary_chart else "0.045"
         parts.append(
             f'<path class="leadership-wheel__track" '
             f'd="{radial_sector(angle_start, angle_start + 45, radius)}" '
-            f'fill="{quadrant_colors[quadrant_index]}" fill-opacity="0.045"/>'
+            f'fill="{quadrant_colors[quadrant_index]}" fill-opacity="{track_opacity}"/>'
         )
 
     if not team_style_pie_slices:
@@ -388,7 +389,8 @@ def _build_leadership_chart_svg(
 
     for index, (_quadrant_index, competency) in enumerate(flattened[:8]):
         angle = -112.5 + angle_offset + index * 45
-        label_x, label_y = point(radius + 39, angle)
+        label_radius = radius - 42 if team_summary_chart else radius + 39
+        label_x, label_y = point(label_radius, angle)
         cosine = math.cos(math.radians(angle))
         anchor = "middle" if abs(cosine) < 0.26 else ("start" if cosine > 0 else "end")
         lines = _wrap_svg_label(competency["title"], limit=16)
