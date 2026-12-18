@@ -1057,15 +1057,15 @@
     function cleanLine(value) {
       return String(value || "")
         .trim()
-        .replace(/\\\\([*#._-])/g, "$1")
-        .replace(/^#{1,6}\\s*/, "")
-        .replace(/^>\\s*/, "")
-        .replace(/\\*\\*/g, "")
+        .replace(/\\([*#._-])/g, "$1")
+        .replace(/^#{1,6}\s*/, "")
+        .replace(/^>\s*/, "")
+        .replace(/\*\*/g, "")
         .replace(/__/g, "")
         .trim();
     }
 
-    const lines = String(rawContent || "").replace(/\\r\\n?/g, "\\n").split("\\n");
+    const lines = String(rawContent || "").replace(/\r\n?/g, "\n").split("\n");
     const sections = [];
     let currentSection = null;
     let currentTopic = null;
@@ -1074,7 +1074,7 @@
 
     lines.forEach(function (rawLine) {
       const line = cleanLine(rawLine);
-      const topMatch = line.match(/^(?:OUTPUT\\s*\\d+\\s*[–—-]\\s*)?(Teamet som helhet|The team as a whole|Individuella teambidrag|Individual contributions)\\s*:?$/i);
+      const topMatch = line.match(/^(?:OUTPUT\s*\d+\s*[–—-]\s*)?(Teamet som helhet|The team as a whole|Individuella teambidrag|Individual contributions)\s*:?$/i);
       if (topMatch) {
         currentSection = {
           kind: /^(Teamet som helhet|The team as a whole)$/i.test(topMatch[1]) ? "team" : "individuals",
@@ -1092,7 +1092,7 @@
       if (!currentSection) return;
 
       if (currentSection.kind === "team") {
-        const topicMatch = line.match(/^([1-4])[.)]\\s+(.+)$/);
+        const topicMatch = line.match(/^([1-4])[.)]\s+(.+)$/);
         if (topicMatch) {
           currentTopic = { number: topicMatch[1], title: cleanLine(topicMatch[2]), lines: [] };
           currentSection.topics.push(currentTopic);
@@ -1109,11 +1109,11 @@
         return;
       }
 
-      const personMatch = line.match(/^(Person\\s+\\d+)(?:\\s*[·—:-]\\s*(.+))?$/i);
+      const personMatch = line.match(/^(Person\s+\d+)(?:\s*[·—:-]\s*(.+))?$/i);
       if (personMatch) {
         currentPerson = {
           title: [personMatch[1], personMatch[2]].filter(Boolean).join(" · "),
-          number: personMatch[1].match(/\\d+/)?.[0] || "",
+          number: personMatch[1].match(/\d+/)?.[0] || "",
           topics: [],
           lines: []
         };
@@ -1122,7 +1122,7 @@
         return;
       }
 
-      const subsectionMatch = line.match(/^(Vad profilen visar|What the profile shows|Bidrag i gruppen|Contribution to the team|Att vara uppmärksam på|What to be aware of|Så används personens preferenser bäst|How to make best use of this person's preferences)\\s*:?$/i);
+      const subsectionMatch = line.match(/^(Vad profilen visar|What the profile shows|Bidrag i gruppen|Contribution to the team|Att vara uppmärksam på|What to be aware of|Så används personens preferenser bäst|How to make best use of this person's preferences)\s*:?$/i);
       if (currentPerson && subsectionMatch) {
         currentPersonTopic = { title: subsectionMatch[1], lines: [] };
         currentPerson.topics.push(currentPersonTopic);
@@ -1138,8 +1138,8 @@
     if (!teamSection || !individualSection) return false;
 
     function appendInline(parent, value) {
-      const text = String(value || "").replace(/\\\\([*._-])/g, "$1");
-      const pattern = /\\*\\*(.+?)\\*\\*|__(.+?)__/g;
+      const text = String(value || "").replace(/\\([*._-])/g, "$1");
+      const pattern = /\*\*(.+?)\*\*|__(.+?)__/g;
       let cursor = 0;
       let match;
       while ((match = pattern.exec(text))) {
@@ -1181,8 +1181,8 @@
           closeList();
           return;
         }
-        const unordered = line.match(/^(?:[-*•])\\s+(.+)$/);
-        const ordered = line.match(/^\\d+[.)]\\s+(.+)$/);
+        const unordered = line.match(/^(?:[-*•])\s+(.+)$/);
+        const ordered = line.match(/^\d+[.)]\s+(.+)$/);
         if (unordered || ordered) {
           flushParagraph();
           const kind = ordered ? "ol" : "ul";
