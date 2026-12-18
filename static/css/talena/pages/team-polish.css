@@ -873,7 +873,15 @@
 .talena-team-page .team-insight-person .team-guide-chevron { width: 26px; height: 26px; background: transparent; font-size: 0.85rem; }
 .team-insight-person__content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; padding: 0.9rem; border-top: 1px solid var(--talena-border); }
 .team-insight-person-topic { min-width: 0; padding: 0.85rem; border: 1px solid #eee8e4; border-radius: 11px; background: #fff; }
-.team-insight-person-topic h5 { margin: 0 0 0.45rem; color: #74635e; font-size: 0.73rem; font-weight: 750; }
+.team-insight-person-topic h5 {
+  margin: 0 0 0.55rem;
+  padding-bottom: 0.48rem;
+  border-bottom: 1px solid #eee8e4;
+  color: #554943;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
 .team-insight-person-topic .team-insight-copy__paragraph { margin-bottom: 0.55rem; color: #514a46; font-size: 0.82rem; line-height: 1.6; }
 .team-insight-person-topic .team-insight-copy__paragraph:last-child { margin-bottom: 0; }
 
