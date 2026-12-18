@@ -774,11 +774,13 @@ def _build_candidate_team_style_svg(chart_styles, svg_id_prefix="team-style-whee
         "",
         source_keys=source_keys,
         svg_id_prefix=svg_id_prefix,
-        svg_extra_class="team-style-flower__wheel",
+        svg_extra_class="team-style-flower__wheel team-summary-wheel-svg",
         sova_quadrant_layout=True,
         prominent_quadrant_separators=True,
         team_style_quadrant_labels=True,
         team_style_pie_slices=True,
+        chart_radius=289,
+        team_summary_chart=True,
     )
 
 
