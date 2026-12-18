@@ -1572,6 +1572,21 @@
 .team-style-description-guidance {
   margin-top: 0.75rem;
 }
+.team-style-description-guidance__tag {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 0.55rem;
+  padding: 0.22rem 0.55rem;
+  border: 1px solid #eadbd5;
+  border-radius: 999px;
+  background: #fbf5f2;
+  color: #8f655e;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
 .team-style-description-guidance__context {
   margin: 0 0 0.7rem;
   color: #746c68;
