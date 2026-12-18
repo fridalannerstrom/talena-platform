@@ -327,12 +327,32 @@ TEAM_STYLE_CONFIG = [
 ]
 
 
-def _team_style_guidance_heading(kind):
+def _team_style_guidance_heading(style_key, kind):
     language = (get_language() or "en").lower().split("-", 1)[0]
-    if language == "sv":
-        return "Styrkor" if kind == "strengths" else "Möjliga begränsningar"
-
-    return "Strengths" if kind == "strengths" else "Possible limitations"
+    headings = {
+        "sv": {
+            "catalyst": ("Katalysatorns styrkor", "Katalysatorns begränsningar"),
+            "director": ("Ledarens styrkor", "Ledarens begränsningar"),
+            "energiser": ("Motivatorns styrkor", "Motivatorns begränsningar"),
+            "architect": ("Arkitektens styrkor", "Arkitektens begränsningar"),
+            "harmoniser": ("Harmoniserarens styrkor", "Harmoniserarens begränsningar"),
+            "analyst": ("Analytikerns styrkor", "Analytikerns begränsningar"),
+            "auditor": ("Granskarens styrkor", "Granskarens begränsningar"),
+            "connector": ("Sammanhållarens styrkor", "Sammanhållarens begränsningar"),
+        },
+        "en": {
+            "catalyst": ("Catalyst's strengths", "Catalyst's limitations"),
+            "director": ("Director's strengths", "Director's limitations"),
+            "energiser": ("Energiser's strengths", "Energiser's limitations"),
+            "architect": ("Architect's strengths", "Architect's limitations"),
+            "harmoniser": ("Harmoniser's strengths", "Harmoniser's limitations"),
+            "analyst": ("Analyst's strengths", "Analyst's limitations"),
+            "auditor": ("Auditor's strengths", "Auditor's limitations"),
+            "connector": ("Connector's strengths", "Connector's limitations"),
+        },
+    }
+    language_headings = headings["sv"] if language == "sv" else headings["en"]
+    return language_headings[style_key][0 if kind == "strengths" else 1]
 
 
 def build_team_style_guidance():
@@ -346,8 +366,8 @@ def build_team_style_guidance():
             "key": config["key"],
             "quadrant_key": config["quadrant_key"],
             "title": title,
-            "strengths_heading": _team_style_guidance_heading("strengths"),
-            "limitations_heading": _team_style_guidance_heading("limitations"),
+            "strengths_heading": _team_style_guidance_heading(config["key"], "strengths"),
+            "limitations_heading": _team_style_guidance_heading(config["key"], "limitations"),
             "strengths_copy": contribution,
             "limitations_copy": possible_overuse,
         })
@@ -848,8 +868,8 @@ def build_team_style_profile(personality_competencies, *, svg_id_prefix="team-st
                 config["key"]
             ],
         }
-        config["strengths_heading"] = _team_style_guidance_heading("strengths")
-        config["limitations_heading"] = _team_style_guidance_heading("limitations")
+        config["strengths_heading"] = _team_style_guidance_heading(config["key"], "strengths")
+        config["limitations_heading"] = _team_style_guidance_heading(config["key"], "limitations")
         config["strengths_copy"] = config["contribution"]
         config["limitations_copy"] = config["possible_overuse"]
         source = None
