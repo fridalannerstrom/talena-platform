@@ -1294,3 +1294,8 @@
   stroke: none;
   paint-order: normal;
 }
+
+
+.team-summary-wheel-svg .team-summary-wheel__score-sector {
+  cursor: help;
+}
