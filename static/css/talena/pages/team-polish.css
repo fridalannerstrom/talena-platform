@@ -832,7 +832,19 @@
 .team-insight-refresh { display: inline-grid; width: 38px; height: 38px; padding: 0; place-items: center; }
 .team-insight-refresh svg { width: 16px; height: 16px; }
 .team-insight-refresh[disabled] { cursor: wait; opacity: 0.65; }
-.team-insight-card h3 { margin: 0; font-size: 1rem; font-weight: 700; }
+.team-insight-card__header {
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid #eee8e4;
+}
+.team-insight-card h3 {
+  margin: 0;
+  color: #342e2d;
+  font-size: 1.08rem;
+  font-weight: 740;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
 .talena-team-page [data-team-report-insights] > .card-header .team-section-title {
   margin: 0 0 .35rem;
   font-size: clamp(1.35rem, 2vw, 1.65rem);
