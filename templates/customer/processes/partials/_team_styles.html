@@ -15,11 +15,11 @@
         {% endif %}
 
         <p class="text-muted small mb-0">
-          {% blocktrans trimmed %}
-            The profile shows how the candidate may approach eight roles
-            commonly observed in teams. Results use Sova's five-point
-            team-style scale.
-          {% endblocktrans %}
+          {% if team_style_language|slice:":2" == "sv" %}
+            Skalan visar hur framträdande varje preferens är. Texterna under Styrkor och Möjliga begränsningar är generella beskrivningar och anpassas inte efter poängen. Ett lågt värde betyder en mindre framträdande preferens, inte att personen saknar förmåga.
+          {% else %}
+            The scale shows how prominent each preference is. The Strengths and Possible limitations text is general guidance and does not change with the score. A low score means a less prominent preference, not a lack of ability.
+          {% endif %}
         </p>
       </header>
 
