@@ -1300,16 +1300,20 @@
   fill: #fff;
   fill-opacity: 0;
   pointer-events: all;
-  cursor: help;
+  cursor: default;
 }
 .team-summary-wheel-svg .team-summary-wheel__score-tooltip {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 120ms ease;
+  transform: translateY(3px) scale(0.97);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 180ms ease-out, transform 180ms ease-out;
 }
 .team-summary-wheel-svg .team-summary-wheel__score-hit:hover + .team-summary-wheel__score-tooltip,
 .team-summary-wheel-svg .team-summary-wheel__score-hit:focus + .team-summary-wheel__score-tooltip {
   opacity: 1;
+  transform: translateY(0) scale(1);
 }
 .team-summary-wheel-svg .team-summary-wheel__score-tooltip rect {
   filter: drop-shadow(0 2px 5px rgba(52, 46, 45, 0.2));
@@ -1317,4 +1321,9 @@
 .team-summary-wheel-svg .team-summary-wheel__score-tooltip text {
   fill: #342e2d;
   font: 750 13px/1 Inter, system-ui, sans-serif;
+}
+@media (prefers-reduced-motion: reduce) {
+  .team-summary-wheel-svg .team-summary-wheel__score-tooltip {
+    transition: none;
+  }
 }
