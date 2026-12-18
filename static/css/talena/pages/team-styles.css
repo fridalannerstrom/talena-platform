@@ -1289,7 +1289,7 @@
 /* Style names sit in their own outer ring, separate from the score plot. */
 .team-summary-wheel-svg .leadership-wheel__trait {
   fill: #4d4642;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 650;
   stroke: none;
   paint-order: normal;
