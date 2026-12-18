@@ -1286,14 +1286,11 @@
 }
 
 
-/* Keep the eight style names inside the team wheel, readable over the
-   softly tinted quadrant sectors. */
+/* Style names sit in their own outer ring, separate from the score plot. */
 .team-summary-wheel-svg .leadership-wheel__trait {
   fill: #4d4642;
   font-size: 15px;
-  font-weight: 700;
-  stroke: #fff;
-  stroke-width: 4px;
-  stroke-linejoin: round;
-  paint-order: stroke;
+  font-weight: 650;
+  stroke: none;
+  paint-order: normal;
 }
