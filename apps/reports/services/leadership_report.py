@@ -382,16 +382,12 @@ def _build_leadership_chart_svg(
             "leadership-wheel__petal team-summary-wheel__score-sector"
             if team_summary_chart else "leadership-wheel__petal"
         )
-        tooltip_title = (
-            f'<title>{escape(competency["title"])}: {rounded_score} / 5</title>'
-            if team_summary_chart else ""
-        )
         parts.append(
             f'<path class="{petal_class}" '
             f'd="{sector_path}" '
             f'fill="{quadrant_colors[quadrant_index]}" '
             f'stroke="{petal_stroke}" stroke-width="{petal_stroke_width}" '
-            f'stroke-linejoin="round">{tooltip_title}</path>'
+            f'stroke-linejoin="round"/>'
         )
 
     if team_style_pie_slices:
@@ -518,6 +514,38 @@ def _build_leadership_chart_svg(
             f'text-anchor="{anchor}" dominant-baseline="central">'
             f'{escape(quadrant["title"])}</text>'
         )
+
+    if team_summary_chart:
+        for index, (_quadrant_index, competency) in enumerate(flattened[:8]):
+            result = scores_by_key.get(source_keys[index])
+            if result is None:
+                continue
+            _score, plotted_score = result
+            angle = -112.5 + angle_offset + index * 45
+            tooltip_radius = max(43, plot_radius * plotted_score / 5 * 0.66)
+            tooltip_x, tooltip_y = point(tooltip_radius, angle)
+            angle_start = -135 + angle_offset + index * 45
+            hit_path = radial_sector(angle_start, angle_start + 45, plot_radius)
+            tooltip_label = f'{competency["title"]}: {fmt(plotted_score)} / 5'
+            tooltip_color = team_score_colors[index // 2]
+
+            parts.append('<g class="team-summary-wheel__hover-item">')
+            parts.append(
+                f'<path class="team-summary-wheel__score-hit" d="{hit_path}" '
+                'fill="#fff" fill-opacity="0" pointer-events="all" tabindex="0" '
+                f'aria-label="{escape(tooltip_label)}"/>'
+            )
+            parts.append(
+                '<g class="team-summary-wheel__score-tooltip" aria-hidden="true">'
+                f'<rect x="{fmt(tooltip_x - 23)}" y="{fmt(tooltip_y - 14)}" '
+                'width="46" height="28" rx="14" '
+                f'fill="#fff" stroke="{tooltip_color}" stroke-width="1.5"/>'
+                f'<text x="{fmt(tooltip_x)}" y="{fmt(tooltip_y)}" '
+                'text-anchor="middle" dominant-baseline="central">'
+                f'{fmt(plotted_score)}</text>'
+                '</g>'
+            )
+            parts.append('</g>')
 
     parts.append("</svg>")
     return "".join(parts)
