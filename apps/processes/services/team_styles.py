@@ -1,6 +1,6 @@
 import math
 
-from django.utils.translation import gettext as _, gettext_noop
+from django.utils.translation import get_language, gettext as _, gettext_noop
 
 # Talena team styles language batch 1
 
@@ -325,6 +325,35 @@ TEAM_STYLE_CONFIG = [
         ),
     },
 ]
+
+
+def _team_style_guidance_heading(title, kind):
+    language = (get_language() or "en").lower().split("-", 1)[0]
+    if language == "sv":
+        suffix = "styrkor" if kind == "strengths" else "begränsningar"
+        return f"{title}s {suffix}"
+
+    suffix = "strengths" if kind == "strengths" else "limitations"
+    return f"{title}'s {suffix}"
+
+
+def build_team_style_guidance():
+    """Return neutral, localized descriptions for all eight team styles."""
+    guidance = []
+    for config in TEAM_STYLE_CONFIG:
+        title = _(config["title"])
+        contribution = _(config["contribution"])
+        possible_overuse = _(config["possible_overuse"])
+        guidance.append({
+            "key": config["key"],
+            "quadrant_key": config["quadrant_key"],
+            "title": title,
+            "strengths_heading": _team_style_guidance_heading(title, "strengths"),
+            "limitations_heading": _team_style_guidance_heading(title, "limitations"),
+            "strengths_copy": f"{title}: {contribution}",
+            "limitations_copy": f"{title}: {possible_overuse}",
+        })
+    return guidance
 
 
 # All copy below paraphrases only the SOVA report's last two pages. "profile"
@@ -821,6 +850,18 @@ def build_team_style_profile(personality_competencies, *, svg_id_prefix="team-st
                 config["key"]
             ],
         }
+        config["strengths_heading"] = _team_style_guidance_heading(
+            config["title"], "strengths"
+        )
+        config["limitations_heading"] = _team_style_guidance_heading(
+            config["title"], "limitations"
+        )
+        config["strengths_copy"] = (
+            f'{config["title"]}: {config["contribution"]}'
+        )
+        config["limitations_copy"] = (
+            f'{config["title"]}: {config["possible_overuse"]}'
+        )
         source = None
 
         for source_name in config["source_names"]:
