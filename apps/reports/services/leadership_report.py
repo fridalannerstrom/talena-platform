@@ -359,7 +359,7 @@ def _build_leadership_chart_svg(
             sector_path = petal_path(
                 index,
                 sector_radius,
-                gap_degrees=0.0,
+                gap_degrees=3.5,
                 shoulder_inset=14.0,
                 corner_radius=14.0,
             )
@@ -526,7 +526,7 @@ def _build_leadership_chart_svg(
             tooltip_x, tooltip_y = point(tooltip_radius, angle)
             angle_start = -135 + angle_offset + index * 45
             hit_path = radial_sector(angle_start, angle_start + 45, plot_radius)
-            tooltip_label = f'{competency["title"]}: {fmt(plotted_score)} / 5'
+            tooltip_label = f'{competency["title"]}: {fmt(_score)} / 5'
             tooltip_color = team_score_colors[index // 2]
 
             parts.append('<g class="team-summary-wheel__hover-item">')
@@ -542,7 +542,7 @@ def _build_leadership_chart_svg(
                 f'fill="#fff" stroke="{tooltip_color}" stroke-width="1.5"/>'
                 f'<text x="{fmt(tooltip_x)}" y="{fmt(tooltip_y)}" '
                 'text-anchor="middle" dominant-baseline="central">'
-                f'{fmt(plotted_score)}</text>'
+                f'{fmt(_score)}</text>'
                 '</g>'
             )
             parts.append('</g>')

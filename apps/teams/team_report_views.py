@@ -157,8 +157,11 @@ def _build_team_summary_chart(values_by_style, metric):
             source_keys.append(key)
             value = values_by_style.get(style)
             if value is not None:
-                scores_by_key[key] = (value, value)
-                spoken_scores.append(f"{_(style)}: {value} / 5")
+                # The comparison version uses standard half-up rounding:
+                # positive 3.5 becomes 4 in both the slice and its label.
+                rounded_value = int(value + 0.5)
+                scores_by_key[key] = (value, rounded_value)
+                spoken_scores.append(f"{_(style)}: {rounded_value} / 5")
 
         quadrants.append({
             "title": _(quadrant_label),
