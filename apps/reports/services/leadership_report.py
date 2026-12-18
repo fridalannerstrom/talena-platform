@@ -444,8 +444,14 @@ def _build_leadership_chart_svg(
             "middle" if team_summary_chart
             else ("middle" if abs(cosine) < 0.26 else ("start" if cosine > 0 else "end"))
         )
-        lines = _wrap_svg_label(competency["title"], limit=16)
-        line_height = 14
+        if (
+            team_summary_chart
+            and competency["title"].casefold() == "sammanhållare"
+        ):
+            lines = ["Samman-", "hållare"]
+        else:
+            lines = _wrap_svg_label(competency["title"], limit=16)
+        line_height = 17 if team_summary_chart else 14
         first_y = label_y - (len(lines) - 1) * line_height / 2
         parts.append(f'<text class="leadership-wheel__trait" text-anchor="{anchor}">')
         for line_index, line in enumerate(lines):
