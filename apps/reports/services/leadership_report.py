@@ -198,7 +198,7 @@ def _build_leadership_chart_svg(
     # Both Team and Leadership follow SOVA's four compass quadrants.
     # The same angle offset rotates tracks, petals, values and labels together.
     angle_offset = -45 if sova_quadrant_layout else 0
-    plot_radius = radius * 0.62 if team_summary_chart else radius
+    plot_radius = radius * 0.56 if team_summary_chart else radius
     label_band_inner = plot_radius + 7 if team_summary_chart else None
     label_band_outer = radius - 14 if team_summary_chart else None
 
@@ -317,7 +317,7 @@ def _build_leadership_chart_svg(
             parts.append(
                 f'<path class="team-summary-wheel__quadrant-edge" '
                 f'd="{annular_sector(angle_start, angle_end, radius, label_band_outer)}" '
-                f'fill="{team_score_colors[quadrant_index]}"/>'
+                f'fill="{quadrant_colors[quadrant_index]}"/>'
             )
 
     if not team_style_pie_slices:
@@ -440,7 +440,10 @@ def _build_leadership_chart_svg(
         )
         label_x, label_y = point(label_radius, angle)
         cosine = math.cos(math.radians(angle))
-        anchor = "middle" if abs(cosine) < 0.26 else ("start" if cosine > 0 else "end")
+        anchor = (
+            "middle" if team_summary_chart
+            else ("middle" if abs(cosine) < 0.26 else ("start" if cosine > 0 else "end"))
+        )
         lines = _wrap_svg_label(competency["title"], limit=16)
         line_height = 14
         first_y = label_y - (len(lines) - 1) * line_height / 2
