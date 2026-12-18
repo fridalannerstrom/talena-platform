@@ -1195,11 +1195,11 @@
 }
 
 .talena-team-page .team-composite-wheel-swatch--most {
-  background: #9dcfb2;
+  background: #a0baae;
 }
 
 .talena-team-page .team-composite-wheel-swatch--least {
-  background: #f19a83;
+  background: #ef978f;
   border-color: rgba(151, 101, 95, 0.2);
 }
 
@@ -1321,11 +1321,11 @@
 }
 
 .talena-team-page .team-composite-chart-person-dot--most {
-  background: #ef978f;
+  background: #a0baae;
 }
 
 .talena-team-page .team-composite-chart-person-dot--least {
-  background: #f6d2ce;
+  background: #ef978f;
   border: 1px solid rgba(151, 101, 95, 0.22);
 }
 
