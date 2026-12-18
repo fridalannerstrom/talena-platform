@@ -182,8 +182,8 @@
 
     ORDER.forEach(function (style, index) {
       const angle = -112.5 + index * 45;
-      const start = -135 + index * 45 + 0.8;
-      const end = -90 + index * 45 - 0.8;
+      const start = -135 + index * 45 + 1.2;
+      const end = -90 + index * 45 - 1.2;
       const entry = byStyle.get(style) || {};
       const high = Array.isArray(entry.most) ? entry.most : [];
       const low = Array.isArray(entry.least) ? entry.least : [];
@@ -194,31 +194,31 @@
       const lowFill = styleColors[1];
 
       const highSegment = node("path", {
-        d: sector(151, 283, start, end), fill: highFill,
+        d: sector(164, 283, start, end), fill: highFill,
         stroke: "#ffffff", "stroke-width": 1.5, "stroke-linejoin": "round",
         "data-team-wheel-sector": style, "data-wheel-preference": "most"
       });
       highSegment.appendChild(node("title", {},
         (labels[style] || style) + (swedish ? " · mest föredragen" : " · most preferred")));
       outer.appendChild(highSegment);
-      initialCluster(outer, high, 217, angle, "most", overflowLabel);
+      initialCluster(outer, high, 223, angle, "most", overflowLabel);
 
       const lowSegment = node("path", {
-        d: sector(28, 155, start, end), fill: lowFill,
+        d: sector(28, 153, start, end), fill: lowFill,
         stroke: "#ffffff", "stroke-width": 1.5, "stroke-linejoin": "round",
         "data-team-wheel-sector": style, "data-wheel-preference": "least"
       });
       lowSegment.appendChild(node("title", {},
         (labels[style] || style) + (swedish ? " · minst föredragen" : " · least preferred")));
       inner.appendChild(lowSegment);
-      initialCluster(inner, low, 91, angle, "least", overflowLabel);
+      initialCluster(inner, low, 90, angle, "least", overflowLabel);
 
       const p = point(323, angle);
       const cosine = Math.cos(angle * Math.PI / 180);
       const anchor = cosine > 0.62 ? "start" : cosine < -0.62 ? "end" : "middle";
       labelLayer.appendChild(node("text", {
         x: p.x, y: p.y + 4, "text-anchor": anchor,
-        fill: "#526071", "font-size": "12", "font-weight": "600"
+        fill: "#526071", "font-size": "15", "font-weight": "700"
       }, labels[style] || style));
     });
 
