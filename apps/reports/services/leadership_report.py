@@ -462,7 +462,16 @@ def _build_leadership_chart_svg(
             )
         parts.append("</text>")
 
-    if sova_quadrant_layout:
+    if team_summary_chart:
+        # Bring the four area titles closer to the wheel while keeping them
+        # clear of the style labels inside its outer ring.
+        quadrant_positions = (
+            (130, 110, "start"),
+            (width - 130, 110, "end"),
+            (width - 130, height - 65, "end"),
+            (130, height - 65, "start"),
+        )
+    elif sova_quadrant_layout:
         # The four SOVA quadrants appear NW, NE, SE, SW respectively.
         bottom_label_y = height - 35 if team_style_quadrant_labels else height - 95
         quadrant_positions = (
