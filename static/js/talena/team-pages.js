@@ -1153,7 +1153,7 @@
     }
 
     function appendRichText(container, sourceLines) {
-      const lines = sourceLines.map(line => String(line || "").trim());
+      const lines = sourceLines.map(line => String(line || "").replace(/\\([*._-])/g, "$1").trim());
       let paragraph = [];
       let list = null;
       let listKind = "";
