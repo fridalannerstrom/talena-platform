@@ -432,7 +432,7 @@
           {% for section in insight_sections %}
             <article class="team-insight-card" data-team-insight-type="{{ section.type }}">
               {{ section.insight.record.source_metadata.transparency|json_script:section.type }}
-              <div class="d-flex align-items-start justify-content-between gap-3">
+              <div class="team-insight-card__header d-flex align-items-start justify-content-between gap-3">
                 <h3>{% if LANGUAGE_CODE|slice:":2" == "sv" %}{{ section.title_sv }}{% else %}{{ section.title_en }}{% endif %}</h3>
                 <div class="team-insight-actions">
                   {% if section.insight.is_stale %}
