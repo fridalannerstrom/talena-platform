@@ -251,8 +251,8 @@
     const positions = [
       [190, 120, "start"],
       [710, 120, "end"],
-      [710, 770, "end"],
-      [190, 770, "start"]
+      [710, 810, "end"],
+      [190, 810, "start"]
     ];
     quadrants.forEach(function (text, index) {
       labelLayer.appendChild(node("text", {
