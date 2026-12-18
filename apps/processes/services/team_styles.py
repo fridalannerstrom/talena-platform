@@ -348,8 +348,8 @@ def build_team_style_guidance():
             "title": title,
             "strengths_heading": _team_style_guidance_heading("strengths"),
             "limitations_heading": _team_style_guidance_heading("limitations"),
-            "strengths_copy": f"{title}: {contribution}",
-            "limitations_copy": f"{title}: {possible_overuse}",
+            "strengths_copy": contribution,
+            "limitations_copy": possible_overuse,
         })
     return guidance
 
@@ -850,12 +850,8 @@ def build_team_style_profile(personality_competencies, *, svg_id_prefix="team-st
         }
         config["strengths_heading"] = _team_style_guidance_heading("strengths")
         config["limitations_heading"] = _team_style_guidance_heading("limitations")
-        config["strengths_copy"] = (
-            f'{config["title"]}: {config["contribution"]}'
-        )
-        config["limitations_copy"] = (
-            f'{config["title"]}: {config["possible_overuse"]}'
-        )
+        config["strengths_copy"] = config["contribution"]
+        config["limitations_copy"] = config["possible_overuse"]
         source = None
 
         for source_name in config["source_names"]:
