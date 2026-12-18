@@ -356,9 +356,12 @@ def _build_leadership_chart_svg(
         _score, rounded_score = result
         sector_radius = plot_radius * rounded_score / 5
         if team_summary_chart:
-            angle_start = -135 + angle_offset + index * 45
-            sector_path = radial_sector(
-                angle_start, angle_start + 45, sector_radius
+            sector_path = petal_path(
+                index,
+                sector_radius,
+                gap_degrees=0.0,
+                shoulder_inset=14.0,
+                corner_radius=14.0,
             )
         elif team_style_pie_slices:
             sector_path = petal_path(
