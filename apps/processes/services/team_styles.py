@@ -327,14 +327,12 @@ TEAM_STYLE_CONFIG = [
 ]
 
 
-def _team_style_guidance_heading(title, kind):
+def _team_style_guidance_heading(kind):
     language = (get_language() or "en").lower().split("-", 1)[0]
     if language == "sv":
-        suffix = "styrkor" if kind == "strengths" else "begränsningar"
-        return f"{title}s {suffix}"
+        return "Styrkor" if kind == "strengths" else "Möjliga begränsningar"
 
-    suffix = "strengths" if kind == "strengths" else "limitations"
-    return f"{title}'s {suffix}"
+    return "Strengths" if kind == "strengths" else "Possible limitations"
 
 
 def build_team_style_guidance():
@@ -348,8 +346,8 @@ def build_team_style_guidance():
             "key": config["key"],
             "quadrant_key": config["quadrant_key"],
             "title": title,
-            "strengths_heading": _team_style_guidance_heading(title, "strengths"),
-            "limitations_heading": _team_style_guidance_heading(title, "limitations"),
+            "strengths_heading": _team_style_guidance_heading("strengths"),
+            "limitations_heading": _team_style_guidance_heading("limitations"),
             "strengths_copy": f"{title}: {contribution}",
             "limitations_copy": f"{title}: {possible_overuse}",
         })
@@ -850,12 +848,8 @@ def build_team_style_profile(personality_competencies, *, svg_id_prefix="team-st
                 config["key"]
             ],
         }
-        config["strengths_heading"] = _team_style_guidance_heading(
-            config["title"], "strengths"
-        )
-        config["limitations_heading"] = _team_style_guidance_heading(
-            config["title"], "limitations"
-        )
+        config["strengths_heading"] = _team_style_guidance_heading("strengths")
+        config["limitations_heading"] = _team_style_guidance_heading("limitations")
         config["strengths_copy"] = (
             f'{config["title"]}: {config["contribution"]}'
         )
