@@ -11,7 +11,10 @@ from apps.core.integrations.integrity_guard import without_integrity_guard
 from apps.processes.models import HistoricalProcessCandidate, TestInvitation
 from apps.processes.services.access import get_accessible_processes_for_user
 from apps.processes.services.candidate_profile import build_historical_candidate_profile
-from apps.processes.services.team_styles import build_team_style_profile
+from apps.processes.services.team_styles import (
+    build_team_style_guidance,
+    build_team_style_profile,
+)
 
 from .views import (
     TEAM_STYLE_ORDER,
@@ -562,6 +565,7 @@ def build_team_style_statistics(team, candidate_ids=None, process_ids=None):
             maximum_by_style[style] for style in chart_order
         ],
         "summary_chart_svgs": summary_chart_svgs,
+        "style_guidance": build_team_style_guidance(),
     }
 
 
