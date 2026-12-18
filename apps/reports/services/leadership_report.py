@@ -183,6 +183,7 @@ def _build_leadership_chart_svg(
     prominent_quadrant_separators: bool = False,
     team_style_quadrant_labels: bool = False,
     team_style_pie_slices: bool = False,
+    team_summary_chart: bool = False,
 ) -> str:
     """Render an eight-style role profile from SOVA 1–5 scores.
 
@@ -193,6 +194,7 @@ def _build_leadership_chart_svg(
     cx, cy, radius = 450, 390, chart_radius
     source_keys = list(source_keys) if source_keys is not None else list(_SOURCE_NAMES)
     quadrant_colors = ("#ef978f", "#dbada7", "#a0baae", "#d9bc90")
+    team_score_colors = ("#b85c52", "#9c5d58", "#567563", "#8c6b36")
     # Both Team and Leadership follow SOVA's four compass quadrants.
     # The same angle offset rotates tracks, petals, values and labels together.
     angle_offset = -45 if sova_quadrant_layout else 0
@@ -331,7 +333,7 @@ def _build_leadership_chart_svg(
         for level in range(1, 6):
             ring_radius = radius * level / 5
             parts.append(
-                f'<circle cx="{cx}" cy="{cy}" r="{fmt(ring_radius)}" '
+                f'<circle class="leadership-wheel__scale-ring" cx="{cx}" cy="{cy}" r="{fmt(ring_radius)}" '
                 'fill="none" stroke="#a99e97" stroke-opacity="0.78" '
                 'stroke-width="1.25"/>'
             )
@@ -367,8 +369,19 @@ def _build_leadership_chart_svg(
         score_x, score_y = point(
             max(34, score_radius * 0.66), -112.5 + angle_offset + index * 45
         )
+        if team_summary_chart:
+            badge_color = team_score_colors[index // 2]
+            parts.append(
+                f'<rect class="leadership-wheel__score-badge" '
+                f'x="{fmt(score_x - 22)}" y="{fmt(score_y - 13)}" '
+                'width="44" height="26" rx="13" '
+                f'fill="#fff" stroke="{badge_color}" stroke-width="1.5"/>'
+            )
+            score_class = "leadership-wheel__score leadership-wheel__score--team-summary"
+        else:
+            score_class = "leadership-wheel__score"
         parts.append(
-            f'<text class="leadership-wheel__score" x="{fmt(score_x)}" '
+            f'<text class="{score_class}" x="{fmt(score_x)}" '
             f'y="{fmt(score_y)}" text-anchor="middle" '
             f'dominant-baseline="central">{rounded_score}</text>'
         )
@@ -408,7 +421,8 @@ def _build_leadership_chart_svg(
     for index, quadrant in enumerate(content["quadrants"][:4]):
         x, y, anchor = quadrant_positions[index]
         parts.append(
-            f'<text class="leadership-wheel__quadrant" x="{x}" y="{y}" '
+            f'<text class="leadership-wheel__quadrant" '
+            f'data-quadrant-index="{index}" x="{x}" y="{y}" '
             f'text-anchor="{anchor}" dominant-baseline="central">'
             f'{escape(quadrant["title"])}</text>'
         )
