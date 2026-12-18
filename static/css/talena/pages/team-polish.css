@@ -1050,39 +1050,116 @@
 }
 
 .talena-team-page .team-composite-chart-people-list--both {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-  padding: 0 0 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 0.15rem 0 0.7rem;
 }
 
 .talena-team-page .team-composite-chart-person-row {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.7rem;
-  padding: 0.58rem 0;
-  border: 0;
-  border-bottom: 1px solid #f0ece9;
-  border-radius: 0;
-  background: transparent;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.72rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid #eee8e4;
+  border-radius: 13px;
+  background: #fff;
 }
 
 .talena-team-page .team-composite-chart-person-style {
-  flex: 0 0 7.5rem;
+  margin: 0;
+  color: var(--talena-ink);
+  font-size: 0.9rem;
+  font-weight: 750;
 }
 
 .talena-team-page .team-composite-chart-person-extremes {
-  flex: 1 1 auto;
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.35rem;
+  gap: 0.75rem;
 }
 
-.talena-team-page .team-composite-chart-person-extremes > div {
+.talena-team-page .team-composite-chart-person-group {
   min-width: 0;
 }
 
+.talena-team-page .team-composite-chart-person-group h5 {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  margin: 0 0 0.5rem;
+  color: #635b56;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.talena-team-page .team-composite-chart-person-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 50%;
+}
+
+.talena-team-page .team-composite-chart-person-dot--most {
+  background: #a0baae;
+}
+
+.talena-team-page .team-composite-chart-person-dot--least {
+  background: #ef978f;
+}
+
+.talena-team-page .team-composite-chart-person-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.talena-team-page .team-composite-chart-person-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-height: 34px;
+  padding: 0.25rem 0.48rem 0.25rem 0.3rem;
+  border: 1px solid #eee9e5;
+  border-radius: 999px;
+  background: #fcfbfa;
+  color: #4f4945;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.talena-team-page .team-composite-chart-person-group--most .team-composite-chart-person-item {
+  border-color: rgba(91, 132, 115, 0.2);
+}
+
+.talena-team-page .team-composite-chart-person-group--least .team-composite-chart-person-item {
+  border-color: rgba(190, 113, 105, 0.2);
+}
+
+.talena-team-page .team-composite-chart-person-initials {
+  display: inline-grid;
+  min-width: 25px;
+  height: 25px;
+  place-items: center;
+  padding: 0 0.2rem;
+  border-radius: 50%;
+  background: #fff;
+  color: #403a37;
+  font-size: 0.65rem;
+  font-weight: 750;
+}
+
 .talena-team-page .team-composite-chart-person-value {
-  margin-left: 0;
+  color: #6a625d;
+  font-variant-numeric: tabular-nums;
+}
+
+.talena-team-page .team-composite-chart-person-empty {
+  color: #968d87;
+  font-size: 0.75rem;
 }
 
 @media (max-width: 1050px) {
@@ -1097,14 +1174,16 @@
   }
 }
 
-@media (max-width: 575.98px) {
-  .talena-team-page .team-composite-chart-person-row {
-    align-items: flex-start;
-    flex-direction: column;
+@media (max-width: 760px) {
+  .talena-team-page .team-composite-chart-people-list--both {
+    grid-template-columns: minmax(0, 1fr);
   }
+}
 
-  .talena-team-page .team-composite-chart-person-style {
-    flex-basis: auto;
+@media (max-width: 575.98px) {
+  .talena-team-page .team-composite-chart-person-extremes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.65rem;
   }
 }
 
