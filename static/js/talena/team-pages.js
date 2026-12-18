@@ -1122,9 +1122,10 @@
         return;
       }
 
-      const subsectionMatch = line.match(/^(Vad profilen visar|What the profile shows|Bidrag i gruppen|Contribution to the team|Att vara uppmärksam på|What to be aware of|Så används personens preferenser bäst|How to make best use of this person's preferences)\s*:?$/i);
+      const subsectionMatch = line.match(/^(Vad profilen visar|What the profile shows|Bidrag i gruppen|Contribution to the team|Att vara uppmärksam på|What to be aware of|Så används personens preferenser bäst|How to make best use of this person's preferences)\s*:?(?:\s+(.*))?$/i);
       if (currentPerson && subsectionMatch) {
         currentPersonTopic = { title: subsectionMatch[1], lines: [] };
+        if (subsectionMatch[2]) currentPersonTopic.lines.push(subsectionMatch[2]);
         currentPerson.topics.push(currentPersonTopic);
         return;
       }
