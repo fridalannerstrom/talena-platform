@@ -347,14 +347,10 @@ def _build_leadership_chart_svg(
         for boundary in range(8):
             angle = -135 + angle_offset + boundary * 45
             x, y = point(radius, angle)
-            is_quadrant_boundary = boundary % 2 == 0
-            line_color = separator_color if is_quadrant_boundary else "#9c928b"
-            line_opacity = separator_opacity if is_quadrant_boundary else "0.56"
-            line_width = separator_width if is_quadrant_boundary else "1.25"
             parts.append(
                 f'<line x1="{cx}" y1="{cy}" x2="{fmt(x)}" y2="{fmt(y)}" '
-                f'stroke="{line_color}" stroke-opacity="{line_opacity}" '
-                f'stroke-width="{line_width}"/>'
+                f'stroke="{separator_color}" stroke-opacity="{separator_opacity}" '
+                f'stroke-width="{separator_width}"/>'
             )
 
     # The center is a quiet hub, as in the Team report. It covers the sharp
