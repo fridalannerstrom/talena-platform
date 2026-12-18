@@ -195,6 +195,7 @@ def _build_team_summary_chart(values_by_style, metric):
         prominent_quadrant_separators=True,
         team_style_quadrant_labels=True,
         team_style_pie_slices=True,
+        team_summary_chart=True,
     )
 
 
