@@ -349,7 +349,7 @@ def _build_leadership_chart_svg(
                 f'stroke-width="{separator_width}"/>'
             )
 
-    for index, (quadrant_index, _competency) in enumerate(flattened[:8]):
+    for index, (quadrant_index, competency) in enumerate(flattened[:8]):
         result = scores_by_key.get(source_keys[index])
         if result is None:
             continue
@@ -378,12 +378,20 @@ def _build_leadership_chart_svg(
             "0" if team_summary_chart
             else ("1.1" if team_style_pie_slices else "2.2")
         )
+        petal_class = (
+            "leadership-wheel__petal team-summary-wheel__score-sector"
+            if team_summary_chart else "leadership-wheel__petal"
+        )
+        tooltip_title = (
+            f'<title>{escape(competency["title"])}: {rounded_score} / 5</title>'
+            if team_summary_chart else ""
+        )
         parts.append(
-            f'<path class="leadership-wheel__petal" '
+            f'<path class="{petal_class}" '
             f'd="{sector_path}" '
             f'fill="{quadrant_colors[quadrant_index]}" '
             f'stroke="{petal_stroke}" stroke-width="{petal_stroke_width}" '
-            f'stroke-linejoin="round"/>'
+            f'stroke-linejoin="round">{tooltip_title}</path>'
         )
 
     if team_style_pie_slices:
@@ -421,6 +429,8 @@ def _build_leadership_chart_svg(
     )
 
     for index, (_quadrant_index, _competency) in enumerate(flattened[:8]):
+        if team_summary_chart:
+            continue
         result = scores_by_key.get(source_keys[index])
         if result is None:
             continue
