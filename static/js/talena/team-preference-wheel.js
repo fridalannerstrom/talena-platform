@@ -8,9 +8,9 @@
   const CENTER = { x: 450, y: 445 };
   const ORDER = ["Catalyst", "Director", "Energiser", "Architect",
     "Harmoniser", "Analyst", "Auditor", "Connector"];
-  const QUADRANT_COLOR = "#353238";
-  const HIGH_PREFERENCE_COLOR = "#9dcfb2";
-  const LOW_PREFERENCE_COLOR = "#f19a83";
+  const QUADRANT_COLORS = ["#b85c52", "#9c5d58", "#567563", "#8c6b36"];
+  const HIGH_PREFERENCE_COLOR = "#a0baae";
+  const LOW_PREFERENCE_COLOR = "#ef978f";
   const STYLE_COLORS = {
     Catalyst: [HIGH_PREFERENCE_COLOR, LOW_PREFERENCE_COLOR],
     Connector: [HIGH_PREFERENCE_COLOR, LOW_PREFERENCE_COLOR],
@@ -187,7 +187,9 @@
       const entry = byStyle.get(style) || {};
       const high = Array.isArray(entry.most) ? entry.most : [];
       const low = Array.isArray(entry.least) ? entry.least : [];
-      const styleColors = STYLE_COLORS[style] || ["#ef978f", "#f6d2ce"];
+      const styleColors = STYLE_COLORS[style] || [
+        HIGH_PREFERENCE_COLOR, LOW_PREFERENCE_COLOR
+      ];
       const highFill = styleColors[0];
       const lowFill = styleColors[1];
 
@@ -256,14 +258,18 @@
       ? ["UTFORSKA", "LEDA", "LEVERERA", "KRITISKT GRANSKA"]
       : ["EXPLORING", "DIRECTING", "DELIVERING", "CRITIQUING"];
     const positions = [
-      [250, 68], [650, 68], [650, 828], [250, 828]
+      [190, 120, "start"],
+      [710, 120, "end"],
+      [710, 770, "end"],
+      [190, 770, "start"]
     ];
     quadrants.forEach(function (text, index) {
       labelLayer.appendChild(node("text", {
         x: positions[index][0], y: positions[index][1],
-        "text-anchor": "middle",
-        "font-size": 19, "font-weight": 850, "letter-spacing": 0.5,
-        fill: QUADRANT_COLOR
+        "text-anchor": positions[index][2],
+        "font-size": 16, "font-weight": 800,
+        "font-family": "Inter, system-ui, sans-serif",
+        fill: QUADRANT_COLORS[index]
       }, text));
     });
     svg.appendChild(labelLayer);
