@@ -355,7 +355,12 @@ def _build_leadership_chart_svg(
             continue
         _score, rounded_score = result
         sector_radius = plot_radius * rounded_score / 5
-        if team_style_pie_slices:
+        if team_summary_chart:
+            angle_start = -135 + angle_offset + index * 45
+            sector_path = radial_sector(
+                angle_start, angle_start + 45, sector_radius
+            )
+        elif team_style_pie_slices:
             sector_path = petal_path(
                 index,
                 sector_radius,
@@ -365,11 +370,16 @@ def _build_leadership_chart_svg(
             )
         else:
             sector_path = petal_path(index, sector_radius)
+        petal_stroke = "none" if team_summary_chart else "#fff"
+        petal_stroke_width = (
+            "0" if team_summary_chart
+            else ("1.1" if team_style_pie_slices else "2.2")
+        )
         parts.append(
             f'<path class="leadership-wheel__petal" '
             f'd="{sector_path}" '
             f'fill="{quadrant_colors[quadrant_index]}" '
-            f'stroke="#fff" stroke-width="{1.1 if team_style_pie_slices else 2.2}" '
+            f'stroke="{petal_stroke}" stroke-width="{petal_stroke_width}" '
             f'stroke-linejoin="round"/>'
         )
 
@@ -420,8 +430,8 @@ def _build_leadership_chart_svg(
             badge_color = team_score_colors[index // 2]
             parts.append(
                 f'<rect class="leadership-wheel__score-badge" '
-                f'x="{fmt(score_x - 22)}" y="{fmt(score_y - 13)}" '
-                'width="44" height="26" rx="13" '
+                f'x="{fmt(score_x - 19)}" y="{fmt(score_y - 11)}" '
+                'width="38" height="22" rx="11" '
                 f'fill="#fff" stroke="{badge_color}" stroke-width="1.5"/>'
             )
             score_class = "leadership-wheel__score leadership-wheel__score--team-summary"
