@@ -838,20 +838,39 @@
   font-size: clamp(1.35rem, 2vw, 1.65rem);
   line-height: 1.25;
 }
-.team-insight-copy { width: 100%; margin-top: 0.9rem; color: #433c38; line-height: 1.65; white-space: pre-line; }
-.team-insight-content-section h4 { margin: 0 0 0.75rem; color: #342e2d; font-size: 0.92rem; font-weight: 750; }
-.team-insight-copy__paragraph { margin: 0 0 0.9rem; }
+.team-insight-copy { width: 100%; margin-top: 0.9rem; color: #433c38; line-height: 1.65; }
+.team-insight-content-section h4 { margin: 0 0 0.8rem; color: #342e2d; font-size: 1rem; font-weight: 760; }
+.team-insight-copy__paragraph { margin: 0 0 0.75rem; }
 .team-insight-copy__paragraph:last-child { margin-bottom: 0; }
+.team-insight-team-intro { margin-bottom: 1rem; padding: 0.9rem 1rem; border: 1px solid #eee8e4; border-radius: 12px; background: #fcfbfa; color: #514a46; }
+.team-insight-team-intro .team-insight-copy__paragraph { margin: 0; }
+.team-insight-topic-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+.team-insight-topic-card { min-width: 0; padding: 1rem; border: 1px solid #eee8e4; border-radius: 13px; background: #fff; }
+.team-insight-topic-card h5 { display: flex; align-items: flex-start; gap: 0.6rem; margin: 0 0 0.65rem; color: #342e2d; font-size: 0.88rem; font-weight: 740; line-height: 1.4; }
+.team-insight-topic-number { display: inline-grid; width: 1.45rem; height: 1.45rem; flex: 0 0 1.45rem; place-items: center; border-radius: 50%; background: #f7eeeb; color: var(--talena-coral-strong, #a9554b); font-size: 0.7rem; font-weight: 750; }
+.team-insight-topic-card .team-insight-copy__paragraph { color: #514a46; font-size: 0.84rem; line-height: 1.65; }
+.team-insight-list { margin: 0 0 0.75rem; padding-left: 1.25rem; color: #514a46; font-size: 0.84rem; }
+.team-insight-list li { margin: 0.3rem 0; padding-left: 0.15rem; }
 .team-insight-content-section--individuals { display: grid; gap: 0.65rem; margin-top: 1.5rem; padding-top: 1.1rem; border-top: 1px solid #eee8e4; }
-.talena-team-page .team-insight-person { border-radius: 11px; background: #fcfbfa; }
+.talena-team-page .team-insight-person { border-radius: 12px; background: #fcfbfa; }
 .talena-team-page .team-insight-person[open] { border-color: #ded8d4; box-shadow: none; }
-.talena-team-page .team-insight-person > summary { padding: 0.65rem 0.8rem; }
-.talena-team-page .team-insight-person .team-person-badge { width: 28px; height: 28px; border-color: #e8e2de; background: #f3efed; color: #746c68; font-size: 0.62rem; }
-.talena-team-page .team-insight-person .team-member-profile-action { color: #746c68; font-size: 0.6rem; }
-.talena-team-page .team-insight-person .team-guide-chevron { width: 24px; height: 24px; background: transparent; font-size: 0.8rem; }
-.team-insight-person__content { padding: 0.9rem 1rem 1rem; border-top: 1px solid var(--talena-border); }
-.team-insight-person__content .team-insight-copy__paragraph { margin-bottom: 0.75rem; }
-.team-insight-person__content .team-insight-copy__paragraph:last-child { margin-bottom: 0; }
+.talena-team-page .team-insight-person > summary { padding: 0.78rem 0.9rem; }
+.talena-team-page .team-insight-person .team-person-badge { width: 30px; height: 30px; border-color: #e8e2de; background: #f3efed; color: #746c68; font-size: 0.68rem; }
+.talena-team-page .team-insight-person .team-member-profile-name { color: #342e2d; font-size: 0.84rem; font-weight: 700; }
+.talena-team-page .team-insight-person .team-member-profile-action { color: #746c68; font-size: 0.66rem; }
+.talena-team-page .team-insight-person .team-guide-chevron { width: 26px; height: 26px; background: transparent; font-size: 0.85rem; }
+.team-insight-person__content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; padding: 0.9rem; border-top: 1px solid var(--talena-border); }
+.team-insight-person-topic { min-width: 0; padding: 0.85rem; border: 1px solid #eee8e4; border-radius: 11px; background: #fff; }
+.team-insight-person-topic h5 { margin: 0 0 0.45rem; color: #74635e; font-size: 0.73rem; font-weight: 750; }
+.team-insight-person-topic .team-insight-copy__paragraph { margin-bottom: 0.55rem; color: #514a46; font-size: 0.82rem; line-height: 1.6; }
+.team-insight-person-topic .team-insight-copy__paragraph:last-child { margin-bottom: 0; }
+
+@media (max-width: 760px) {
+  .team-insight-topic-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 575.98px) {
+  .team-insight-person__content { grid-template-columns: minmax(0, 1fr); }
+}
 
 @media (max-width: 575.98px) {
   .team-wizard-steps { gap: 0.45rem; }
