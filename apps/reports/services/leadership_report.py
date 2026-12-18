@@ -359,7 +359,7 @@ def _build_leadership_chart_svg(
             sector_path = petal_path(
                 index,
                 sector_radius,
-                gap_degrees=1.75,
+                gap_degrees=2.5,
                 shoulder_inset=14.0,
                 corner_radius=14.0,
             )
