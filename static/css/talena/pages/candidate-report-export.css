@@ -1738,3 +1738,23 @@
   border-color:#b9bdc4; background:#f7f8f9;
 }
 
+
+
+/* Communication styles PDF: use the same clean page canvas as the other
+   standalone report exports, without the screen panel's outer frame/inset. */
+.talena-candidate-pdf-stage[data-candidate-pdf-report="communication-styles-report"]
+  .talena-candidate-pdf-body.candidate-insight-page {
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  padding:0 !important;
+}
+.talena-candidate-pdf-stage[data-candidate-pdf-report="communication-styles-report"]
+  .candidate-insights-subworkspace__panels {
+  padding:0 !important;
+}
+/* The export already adds the report title above the cloned content. */
+.talena-candidate-pdf-stage[data-candidate-pdf-report="communication-styles-report"]
+  .communication-styles-report__header {
+  display:none !important;
+}
