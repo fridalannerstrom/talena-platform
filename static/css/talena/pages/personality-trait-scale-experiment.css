@@ -875,3 +875,28 @@ html[lang^="sv"] .process-page .personality-graph__axis span:nth-child(2)::befor
   padding-left: .6rem !important;
   border-left: 0 !important;
 }
+
+/* Make all personality and indicator scales use the overview's three-state
+   treatment: neutral track, softer midpoint-to-score path, solid score marker. */
+.process-page #personality-detailed-view .personality-profile-section .personality-graph__segment:not(.personality-graph__segment--filled):not(.personality-graph__segment--selected),
+.process-page #personality-detailed-view .personality-profile-section .personality-indicator-scale__segment:not(.personality-indicator-scale__segment--filled):not(.personality-indicator-scale__segment--selected),
+.process-page #personality-quick-view .personality-quick-section .personality-quick-scale__segment:not(.personality-quick-scale__segment--filled):not(.personality-quick-scale__segment--selected) {
+  background: #e8e7e5 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+.process-page #personality-detailed-view .personality-profile-section .personality-graph__segment--filled:not(.personality-graph__segment--selected),
+.process-page #personality-detailed-view .personality-profile-section .personality-indicator-scale__segment--filled:not(.personality-indicator-scale__segment--selected),
+.process-page #personality-quick-view .personality-quick-section .personality-quick-scale__segment--filled:not(.personality-quick-scale__segment--selected) {
+  background: var(--personality-area-fill, #dc9d94) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+.process-page #personality-detailed-view .personality-profile-section .personality-graph__segment--selected,
+.process-page #personality-detailed-view .personality-profile-section .personality-indicator-scale__segment--selected,
+.process-page #personality-quick-view .personality-quick-section .personality-quick-scale__segment--selected {
+  background: var(--personality-area-accent, #b85d53) !important;
+  background-image: none !important;
+}
