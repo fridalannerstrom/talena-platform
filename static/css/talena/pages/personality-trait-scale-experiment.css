@@ -39,13 +39,13 @@
 .process-page .personality-quick-scale:has(.personality-quick-scale__segment--selected[data-score="8"]) .personality-quick-scale__segment:is([data-score="6"], [data-score="7"], [data-score="8"]),
 .process-page .personality-quick-scale:has(.personality-quick-scale__segment--selected[data-score="9"]) .personality-quick-scale__segment:is([data-score="6"], [data-score="7"], [data-score="8"], [data-score="9"]),
 .process-page .personality-quick-scale:has(.personality-quick-scale__segment--selected[data-score="10"]) .personality-quick-scale__segment:is([data-score="6"], [data-score="7"], [data-score="8"], [data-score="9"], [data-score="10"]) {
-  background: #ff8a7d !important;
+  background: var(--personality-area-fill, #ff8a7d) !important;
 }
 
 .process-page .personality-quick-scale__segment--selected {
   position: relative;
   height: 12px !important;
-  background: #f25549 !important;
+  background: var(--personality-area-accent, #f25549) !important;
   box-shadow:
     0 0 0 2px #fff,
     0 0 0 3px rgba(242, 85, 73, 0.38) !important;
@@ -151,14 +151,14 @@ html[lang^="sv"] .process-page .personality-quick-scale__labels span:nth-child(2
 }
 
 .process-page .response-style-scale__side .response-style-scale__segment.response-style-scale__segment--filled {
-  background: #ff8a7d !important;
+  background: var(--personality-area-fill, #ff8a7d) !important;
 }
 
 .process-page .response-style-scale__segment--filled:not(:has(+ .response-style-scale__segment--filled)) {
   position: relative;
   height: 11px !important;
   margin-top: -0.5px;
-  background: #f25549 !important;
+  background: var(--personality-area-accent, #f25549) !important;
   box-shadow:
     0 0 0 2px #fff,
     0 0 0 3px rgba(242, 85, 73, 0.38) !important;
@@ -300,13 +300,13 @@ html[lang^="sv"] .process-page .response-style-scale__label--center::before {
 }
 
 .process-page .personality-indicator-scale__side .personality-indicator-scale__segment.personality-indicator-scale__segment--filled {
-  background: #ff8a7d !important;
+  background: var(--personality-area-fill, #ff8a7d) !important;
 }
 
 .process-page .personality-indicator-scale__segment--selected {
   position: relative;
   height: 12px !important;
-  background: #f25549 !important;
+  background: var(--personality-area-accent, #f25549) !important;
   box-shadow:
     0 0 0 2px #fff,
     0 0 0 3px rgba(242, 85, 73, 0.38) !important;
@@ -532,10 +532,10 @@ html[lang^="sv"] .process-page .personality-graph__axis span:nth-child(2)::befor
   background: rgba(255, 111, 97, 0.25) !important;
 }
 .process-page .personality-graph__segment--filled[data-score] {
-  background: var(--talena-chart-accent-soft, #ffb4a9) !important;
+  background: var(--personality-area-fill, var(--talena-chart-accent-soft, #ffb4a9)) !important;
 }
 .process-page .personality-graph__segment--selected[data-score] {
-  background: var(--talena-chart-accent, #ff6f61) !important;
+  background: var(--personality-area-accent, var(--talena-chart-accent, #ff6f61)) !important;
 }
 .process-page .personality-graph__center-line {
   position: absolute;
@@ -737,4 +737,68 @@ html[lang^="sv"] .process-page .personality-graph__axis span:nth-child(2)::befor
   .process-page #personality-detailed-view .personality-indicator-row {
     padding:.45rem 0 !important;
   }
+}
+
+
+/* Ticket 579: use the same three area colours in each personality profile
+   view. Light tints identify the section; solid accents mark the result. */
+.process-page .personality-profile-section--area-1,
+.process-page .personality-quick-section--area-1,
+.process-page .personality-overview-group--area-1 {
+  --personality-area-accent: #b85d53;
+  --personality-area-fill: #e6b1aa;
+  --personality-area-tint: #f8e9e6;
+}
+.process-page .personality-profile-section--area-2,
+.process-page .personality-quick-section--area-2,
+.process-page .personality-overview-group--area-2 {
+  --personality-area-accent: #5c8271;
+  --personality-area-fill: #b8cfc4;
+  --personality-area-tint: #e8f0ec;
+}
+.process-page .personality-profile-section--area-3,
+.process-page .personality-quick-section--area-3,
+.process-page .personality-overview-group--area-3 {
+  --personality-area-accent: #997541;
+  --personality-area-fill: #d7c09a;
+  --personality-area-tint: #f3ecdf;
+}
+
+.process-page .personality-profile-section--area-1 .personality-profile-section__header,
+.process-page .personality-quick-section--area-1 .personality-quick-section__header,
+.process-page .personality-overview-group--area-1 .personality-overview-group__title,
+.process-page .personality-profile-section--area-2 .personality-profile-section__header,
+.process-page .personality-quick-section--area-2 .personality-quick-section__header,
+.process-page .personality-overview-group--area-2 .personality-overview-group__title,
+.process-page .personality-profile-section--area-3 .personality-profile-section__header,
+.process-page .personality-quick-section--area-3 .personality-quick-section__header,
+.process-page .personality-overview-group--area-3 .personality-overview-group__title {
+  padding-left: 0.9rem !important;
+  border-left: 4px solid var(--personality-area-accent) !important;
+  border-bottom-color: var(--personality-area-accent) !important;
+  background: var(--personality-area-tint) !important;
+}
+
+.process-page .personality-profile-section--area-1 .personality-graph__segment--selected,
+.process-page .personality-quick-section--area-1 .personality-quick-scale__segment--selected,
+.process-page .personality-overview-group--area-1 .personality-overview-item__segment--selected,
+.process-page .personality-profile-section--area-2 .personality-graph__segment--selected,
+.process-page .personality-quick-section--area-2 .personality-quick-scale__segment--selected,
+.process-page .personality-overview-group--area-2 .personality-overview-item__segment--selected,
+.process-page .personality-profile-section--area-3 .personality-graph__segment--selected,
+.process-page .personality-quick-section--area-3 .personality-quick-scale__segment--selected,
+.process-page .personality-overview-group--area-3 .personality-overview-item__segment--selected {
+  background: var(--personality-area-accent) !important;
+}
+
+.process-page .personality-profile-section--area-1 .personality-graph__segment--filled,
+.process-page .personality-quick-section--area-1 .personality-quick-scale__segment--filled,
+.process-page .personality-overview-group--area-1 .personality-overview-item__segment--filled:not(.personality-overview-item__segment--selected),
+.process-page .personality-profile-section--area-2 .personality-graph__segment--filled,
+.process-page .personality-quick-section--area-2 .personality-quick-scale__segment--filled,
+.process-page .personality-overview-group--area-2 .personality-overview-item__segment--filled:not(.personality-overview-item__segment--selected),
+.process-page .personality-profile-section--area-3 .personality-graph__segment--filled,
+.process-page .personality-quick-section--area-3 .personality-quick-scale__segment--filled,
+.process-page .personality-overview-group--area-3 .personality-overview-item__segment--filled:not(.personality-overview-item__segment--selected) {
+  background: var(--personality-area-fill) !important;
 }
