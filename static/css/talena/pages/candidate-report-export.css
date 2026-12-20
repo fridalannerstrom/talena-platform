@@ -1814,6 +1814,10 @@
   .personality-quick-view .personality-quick-scale__segment.talena-personality-pdf-selected,
 .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"]
   .personality-overview-chart--segmented .personality-overview-item__segment--selected {
+  height:10px !important;
+  box-sizing:border-box !important;
+  border:2px solid #fff !important;
+  border-radius:999px !important;
   box-shadow:none !important;
   outline:1px solid var(--personality-area-accent, #b85d53) !important;
   outline-offset:1px !important;
