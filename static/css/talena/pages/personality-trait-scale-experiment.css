@@ -746,21 +746,21 @@ html[lang^="sv"] .process-page .personality-graph__axis span:nth-child(2)::befor
 .process-page .personality-quick-section--area-1,
 .process-page .personality-overview-group--area-1 {
   --personality-area-accent: #b85d53;
-  --personality-area-fill: #e6b1aa;
+  --personality-area-fill: #dc9d94;
   --personality-area-tint: #f8e9e6;
 }
 .process-page .personality-profile-section--area-2,
 .process-page .personality-quick-section--area-2,
 .process-page .personality-overview-group--area-2 {
   --personality-area-accent: #5c8271;
-  --personality-area-fill: #b8cfc4;
+  --personality-area-fill: #a9c5b8;
   --personality-area-tint: #e8f0ec;
 }
 .process-page .personality-profile-section--area-3,
 .process-page .personality-quick-section--area-3,
 .process-page .personality-overview-group--area-3 {
   --personality-area-accent: #997541;
-  --personality-area-fill: #d7c09a;
+  --personality-area-fill: #ceb482;
   --personality-area-tint: #f3ecdf;
 }
 
@@ -811,7 +811,7 @@ html[lang^="sv"] .process-page .personality-graph__axis span:nth-child(2)::befor
   filter: none !important;
 }
 .process-page .personality-overview-chart--segmented .personality-overview-item__segment--filled:not(.personality-overview-item__segment--selected) {
-  background: var(--personality-area-fill, #e6b1aa) !important;
+  background: var(--personality-area-fill, #dc9d94) !important;
   background-image: none !important;
   box-shadow: none !important;
   filter: none !important;
