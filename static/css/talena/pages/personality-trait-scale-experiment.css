@@ -900,3 +900,8 @@ html[lang^="sv"] .process-page .personality-graph__axis span:nth-child(2)::befor
   background: var(--personality-area-accent, #b85d53) !important;
   background-image: none !important;
 }
+
+/* The section's inherited top inset was leaving an empty band above group titles. */
+.process-page #personality-detailed-view .personality-profile-section {
+  padding-top: 0 !important;
+}
