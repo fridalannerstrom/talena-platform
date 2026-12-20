@@ -878,8 +878,8 @@ class ReportUi441Tests(SimpleTestCase):
                     [(q.attrib["x"], q.attrib["y"], q.attrib["text-anchor"])
                      for q in quadrants],
                     [
-                        ("70", "95", "start"), ("830", "95", "end"),
-                        ("830", "745", "end"), ("70", "745", "start"),
+                        ("190", "120", "start"), ("710", "120", "end"),
+                        ("710", "700", "end"), ("190", "700", "start"),
                     ],
                 )
                 self.assertEqual(
@@ -892,8 +892,9 @@ class ReportUi441Tests(SimpleTestCase):
                     {(line.attrib["x2"], line.attrib["y2"])
                      for line in svg.findall(f".//{svg_ns}line")},
                     {
-                        ("205", "390"), ("450", "145"),
-                        ("695", "390"), ("450", "635"),
+                        ("161", "390"), ("246", "186"), ("450", "101"),
+                        ("654", "186"), ("739", "390"), ("654", "594"),
+                        ("450", "679"), ("246", "594"),
                     },
                 )
                 # Connector/Catalyst NW, Director/Energiser NE,
