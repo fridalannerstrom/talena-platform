@@ -1759,3 +1759,42 @@
   .communication-styles-report__header {
   display:none !important;
 }
+
+/* Personality detailed and quick exports share the overview's neutral track,
+   area-tinted path from the midpoint, and solid area-colour marker. */
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
+  .personality-profile-section .personality-graph__segment:not(.personality-graph__segment--filled):not(.personality-graph__segment--selected),
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
+  .personality-profile-section .personality-indicator-scale__segment:not(.personality-indicator-scale__segment--filled):not(.personality-indicator-scale__segment--selected) {
+  background:#e8e7e5 !important;
+  background-image:none !important;
+  box-shadow:none !important;
+  filter:none !important;
+}
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
+  .personality-profile-section .personality-graph__segment--filled:not(.personality-graph__segment--selected),
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
+  .personality-profile-section .personality-indicator-scale__segment--filled:not(.personality-indicator-scale__segment--selected),
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
+  .personality-quick-view .personality-quick-scale__segment.talena-personality-pdf-path {
+  background:var(--personality-area-fill, #dc9d94) !important;
+  background-image:none !important;
+  box-shadow:none !important;
+  filter:none !important;
+}
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
+  .personality-profile-section .personality-graph__segment--selected,
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
+  .personality-profile-section .personality-indicator-scale__segment--selected,
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
+  .personality-quick-view .personality-quick-scale__segment.talena-personality-pdf-selected {
+  background:var(--personality-area-accent, #b85d53) !important;
+  background-image:none !important;
+}
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
+  .personality-quick-view .personality-quick-scale__segment:not(.talena-personality-pdf-path):not(.talena-personality-pdf-selected) {
+  background:#e8e7e5 !important;
+  background-image:none !important;
+  box-shadow:none !important;
+  filter:none !important;
+}
