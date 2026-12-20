@@ -159,6 +159,131 @@ def _included_traits(
     }
 
 
+def render_personality_sten_inventory(
+    items: Iterable[dict[str, Any]] | None,
+    *,
+    language_code: str = "en",
+) -> str:
+    """
+    Render a fixed, name-bound inventory of every parent trait and indicator.
+
+    Unlike the interpretation evidence builder, this includes explicit missing
+    slots. Missing rows or invalid STEN values therefore cannot shift a score
+    onto a neighbouring trait.
+    """
+    language_code = normalize_ai_language(language_code)
+    parent_scores: dict[str, int | None] = {}
+    indicator_scores: dict[str, int | None] = {}
+    recognised = 0
+    unmatched = 0
+
+    for item in items or []:
+        if not isinstance(item, dict):
+            continue
+
+        source_name = _row_name(item)
+        if not source_name:
+            unmatched += 1
+            continue
+
+        parent_name = canonical_parent_trait_name(source_name)
+        if parent_name:
+            parent_scores[parent_name] = _row_sten(item)
+            recognised += 1
+            continue
+
+        indicator_name = canonical_indicator_name(source_name)
+        if indicator_name:
+            indicator_scores[indicator_name] = _row_sten(item)
+            recognised += 1
+        else:
+            unmatched += 1
+
+    if not recognised:
+        return ""
+
+    def format_score(score: int | None) -> str:
+        return f"STEN {score}/10" if score is not None else "MISSING"
+
+    parent_heading = "PARENT TRAITS (18 expected)"
+    indicator_heading = "INDICATORS (54 expected)"
+    lines = [
+        "PERSONALITY STEN SCORE INVENTORY",
+        "Each value is attached to its named trait or indicator. MISSING means "
+        "no valid score was supplied for that exact item.",
+        "",
+        parent_heading,
+    ]
+
+    for section in TRAIT_AND_INDICATOR_PROFILE.get("sections", []):
+        for trait in section.get("traits", []):
+            trait_name = canonical_parent_trait_name(trait.get("trait_name"))
+            if not trait_name:
+                continue
+
+            trait_content = TRAIT_PROFILE_CONTENT.get(trait_name) or {}
+            trait_label = _localised_label(
+                trait_content,
+                trait_name,
+                language_code,
+            )
+            lines.append(
+                f"- {trait_label}: "
+                f"{format_score(parent_scores.get(trait_name))}"
+            )
+
+    lines.extend(["", indicator_heading])
+    for section in TRAIT_AND_INDICATOR_PROFILE.get("sections", []):
+        for trait in section.get("traits", []):
+            parent_name = canonical_parent_trait_name(trait.get("trait_name"))
+            if not parent_name:
+                continue
+
+            parent_content = TRAIT_PROFILE_CONTENT.get(parent_name) or {}
+            parent_label = _localised_label(
+                parent_content,
+                parent_name,
+                language_code,
+            )
+            for raw_indicator_name in trait.get("indicators", []):
+                indicator_name = canonical_indicator_name(raw_indicator_name)
+                if not indicator_name:
+                    continue
+
+                indicator_content = (
+                    INDICATOR_PROFILE_CONTENT.get(indicator_name) or {}
+                )
+                indicator_label = _localised_label(
+                    indicator_content,
+                    indicator_name,
+                    language_code,
+                )
+                lines.append(
+                    f"- {parent_label} > {indicator_label}: "
+                    f"{format_score(indicator_scores.get(indicator_name))}"
+                )
+
+    if unmatched:
+        lines.extend([
+            "",
+            f"UNMAPPED PERSONALITY ROWS: {unmatched}. "
+            "These rows were not assigned to a trait or indicator.",
+        ])
+
+    return "\n".join(lines)
+
+
+def build_owner_personality_sten_inventory_text(
+    owner,
+    *,
+    language_code: str = "en",
+) -> str:
+    return render_personality_sten_inventory(
+        extract_owner_personality_results(owner),
+        language_code=language_code,
+    )
+
+
 # ---------------------------------------------------------------------------
 # Shared candidate-specific evidence
 # ---------------------------------------------------------------------------
