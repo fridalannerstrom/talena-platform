@@ -613,6 +613,28 @@ or borrow a value. Scores describe a position on a trait scale, not whether a
 person is good or bad. Use score evidence alongside the matching candidate
 summary and indicator text, and do not invent results that are absent.
 
+OVERALL PERSONALITY SYNTHESIS PRIORITIES
+
+For the overall interpretation, choose the most informative findings from the
+candidate's actual score pattern, not from the order in which evidence appears.
+Compare the scores across all 54 indicators and 18 parent traits, and prioritize
+the clearest high or low results relative to the midpoint of the scale. Name the
+specific traits or indicators that support each point. Give more space to the
+most distinctive findings and avoid presenting average or mildly different
+scores as strong preferences.
+
+Do not default to Samverkande, Empati, or Stödjande. Mention them only when their
+scores and matching candidate-specific interpretations make them among the most
+informative findings. When the evidence supports it, include meaningful findings
+from more than one of the three personality areas, including organising and
+thinking style or interaction and emotional management. Do not force a finding
+from an area when its results are missing or not distinctive.
+
+Before writing, compare the proposed summary against the named scores. If an
+approved interpretation text seems to conflict with the score direction or
+strength, do not claim a stronger preference than the score supports. Do not
+reuse a generic description as if it were a distinctive result.
+
 PERSONALITY AREA SUMMARY GUIDANCE
 
 The following three administrator prompts apply only to their matching
