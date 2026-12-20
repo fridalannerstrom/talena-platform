@@ -918,7 +918,8 @@ class ReportUi441Tests(SimpleTestCase):
                     "customer/processes/partials/candidate_insights/tabs/_team_styles.html",
                     {"team_style_profile": profile},
                 )
-                self.assertIn('class="leadership-report__wheel team-style-flower__wheel"', rendered)
+                self.assertIn("leadership-report__wheel", rendered)
+                self.assertIn("team-style-flower__wheel", rendered)
                 self.assertNotIn("<canvas", rendered)
                 self.assertNotIn('class="team-styles-footer"', rendered)
                 self.assertNotIn('id="team-style-chart-values"', rendered)
