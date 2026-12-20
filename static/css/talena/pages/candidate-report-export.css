@@ -606,11 +606,11 @@
   background:var(--overview-brand-tint-11, rgba(255,111,97,.11)) !important;
 }
 .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .personality-overview-chart--segmented .personality-overview-item__segment--selected {
-  background:var(--overview-brand-primary, #FF6F61) !important;
+  background:var(--personality-area-accent, var(--overview-brand-primary, #FF6F61)) !important;
   box-shadow:0 0 0 1px #fff,0 0 0 2px var(--overview-brand-tint-18, rgba(207,89,80,.18)) !important;
 }
 .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .personality-overview-chart--segmented .personality-overview-item__segment--filled:not(.personality-overview-item__segment--selected) {
-  background:var(--overview-brand-primary, #FF6F61) !important;
+  background:var(--personality-area-fill, var(--overview-brand-primary, #FF6F61)) !important;
 }
 .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-comparison-marker {
   box-shadow:0 0 0 1px var(--overview-brand-tint-24, rgba(207,89,80,.24)) !important;
