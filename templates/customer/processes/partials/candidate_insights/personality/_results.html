@@ -512,6 +512,9 @@
                     class="
                       personality-quick-scale__segment
 
+                      {% if segment.filled_toward_midpoint %}
+                        personality-quick-scale__segment--filled
+                      {% endif %}
                       {% if segment.selected %}
                         personality-quick-scale__segment--selected
                       {% endif %}
