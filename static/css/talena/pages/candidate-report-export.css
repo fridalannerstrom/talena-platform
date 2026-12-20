@@ -601,7 +601,7 @@
   filter:none !important;
 }
 .talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .personality-overview-chart--segmented .personality-overview-item__segment--filled:not(.personality-overview-item__segment--selected) {
-  background:var(--personality-area-fill, #e6b1aa) !important;
+  background:var(--personality-area-fill, #dc9d94) !important;
   background-image:none !important;
   box-shadow:none !important;
   filter:none !important;
