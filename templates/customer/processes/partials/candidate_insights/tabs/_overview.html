@@ -40,6 +40,7 @@
                   <div class="personality-overview-chart__header">
                     <div class="personality-overview-chart__heading-row">
                       <div>
+                        <span class="personality-overview-chart__eyebrow">{% if LANGUAGE_CODE|slice:":2" == "sv" %}PERSONLIGHET{% else %}PERSONALITY{% endif %}</span>
                         <h4 id="candidatePersonalityOverviewTitle" class="personality-overview-chart__title">
                           {% if LANGUAGE_CODE|slice:":2" == "sv" %}Personlighet i korthet{% else %}Personality at a glance{% endif %}
                         </h4>
