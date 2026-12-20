@@ -210,7 +210,9 @@ vm.runInNewContext(code,{document,window,Blob,
   const stylesEnd='/* Färdighet · Resultat: A4 layout';
   const personalityStart='/* Personality interview questions PDF:';
   const motivationBlock=css.slice(css.indexOf(stylesStart),css.indexOf(stylesEnd));
-  const personalityBlock=css.slice(css.indexOf(personalityStart));
+  const personalityOffset=css.indexOf(personalityStart);
+  const personalityEnd=css.indexOf("/* #100: Overall picture",personalityOffset);
+  const personalityBlock=css.slice(personalityOffset,personalityEnd);
   const normalizedMotivation=motivationBlock
     .replaceAll('motivation-questions','personality-questions')
     .replace('Motivation interview questions PDF','Personality interview questions PDF')
