@@ -480,9 +480,9 @@
       clone.querySelectorAll(".personality-graph__segment").forEach((segment, index) => {
         const score = Number(segment.getAttribute("data-score")) || index + 1;
         if (segment.classList.contains("personality-graph__segment--selected")) {
-          setBackground(segment, "var(--talena-chart-accent)");
+          setBackground(segment, "var(--personality-area-accent, var(--talena-chart-accent))");
         } else if (segment.classList.contains("personality-graph__segment--filled")) {
-          setBackground(segment, "var(--talena-chart-accent-fill)");
+          setBackground(segment, "var(--personality-area-fill, var(--talena-chart-accent-fill))");
         } else if (score === 1 || score === 10) {
           setBackground(segment, "var(--talena-chart-accent-tint-30)");
         } else if (score === 2 || score === 9) {
@@ -494,9 +494,9 @@
       clone.querySelectorAll(".personality-indicator-scale__side").forEach(side => {
         [...side.querySelectorAll(".personality-indicator-scale__segment")].forEach((segment, index) => {
           if (segment.classList.contains("personality-indicator-scale__segment--selected")) {
-            setBackground(segment, "var(--talena-chart-accent)");
+            setBackground(segment, "var(--personality-area-accent, var(--talena-chart-accent))");
           } else if (segment.classList.contains("personality-indicator-scale__segment--filled")) {
-            setBackground(segment, "var(--talena-chart-accent-fill)");
+            setBackground(segment, "var(--personality-area-fill, var(--talena-chart-accent-fill))");
           } else if (index === 0 || index === 4) {
             setBackground(segment, "var(--talena-chart-accent-tint-30)");
           } else if (index === 1 || index === 3) {
