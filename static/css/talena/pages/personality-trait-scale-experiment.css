@@ -911,6 +911,7 @@ html[lang^="sv"] .process-page .personality-graph__axis span:nth-child(2)::befor
 .process-page #personality-detailed-view .personality-profile-section .personality-indicator-scale__segment--selected,
 .process-page #personality-quick-view .personality-quick-section .personality-quick-scale__segment--selected,
 .process-page .personality-overview-chart--segmented .personality-overview-item__segment--selected {
-  box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--personality-area-accent, #b85d53) !important;
-  outline-color: var(--personality-area-accent, #b85d53) !important;
+  box-shadow: none !important;
+  outline: 1px solid var(--personality-area-accent, #b85d53) !important;
+  outline-offset: 1px !important;
 }
