@@ -866,3 +866,12 @@ html[lang^="sv"] .process-page .personality-graph__axis span:nth-child(2)::befor
   text-align: center;
   text-wrap: balance;
 }
+
+/* Keep overview area labels centred without the section divider. */
+.process-page .personality-overview-group--area-1 .personality-overview-group__title,
+.process-page .personality-overview-group--area-2 .personality-overview-group__title,
+.process-page .personality-overview-group--area-3 .personality-overview-group__title {
+  justify-content: center !important;
+  padding-left: .6rem !important;
+  border-left: 0 !important;
+}
