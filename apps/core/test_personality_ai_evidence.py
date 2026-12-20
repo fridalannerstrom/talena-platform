@@ -7,6 +7,7 @@ from apps.core.ai.personality_ai_evidence import (
     build_personality_ai_evidence,
     build_personality_ai_evidence_text,
     canonical_parent_trait_name,
+    render_personality_sten_inventory,
 )
 from apps.reports.libraries.personality.builder import (
     get_localized_text,
@@ -162,6 +163,38 @@ class PersonalityAIEvidenceTests(SimpleTestCase):
         self.assertEqual(evidence[0]["name"], "Cooperative")
         self.assertEqual(len(evidence[0]["indicators"]), 3)
         self.assertTrue(evidence[0]["summary"])
+
+    def test_sten_inventory_covers_all_items_and_preserves_extreme_values(self):
+        inventory = render_personality_sten_inventory(
+            [
+                {"name": "Cooperative", "sten": 10},
+                {"name": "Teamwork", "sten": 1},
+                {"name": "Analytical", "sten": 1},
+            ],
+            language_code="en",
+        )
+
+        parent_block = inventory.split(
+            "PARENT TRAITS (18 expected)", 1
+        )[1].split("INDICATORS (54 expected)", 1)[0]
+        indicator_block = inventory.split("INDICATORS (54 expected)", 1)[1]
+        parent_rows = [
+            line for line in parent_block.splitlines()
+            if line.startswith("- ")
+        ]
+        indicator_rows = [
+            line for line in indicator_block.splitlines()
+            if line.startswith("- ")
+        ]
+
+        self.assertEqual(len(parent_rows), 18)
+        self.assertEqual(len(indicator_rows), 54)
+        self.assertIn("- Cooperative: STEN 10/10", parent_rows)
+        self.assertIn("- Cooperative > Sensitivity: MISSING", indicator_rows)
+        self.assertIn("- Cooperative > Teamwork: STEN 1/10", indicator_rows)
+        self.assertIn("- Analytical: STEN 1/10", parent_rows)
+        self.assertIn("- Analytical > Data Focus: MISSING", indicator_rows)
+
 
     def test_rendered_contract_uses_result_summary_not_generic_poles(self):
         text = build_personality_ai_evidence_text(
