@@ -37,7 +37,7 @@
     interpretation: "AI-tolkning", questions: "Intervjufrågor",
     "candidate-reflection": "Kandidatens reflektioner",
     "team-report": "Individuell teamprofil",
-    "communication-styles-report": "Kommunikationsstilar i teamet",
+    "communication-styles-report": "Kommunikationsstilar",
     "leadership-report": "Ledarskapsrapport", "derailment-report": "Urspårningsrapport",
     "personality-detailed-results": "Personlighet · Karaktärsdrags- och indikatorprofil",
     "personality-quick-results": "Personlighet · Karaktärsdragsprofil",
@@ -53,7 +53,7 @@
     interpretation: "AI interpretation", questions: "Interview questions",
     "candidate-reflection": "Candidate reflections",
     "team-report": "Individual team profile",
-    "communication-styles-report": "Communication styles in the team",
+    "communication-styles-report": "Communication styles",
     "leadership-report": "Leadership report", "derailment-report": "Derailment report",
     "personality-detailed-results": "Personality · Trait and indicator profile",
     "personality-quick-results": "Personality · Trait profile",
@@ -98,7 +98,9 @@
     { id: "team-report", selector: "#reports-subpanel-team-report",
       ready: element => !!element.querySelector(".team-styles-section") },
     { id: "communication-styles-report", selector: "#reports-subpanel-communication-styles",
-      ready: element => !!element.querySelector(".communication-styles-report__list .communication-styles-report__card") },
+      ready: element => !!element.querySelector(
+        ".communication-styles-report__self-card, .communication-styles-report__other-card"
+      ) },
     { id: "leadership-report", selector: "#reports-subpanel-leadership-report",
       ready: element => !!element.querySelector(".leadership-report__score-overview") },
     { id: "derailment-report", selector: "#reports-subpanel-derailment-report",
