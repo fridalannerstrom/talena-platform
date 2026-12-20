@@ -425,8 +425,6 @@ def _build_leadership_chart_svg(
     )
 
     for index, (_quadrant_index, _competency) in enumerate(flattened[:8]):
-        if team_summary_chart:
-            continue
         result = scores_by_key.get(source_keys[index])
         if result is None:
             continue
