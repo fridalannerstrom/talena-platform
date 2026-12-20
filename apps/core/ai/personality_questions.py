@@ -109,8 +109,10 @@ def extract_personality_results(
     invitation,
 ) -> list[dict[str, Any]]:
     """
-    Extract personality traits from the candidate's Sova activities.
+    Extract personality results from the candidate's Sova activities.
 
+    Accept the same personality and trait activity names as the candidate
+    profile so the AI receives the results shown in the profile chart.
     Response-style competencies are excluded because they are handled
     separately in the Personality Profile.
     """
@@ -136,7 +138,7 @@ def extract_personality_results(
             for keyword in (
                 "personality",
                 "personlighet",
-                "personality profile",
+                "trait",
             )
         )
 
