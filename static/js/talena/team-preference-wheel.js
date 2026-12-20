@@ -8,9 +8,9 @@
   const CENTER = { x: 450, y: 445 };
   const ORDER = ["Catalyst", "Director", "Energiser", "Architect",
     "Harmoniser", "Analyst", "Auditor", "Connector"];
-  const QUADRANT_COLOR = "#353238";
-  const HIGH_PREFERENCE_COLOR = "#9dcfb2";
-  const LOW_PREFERENCE_COLOR = "#f19a83";
+  const QUADRANT_COLORS = ["#b85c52", "#9c5d58", "#567563", "#8c6b36"];
+  const HIGH_PREFERENCE_COLOR = "#a0baae";
+  const LOW_PREFERENCE_COLOR = "#ef978f";
   const STYLE_COLORS = {
     Catalyst: [HIGH_PREFERENCE_COLOR, LOW_PREFERENCE_COLOR],
     Connector: [HIGH_PREFERENCE_COLOR, LOW_PREFERENCE_COLOR],
@@ -182,41 +182,43 @@
 
     ORDER.forEach(function (style, index) {
       const angle = -112.5 + index * 45;
-      const start = -135 + index * 45 + 0.8;
-      const end = -90 + index * 45 - 0.8;
+      const start = -135 + index * 45 + 1.2;
+      const end = -90 + index * 45 - 1.2;
       const entry = byStyle.get(style) || {};
       const high = Array.isArray(entry.most) ? entry.most : [];
       const low = Array.isArray(entry.least) ? entry.least : [];
-      const styleColors = STYLE_COLORS[style] || ["#ef978f", "#f6d2ce"];
+      const styleColors = STYLE_COLORS[style] || [
+        HIGH_PREFERENCE_COLOR, LOW_PREFERENCE_COLOR
+      ];
       const highFill = styleColors[0];
       const lowFill = styleColors[1];
 
       const highSegment = node("path", {
-        d: sector(185, 283, start, end), fill: highFill,
+        d: sector(164, 283, start, end), fill: highFill,
         stroke: "#ffffff", "stroke-width": 1.5, "stroke-linejoin": "round",
         "data-team-wheel-sector": style, "data-wheel-preference": "most"
       });
       highSegment.appendChild(node("title", {},
         (labels[style] || style) + (swedish ? " · mest föredragen" : " · most preferred")));
       outer.appendChild(highSegment);
-      initialCluster(outer, high, 234, angle, "most", overflowLabel);
+      initialCluster(outer, high, 223, angle, "most", overflowLabel);
 
       const lowSegment = node("path", {
-        d: sector(88, 180, start, end), fill: lowFill,
+        d: sector(28, 153, start, end), fill: lowFill,
         stroke: "#ffffff", "stroke-width": 1.5, "stroke-linejoin": "round",
         "data-team-wheel-sector": style, "data-wheel-preference": "least"
       });
       lowSegment.appendChild(node("title", {},
         (labels[style] || style) + (swedish ? " · minst föredragen" : " · least preferred")));
       inner.appendChild(lowSegment);
-      initialCluster(inner, low, 133, angle, "least", overflowLabel);
+      initialCluster(inner, low, 90, angle, "least", overflowLabel);
 
       const p = point(323, angle);
       const cosine = Math.cos(angle * Math.PI / 180);
       const anchor = cosine > 0.62 ? "start" : cosine < -0.62 ? "end" : "middle";
       labelLayer.appendChild(node("text", {
         x: p.x, y: p.y + 4, "text-anchor": anchor,
-        fill: "#526071", "font-size": "12", "font-weight": "600"
+        fill: "#526071", "font-size": "15", "font-weight": "700"
       }, labels[style] || style));
     });
 
@@ -240,30 +242,25 @@
     });
     svg.appendChild(dividers);
     svg.appendChild(node("circle", {
-      cx: CENTER.x, cy: CENTER.y, r: 82,
-      fill: "#ffffff", stroke: "#E8E4E0", "stroke-width": 2
+      cx: CENTER.x, cy: CENTER.y, r: 19,
+      fill: "#ffffff", stroke: "#E8E4E0", "stroke-width": 1.5
     }));
-    svg.appendChild(node("text", {
-      x: CENTER.x, y: CENTER.y - 24, "text-anchor": "middle",
-      "font-size": 13, "font-weight": "750", "letter-spacing": 1.5,
-      fill: "#A77D70"
-    }, "TALENA"));
-    svg.appendChild(node("text", {
-      x: CENTER.x, y: CENTER.y + 4, "text-anchor": "middle",
-      "font-size": 19, "font-weight": "780", fill: "#342E2D"
-    }, swedish ? "Teamprofil" : "Team profile"));
     const quadrants = swedish
       ? ["UTFORSKA", "LEDA", "LEVERERA", "KRITISKT GRANSKA"]
       : ["EXPLORING", "DIRECTING", "DELIVERING", "CRITIQUING"];
     const positions = [
-      [250, 68], [650, 68], [650, 828], [250, 828]
+      [190, 120, "start"],
+      [710, 120, "end"],
+      [710, 810, "end"],
+      [190, 810, "start"]
     ];
     quadrants.forEach(function (text, index) {
       labelLayer.appendChild(node("text", {
         x: positions[index][0], y: positions[index][1],
-        "text-anchor": "middle",
+        "text-anchor": positions[index][2],
         "font-size": 19, "font-weight": 850, "letter-spacing": 0.5,
-        fill: QUADRANT_COLOR
+        "font-family": "Inter, system-ui, sans-serif",
+        fill: QUADRANT_COLORS[index]
       }, text));
     });
     svg.appendChild(labelLayer);

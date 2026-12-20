@@ -26,7 +26,7 @@ assert.deepEqual(allowedIds, [
   "personality-summary-results", "personality-candidate-reflection",
   "motivation-results", "motivation-candidate-reflection",
   "cognitive-results", "cognitive-candidate-reflection",
-  "team-report", "leadership-report", "derailment-report",
+  "team-report", "communication-styles-report", "leadership-report", "derailment-report",
   "personality-response-styles", "combined-interview-questions"
 ], "Keep one combined question report, results, Svarsstilar and static reports without AI interpretations");
 assert.ok(!allowedIds.some(id=>/(interpretation|after-|manager-report)/.test(id)));
@@ -120,7 +120,7 @@ assert.ok(js.includes("await new Promise(resolve=>requestAnimationFrame(resolve)
   "Show updated progress before each expensive PDF rendering pass");
 assert.ok(css.includes(".talena-package-row.is-failed"),
   "Highlight the failed report so it can be excluded");
-assert.ok(base.includes("20261119-personality-result-views-7"),
+assert.ok(base.includes("20261220-ticket-579-matched-marker-borders-10"),
   "Version asset URLs to avoid cached report picker code");
 assert.ok(js.includes('dialog.showModal()')&&js.includes('dialog.addEventListener("cancel"'));
 assert.ok(js.includes('role","status"')&&js.includes('aria-live","polite"'));

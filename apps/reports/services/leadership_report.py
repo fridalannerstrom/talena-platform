@@ -183,6 +183,7 @@ def _build_leadership_chart_svg(
     prominent_quadrant_separators: bool = False,
     team_style_quadrant_labels: bool = False,
     team_style_pie_slices: bool = False,
+    team_summary_chart: bool = False,
 ) -> str:
     """Render an eight-style role profile from SOVA 1–5 scores.
 
@@ -193,9 +194,13 @@ def _build_leadership_chart_svg(
     cx, cy, radius = 450, 390, chart_radius
     source_keys = list(source_keys) if source_keys is not None else list(_SOURCE_NAMES)
     quadrant_colors = ("#ef978f", "#dbada7", "#a0baae", "#d9bc90")
+    team_score_colors = ("#b85c52", "#9c5d58", "#567563", "#8c6b36")
     # Both Team and Leadership follow SOVA's four compass quadrants.
     # The same angle offset rotates tracks, petals, values and labels together.
     angle_offset = -45 if sova_quadrant_layout else 0
+    plot_radius = radius * 0.56 if team_summary_chart else radius
+    label_band_inner = plot_radius + 7 if team_summary_chart else None
+    label_band_outer = radius - 14 if team_summary_chart else None
 
     def point(distance: float, angle: float) -> tuple[float, float]:
         radians = math.radians(angle)
@@ -212,6 +217,26 @@ def _build_leadership_chart_svg(
             f"M {cx} {cy} L {fmt(start_x)} {fmt(start_y)} "
             f"A {fmt(sector_radius)} {fmt(sector_radius)} 0 0 1 "
             f"{fmt(end_x)} {fmt(end_y)} Z"
+        )
+
+    def annular_sector(
+        start_angle: float,
+        end_angle: float,
+        outer_radius: float,
+        inner_radius: float,
+    ) -> str:
+        """Create one arc-shaped segment of the outer style-label ring."""
+        outer_start = point(outer_radius, start_angle)
+        outer_end = point(outer_radius, end_angle)
+        inner_end = point(inner_radius, end_angle)
+        inner_start = point(inner_radius, start_angle)
+        return (
+            f"M {fmt(outer_start[0])} {fmt(outer_start[1])} "
+            f"A {fmt(outer_radius)} {fmt(outer_radius)} 0 0 1 "
+            f"{fmt(outer_end[0])} {fmt(outer_end[1])} "
+            f"L {fmt(inner_end[0])} {fmt(inner_end[1])} "
+            f"A {fmt(inner_radius)} {fmt(inner_radius)} 0 0 0 "
+            f"{fmt(inner_start[0])} {fmt(inner_start[1])} Z"
         )
 
     def petal_path(
@@ -266,11 +291,34 @@ def _build_leadership_chart_svg(
     # represented by the opaque foreground sectors further below.
     for index, (quadrant_index, _competency) in enumerate(flattened[:8]):
         angle_start = -135 + angle_offset + index * 45
+        track_opacity = "0.08" if team_summary_chart else "0.045"
         parts.append(
             f'<path class="leadership-wheel__track" '
-            f'd="{radial_sector(angle_start, angle_start + 45, radius)}" '
-            f'fill="{quadrant_colors[quadrant_index]}" fill-opacity="0.045"/>'
+            f'd="{radial_sector(angle_start, angle_start + 45, plot_radius)}" '
+            f'fill="{quadrant_colors[quadrant_index]}" fill-opacity="{track_opacity}"/>'
         )
+
+    if team_summary_chart:
+        # Use a separate, lightly tinted outer ring for the eight style names.
+        for index, (quadrant_index, _competency) in enumerate(flattened[:8]):
+            angle_start = -135 + angle_offset + index * 45 + 0.7
+            angle_end = -90 + angle_offset + index * 45 - 0.7
+            parts.append(
+                f'<path class="team-summary-wheel__label-sector" '
+                f'd="{annular_sector(angle_start, angle_end, label_band_outer, label_band_inner)}" '
+                f'fill="{quadrant_colors[quadrant_index]}" fill-opacity="0.32" '
+                'stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>'
+            )
+
+        # A stronger four-part edge identifies the larger team quadrants.
+        for quadrant_index in range(4):
+            angle_start = -135 + angle_offset + quadrant_index * 90 + 0.55
+            angle_end = -45 + angle_offset + quadrant_index * 90 - 0.55
+            parts.append(
+                f'<path class="team-summary-wheel__quadrant-edge" '
+                f'd="{annular_sector(angle_start, angle_end, radius, label_band_outer)}" '
+                f'fill="{quadrant_colors[quadrant_index]}"/>'
+            )
 
     if not team_style_pie_slices:
         for level in range(1, 6):
@@ -301,13 +349,21 @@ def _build_leadership_chart_svg(
                 f'stroke-width="{separator_width}"/>'
             )
 
-    for index, (quadrant_index, _competency) in enumerate(flattened[:8]):
+    for index, (quadrant_index, competency) in enumerate(flattened[:8]):
         result = scores_by_key.get(source_keys[index])
         if result is None:
             continue
         _score, rounded_score = result
-        sector_radius = radius * rounded_score / 5
-        if team_style_pie_slices:
+        sector_radius = plot_radius * rounded_score / 5
+        if team_summary_chart:
+            sector_path = petal_path(
+                index,
+                sector_radius,
+                gap_degrees=3.5,
+                shoulder_inset=14.0,
+                corner_radius=14.0,
+            )
+        elif team_style_pie_slices:
             sector_path = petal_path(
                 index,
                 sector_radius,
@@ -317,11 +373,20 @@ def _build_leadership_chart_svg(
             )
         else:
             sector_path = petal_path(index, sector_radius)
+        petal_stroke = "none" if team_summary_chart else "#fff"
+        petal_stroke_width = (
+            "0" if team_summary_chart
+            else ("1.1" if team_style_pie_slices else "2.2")
+        )
+        petal_class = (
+            "leadership-wheel__petal team-summary-wheel__score-sector"
+            if team_summary_chart else "leadership-wheel__petal"
+        )
         parts.append(
-            f'<path class="leadership-wheel__petal" '
+            f'<path class="{petal_class}" '
             f'd="{sector_path}" '
             f'fill="{quadrant_colors[quadrant_index]}" '
-            f'stroke="#fff" stroke-width="{1.1 if team_style_pie_slices else 2.2}" '
+            f'stroke="{petal_stroke}" stroke-width="{petal_stroke_width}" '
             f'stroke-linejoin="round"/>'
         )
 
@@ -329,9 +394,9 @@ def _build_leadership_chart_svg(
         # Draw the five score rings and four role boundaries over the filled
         # sectors so the 1–5 steps remain visible inside the results.
         for level in range(1, 6):
-            ring_radius = radius * level / 5
+            ring_radius = plot_radius * level / 5
             parts.append(
-                f'<circle cx="{cx}" cy="{cy}" r="{fmt(ring_radius)}" '
+                f'<circle class="leadership-wheel__scale-ring" cx="{cx}" cy="{cy}" r="{fmt(ring_radius)}" '
                 'fill="none" stroke="#a99e97" stroke-opacity="0.78" '
                 'stroke-width="1.25"/>'
             )
@@ -342,13 +407,14 @@ def _build_leadership_chart_svg(
                 'stroke="#fff" stroke-width="3" paint-order="stroke">'
                 f'{level}</text>'
             )
-        for boundary in range(4):
-            angle = -135 + angle_offset + boundary * 90
+        for boundary in range(8):
+            angle = -135 + angle_offset + boundary * 45
             x, y = point(radius, angle)
+            line_width = separator_width if boundary % 2 == 0 else "1.0"
             parts.append(
                 f'<line x1="{cx}" y1="{cy}" x2="{fmt(x)}" y2="{fmt(y)}" '
                 f'stroke="{separator_color}" stroke-opacity="{separator_opacity}" '
-                f'stroke-width="{separator_width}"/>'
+                f'stroke-width="{line_width}"/>'
             )
 
     # The center is a quiet hub, as in the Team report. It covers the sharp
@@ -363,23 +429,47 @@ def _build_leadership_chart_svg(
         if result is None:
             continue
         _score, rounded_score = result
-        score_radius = radius * rounded_score / 5
+        score_radius = plot_radius * rounded_score / 5
         score_x, score_y = point(
             max(34, score_radius * 0.66), -112.5 + angle_offset + index * 45
         )
+        if team_summary_chart:
+            badge_color = team_score_colors[index // 2]
+            parts.append(
+                f'<rect class="leadership-wheel__score-badge" '
+                f'x="{fmt(score_x - 19)}" y="{fmt(score_y - 11)}" '
+                'width="38" height="22" rx="11" '
+                f'fill="#fff" stroke="{badge_color}" stroke-width="1.5"/>'
+            )
+            score_class = "leadership-wheel__score leadership-wheel__score--team-summary"
+        else:
+            score_class = "leadership-wheel__score"
         parts.append(
-            f'<text class="leadership-wheel__score" x="{fmt(score_x)}" '
+            f'<text class="{score_class}" x="{fmt(score_x)}" '
             f'y="{fmt(score_y)}" text-anchor="middle" '
             f'dominant-baseline="central">{rounded_score}</text>'
         )
 
     for index, (_quadrant_index, competency) in enumerate(flattened[:8]):
         angle = -112.5 + angle_offset + index * 45
-        label_x, label_y = point(radius + 39, angle)
+        label_radius = (
+            (label_band_inner + label_band_outer) / 2
+            if team_summary_chart else radius + 39
+        )
+        label_x, label_y = point(label_radius, angle)
         cosine = math.cos(math.radians(angle))
-        anchor = "middle" if abs(cosine) < 0.26 else ("start" if cosine > 0 else "end")
-        lines = _wrap_svg_label(competency["title"], limit=16)
-        line_height = 14
+        anchor = (
+            "middle" if team_summary_chart
+            else ("middle" if abs(cosine) < 0.26 else ("start" if cosine > 0 else "end"))
+        )
+        if (
+            team_summary_chart
+            and competency["title"].casefold() == "sammanhållare"
+        ):
+            lines = ["Samman-", "hållare"]
+        else:
+            lines = _wrap_svg_label(competency["title"], limit=16)
+        line_height = 17 if team_summary_chart else 14
         first_y = label_y - (len(lines) - 1) * line_height / 2
         parts.append(f'<text class="leadership-wheel__trait" text-anchor="{anchor}">')
         for line_index, line in enumerate(lines):
@@ -389,7 +479,16 @@ def _build_leadership_chart_svg(
             )
         parts.append("</text>")
 
-    if sova_quadrant_layout:
+    if team_summary_chart:
+        # Bring the four area titles closer to the wheel while keeping them
+        # clear of the style labels inside its outer ring.
+        quadrant_positions = (
+            (190, 120, "start"),
+            (width - 190, 120, "end"),
+            (width - 190, height - 80, "end"),
+            (190, height - 80, "start"),
+        )
+    elif sova_quadrant_layout:
         # The four SOVA quadrants appear NW, NE, SE, SW respectively.
         bottom_label_y = height - 35 if team_style_quadrant_labels else height - 95
         quadrant_positions = (
@@ -408,10 +507,43 @@ def _build_leadership_chart_svg(
     for index, quadrant in enumerate(content["quadrants"][:4]):
         x, y, anchor = quadrant_positions[index]
         parts.append(
-            f'<text class="leadership-wheel__quadrant" x="{x}" y="{y}" '
+            f'<text class="leadership-wheel__quadrant" '
+            f'data-quadrant-index="{index}" x="{x}" y="{y}" '
             f'text-anchor="{anchor}" dominant-baseline="central">'
             f'{escape(quadrant["title"])}</text>'
         )
+
+    if team_summary_chart:
+        for index, (_quadrant_index, competency) in enumerate(flattened[:8]):
+            result = scores_by_key.get(source_keys[index])
+            if result is None:
+                continue
+            _score, plotted_score = result
+            angle = -112.5 + angle_offset + index * 45
+            tooltip_radius = max(43, plot_radius * plotted_score / 5 * 0.66)
+            tooltip_x, tooltip_y = point(tooltip_radius, angle)
+            angle_start = -135 + angle_offset + index * 45
+            hit_path = radial_sector(angle_start, angle_start + 45, plot_radius)
+            tooltip_label = f'{competency["title"]}: {fmt(_score)} / 5'
+            tooltip_color = team_score_colors[index // 2]
+
+            parts.append('<g class="team-summary-wheel__hover-item">')
+            parts.append(
+                f'<path class="team-summary-wheel__score-hit" d="{hit_path}" '
+                'fill="#fff" fill-opacity="0" pointer-events="all" tabindex="0" '
+                f'aria-label="{escape(tooltip_label)}"/>'
+            )
+            parts.append(
+                '<g class="team-summary-wheel__score-tooltip" aria-hidden="true">'
+                f'<rect x="{fmt(tooltip_x - 23)}" y="{fmt(tooltip_y - 14)}" '
+                'width="46" height="28" rx="14" '
+                f'fill="#fff" stroke="{tooltip_color}" stroke-width="1.5"/>'
+                f'<text x="{fmt(tooltip_x)}" y="{fmt(tooltip_y)}" '
+                'text-anchor="middle" dominant-baseline="central">'
+                f'{fmt(_score)}</text>'
+                '</g>'
+            )
+            parts.append('</g>')
 
     parts.append("</svg>")
     return "".join(parts)

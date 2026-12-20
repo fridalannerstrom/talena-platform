@@ -11,7 +11,10 @@ from apps.core.integrations.integrity_guard import without_integrity_guard
 from apps.processes.models import HistoricalProcessCandidate, TestInvitation
 from apps.processes.services.access import get_accessible_processes_for_user
 from apps.processes.services.candidate_profile import build_historical_candidate_profile
-from apps.processes.services.team_styles import build_team_style_profile
+from apps.processes.services.team_styles import (
+    build_team_style_guidance,
+    build_team_style_profile,
+)
 
 from .views import (
     TEAM_STYLE_ORDER,
@@ -157,8 +160,11 @@ def _build_team_summary_chart(values_by_style, metric):
             source_keys.append(key)
             value = values_by_style.get(style)
             if value is not None:
-                scores_by_key[key] = (value, value)
-                spoken_scores.append(f"{_(style)}: {value} / 5")
+                # The comparison version uses standard half-up rounding:
+                # positive 3.5 becomes 4 in both the slice and its label.
+                rounded_value = int(value + 0.5)
+                scores_by_key[key] = (value, rounded_value)
+                spoken_scores.append(f"{_(style)}: {rounded_value} / 5")
 
         quadrants.append({
             "title": _(quadrant_label),
@@ -195,6 +201,7 @@ def _build_team_summary_chart(values_by_style, metric):
         prominent_quadrant_separators=True,
         team_style_quadrant_labels=True,
         team_style_pie_slices=True,
+        team_summary_chart=True,
     )
 
 
@@ -558,6 +565,7 @@ def build_team_style_statistics(team, candidate_ids=None, process_ids=None):
             maximum_by_style[style] for style in chart_order
         ],
         "summary_chart_svgs": summary_chart_svgs,
+        "style_guidance": build_team_style_guidance(),
     }
 
 

@@ -1,6 +1,6 @@
 import math
 
-from django.utils.translation import gettext as _, gettext_noop
+from django.utils.translation import get_language, gettext as _, gettext_noop
 
 # Talena team styles language batch 1
 
@@ -325,6 +325,53 @@ TEAM_STYLE_CONFIG = [
         ),
     },
 ]
+
+
+def _team_style_guidance_heading(style_key, kind):
+    language = (get_language() or "en").lower().split("-", 1)[0]
+    headings = {
+        "sv": {
+            "catalyst": ("Katalysatorns styrkor", "Katalysatorns begränsningar"),
+            "director": ("Ledarens styrkor", "Ledarens begränsningar"),
+            "energiser": ("Motivatorns styrkor", "Motivatorns begränsningar"),
+            "architect": ("Arkitektens styrkor", "Arkitektens begränsningar"),
+            "harmoniser": ("Harmoniserarens styrkor", "Harmoniserarens begränsningar"),
+            "analyst": ("Analytikerns styrkor", "Analytikerns begränsningar"),
+            "auditor": ("Granskarens styrkor", "Granskarens begränsningar"),
+            "connector": ("Sammanhållarens styrkor", "Sammanhållarens begränsningar"),
+        },
+        "en": {
+            "catalyst": ("Catalyst's strengths", "Catalyst's limitations"),
+            "director": ("Director's strengths", "Director's limitations"),
+            "energiser": ("Energiser's strengths", "Energiser's limitations"),
+            "architect": ("Architect's strengths", "Architect's limitations"),
+            "harmoniser": ("Harmoniser's strengths", "Harmoniser's limitations"),
+            "analyst": ("Analyst's strengths", "Analyst's limitations"),
+            "auditor": ("Auditor's strengths", "Auditor's limitations"),
+            "connector": ("Connector's strengths", "Connector's limitations"),
+        },
+    }
+    language_headings = headings["sv"] if language == "sv" else headings["en"]
+    return language_headings[style_key][0 if kind == "strengths" else 1]
+
+
+def build_team_style_guidance():
+    """Return neutral, localized descriptions for all eight team styles."""
+    guidance = []
+    for config in TEAM_STYLE_CONFIG:
+        title = _(config["title"])
+        contribution = _(config["contribution"])
+        possible_overuse = _(config["possible_overuse"])
+        guidance.append({
+            "key": config["key"],
+            "quadrant_key": config["quadrant_key"],
+            "title": title,
+            "strengths_heading": _team_style_guidance_heading(config["key"], "strengths"),
+            "limitations_heading": _team_style_guidance_heading(config["key"], "limitations"),
+            "strengths_copy": contribution,
+            "limitations_copy": possible_overuse,
+        })
+    return guidance
 
 
 # All copy below paraphrases only the SOVA report's last two pages. "profile"
@@ -774,11 +821,13 @@ def _build_candidate_team_style_svg(chart_styles, svg_id_prefix="team-style-whee
         "",
         source_keys=source_keys,
         svg_id_prefix=svg_id_prefix,
-        svg_extra_class="team-style-flower__wheel",
+        svg_extra_class="team-style-flower__wheel team-summary-wheel-svg",
         sova_quadrant_layout=True,
         prominent_quadrant_separators=True,
         team_style_quadrant_labels=True,
         team_style_pie_slices=True,
+        chart_radius=289,
+        team_summary_chart=True,
     )
 
 
@@ -819,6 +868,10 @@ def build_team_style_profile(personality_competencies, *, svg_id_prefix="team-st
                 config["key"]
             ],
         }
+        config["strengths_heading"] = _team_style_guidance_heading(config["key"], "strengths")
+        config["limitations_heading"] = _team_style_guidance_heading(config["key"], "limitations")
+        config["strengths_copy"] = config["contribution"]
+        config["limitations_copy"] = config["possible_overuse"]
         source = None
 
         for source_name in config["source_names"]:

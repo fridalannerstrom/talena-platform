@@ -95,7 +95,7 @@
 
     {% for section in personality_profile.sections %}
 
-      <section class="personality-profile-section">
+      <section class="personality-profile-section personality-profile-section--area-{{ forloop.counter }}">
 
         <div class="personality-profile-section__header">
           <h4 class="personality-profile-section__title">
@@ -420,7 +420,7 @@
 
   <div class="personality-overview-chart__groups">
     {% for section in personality_profile.sections %}
-      <article class="personality-overview-group">
+      <article class="personality-overview-group personality-overview-group--area-{{ forloop.counter }}">
         <h4 class="personality-overview-group__title">{{ section|personality_profile_group_label }}</h4>
         <div class="personality-overview-group__plot">
           {% for trait in section.traits %}
@@ -453,7 +453,7 @@
 
   {% for section in personality_profile.sections %}
 
-    <section class="personality-quick-section">
+    <section class="personality-quick-section personality-quick-section--area-{{ forloop.counter }}">
 
       <header class="personality-quick-section__header">
 
@@ -512,6 +512,9 @@
                     class="
                       personality-quick-scale__segment
 
+                      {% if segment.filled_toward_midpoint %}
+                        personality-quick-scale__segment--filled
+                      {% endif %}
                       {% if segment.selected %}
                         personality-quick-scale__segment--selected
                       {% endif %}

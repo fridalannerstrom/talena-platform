@@ -359,23 +359,37 @@
             </div>
 
             <details class="team-composite-wheel-details" data-team-chart-person-details>
-              <summary>{% if LANGUAGE_CODE|slice:":2" == "sv" %}Visa alla initialer och värden per teamstil{% else %}Show all initials and scores by team style{% endif %}</summary>
-              <p class="team-composite-wheel-details-copy">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Fylligare färger visar de högst rankade stilarna och ljusare färger de lägst rankade, utifrån varje persons tillgängliga resultat. Vid lika värden kan fler än två stilar visas. Personer med färre än fyra användbara stilar ingår inte i hjulet.{% else %}Stronger shades show each member's highest-ranked styles and lighter shades show their lowest-ranked styles, based on available results. Ties can include more than two styles. Members with fewer than four usable styles are excluded from the wheel.{% endif %}</p>
+              <summary>{% if LANGUAGE_CODE|slice:":2" == "sv" %}Personernas poäng per teamstil{% else %}Member scores by team style{% endif %}</summary>
+              <p class="team-composite-wheel-details-copy">{% if LANGUAGE_CODE|slice:":2" == "sv" %}För varje teamstil visas vilka personer som har den bland sina högst respektive lägst rankade. Initialerna identifierar personen och siffran visar poängen av 5. Lika resultat kan göra att fler stilar visas. Personer med färre än fyra användbara stilar visas inte i hjulet.{% else %}For each team style, see which members rank it among their highest or lowest. Initials identify each person, and the number is their score out of 5. Ties can include more styles. Members with fewer than four usable styles are not shown in the wheel.{% endif %}</p>
               <div class="team-composite-chart-people-list team-composite-chart-people-list--both">
                 {% for row in team_style_stats.preference_wheel_rows %}
-                  <div class="team-composite-chart-person-row">
-                    <span class="team-composite-chart-person-style">{% trans row.style %}</span>
+                  <article class="team-composite-chart-person-row">
+                    <h4 class="team-composite-chart-person-style">{% trans row.style %}</h4>
                     <div class="team-composite-chart-person-extremes">
-                      <div><span class="team-composite-chart-person-dot team-composite-chart-person-dot--most" aria-hidden="true"></span>
-                        {% for person in row.most %}<span class="team-score-badge" title="{{ person.name }}">{{ person.initials }}</span><span class="team-composite-chart-person-value">{{ person.score }} / 5</span>{% empty %}<span class="text-muted">—</span>{% endfor %}
-
-                      </div>
-                      <div><span class="team-composite-chart-person-dot team-composite-chart-person-dot--least" aria-hidden="true"></span>
-                        {% for person in row.least %}<span class="team-score-badge" title="{{ person.name }}">{{ person.initials }}</span><span class="team-composite-chart-person-value">{{ person.score }} / 5</span>{% empty %}<span class="text-muted">—</span>{% endfor %}
-
-                      </div>
+                      <section class="team-composite-chart-person-group team-composite-chart-person-group--most">
+                        <h5><span class="team-composite-chart-person-dot team-composite-chart-person-dot--most" aria-hidden="true"></span>{% if LANGUAGE_CODE|slice:":2" == "sv" %}Högst rankad{% else %}Highest ranked{% endif %}</h5>
+                        <div class="team-composite-chart-person-items">
+                          {% for person in row.most %}
+                            <span class="team-composite-chart-person-item" title="{{ person.name }}">
+                              <span class="team-composite-chart-person-initials">{{ person.initials }}</span>
+                              <span class="team-composite-chart-person-value">{{ person.score }} / 5</span>
+                            </span>
+                          {% empty %}<span class="team-composite-chart-person-empty">—</span>{% endfor %}
+                        </div>
+                      </section>
+                      <section class="team-composite-chart-person-group team-composite-chart-person-group--least">
+                        <h5><span class="team-composite-chart-person-dot team-composite-chart-person-dot--least" aria-hidden="true"></span>{% if LANGUAGE_CODE|slice:":2" == "sv" %}Lägst rankad{% else %}Lowest ranked{% endif %}</h5>
+                        <div class="team-composite-chart-person-items">
+                          {% for person in row.least %}
+                            <span class="team-composite-chart-person-item" title="{{ person.name }}">
+                              <span class="team-composite-chart-person-initials">{{ person.initials }}</span>
+                              <span class="team-composite-chart-person-value">{{ person.score }} / 5</span>
+                            </span>
+                          {% empty %}<span class="team-composite-chart-person-empty">—</span>{% endfor %}
+                        </div>
+                      </section>
                     </div>
-                  </div>
+                  </article>
                 {% endfor %}
               </div>
             </details>
@@ -384,6 +398,20 @@
           </div>
 
         </div>
+        <section class="team-style-descriptions" aria-labelledby="teamStyleDescriptionsTitle">
+          <header class="team-style-descriptions__header">
+            <h3 id="teamStyleDescriptionsTitle">{% if LANGUAGE_CODE|slice:":2" == "sv" %}Vad innebär teamstilarna?{% else %}What do the team styles mean?{% endif %}</h3>
+            <p>{% if LANGUAGE_CODE|slice:":2" == "sv" %}Poängen visar hur framträdande varje preferens är i teamets resultat. Beskrivningarna är generella och anpassas inte efter poängen eller enskilda personer. Ett lågt värde betyder en mindre framträdande preferens, inte att teamet saknar förmåga.{% else %}The scores show how prominent each preference is in the team's results. These descriptions are general and do not change with the scores or describe individual members. A low score means a less prominent preference, not a lack of ability.{% endif %}</p>
+          </header>
+          <div class="team-style-descriptions__grid">
+            {% for style in team_style_stats.style_guidance %}
+              <article class="team-style-description-card team-style-description-card--{{ style.quadrant_key }}">
+                <h4>{{ style.title }}</h4>
+                {% include "customer/processes/partials/_team_style_guidance.html" with style=style %}
+              </article>
+            {% endfor %}
+          </div>
+        </section>
       {% else %}
         <div class="team-empty-state">
           <div class="team-empty-icon" aria-hidden="true">
@@ -418,7 +446,7 @@
           {% for section in insight_sections %}
             <article class="team-insight-card" data-team-insight-type="{{ section.type }}">
               {{ section.insight.record.source_metadata.transparency|json_script:section.type }}
-              <div class="d-flex align-items-start justify-content-between gap-3">
+              <div class="team-insight-card__header d-flex align-items-start justify-content-between gap-3">
                 <h3>{% if LANGUAGE_CODE|slice:":2" == "sv" %}{{ section.title_sv }}{% else %}{{ section.title_en }}{% endif %}</h3>
                 <div class="team-insight-actions">
                   {% if section.insight.is_stale %}

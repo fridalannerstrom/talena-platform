@@ -1054,114 +1054,258 @@
   }
 
   function renderTeamCollaborationInsight(content, rawContent) {
-    const headingPattern = /^\*{0,2}\s*(Teamet som helhet|The team as a whole|Individuella teambidrag|Individual contributions|Person\s+\d+)\s*\*{0,2}$/i;
-    const lines = String(rawContent || "").replace(/\r\n?/g, "\n").split("\n");
-    const blocks = [];
-    let current = { heading: "", lines: [] };
-
-    lines.forEach(function (line) {
-      const match = line.trim().match(headingPattern);
-      if (match) {
-        if (current.heading || current.lines.some(text => text.trim())) {
-          blocks.push(current);
-        }
-        current = { heading: match[1], lines: [] };
-      } else {
-        current.lines.push(line);
-      }
-    });
-    if (current.heading || current.lines.some(text => text.trim())) {
-      blocks.push(current);
+    function cleanLine(value) {
+      return String(value || "")
+        .trim()
+        .replace(/\\([*#._-])/g, "$1")
+        .replace(/^#{1,6}\s*/, "")
+        .replace(/^>\s*/, "")
+        .replace(/\*\*/g, "")
+        .replace(/__/g, "")
+        .trim();
     }
 
-    const hasTeamSection = blocks.some(block =>
-      /^(Teamet som helhet|The team as a whole)$/i.test(block.heading)
-    );
-    const hasIndividualSection = blocks.some(block =>
-      /^(Individuella teambidrag|Individual contributions)$/i.test(block.heading)
-    );
-    if (!hasTeamSection || !hasIndividualSection) return false;
+    const lines = String(rawContent || "").replace(/\r\n?/g, "\n").split("\n");
+    const sections = [];
+    let currentSection = null;
+    let currentTopic = null;
+    let currentPerson = null;
+    let currentPersonTopic = null;
 
-    function appendParagraphs(container, text) {
-      text.split(/\n\s*\n/).map(part => part.trim()).filter(Boolean)
-        .forEach(function (paragraphText) {
-          const paragraph = document.createElement("p");
-          paragraph.className = "team-insight-copy__paragraph";
-          paragraphText.split("\n").forEach(function (line, index) {
-            if (index) paragraph.appendChild(document.createElement("br"));
-            paragraph.appendChild(document.createTextNode(line));
-          });
-          container.appendChild(paragraph);
-        });
+    lines.forEach(function (rawLine) {
+      const line = cleanLine(rawLine);
+      const topMatch = line.match(/^(?:OUTPUT\s*\d+\s*[–—-]\s*)?(Teamet som helhet|The team as a whole|Individuella teambidrag|Individual contributions)\s*:?$/i);
+      if (topMatch) {
+        currentSection = {
+          kind: /^(Teamet som helhet|The team as a whole)$/i.test(topMatch[1]) ? "team" : "individuals",
+          title: topMatch[1],
+          intro: [],
+          topics: [],
+          people: []
+        };
+        sections.push(currentSection);
+        currentTopic = null;
+        currentPerson = null;
+        currentPersonTopic = null;
+        return;
+      }
+      if (!currentSection) return;
+
+      if (currentSection.kind === "team") {
+        const topicMatch = line.match(/^([1-4])[.)]\s+(.+)$/);
+        if (topicMatch) {
+          currentTopic = { number: topicMatch[1], title: cleanLine(topicMatch[2]), lines: [] };
+          currentSection.topics.push(currentTopic);
+          return;
+        }
+        if (!line) {
+          if (currentTopic) currentTopic.lines.push("");
+          else currentSection.intro.push("");
+        } else if (currentTopic) {
+          currentTopic.lines.push(rawLine);
+        } else {
+          currentSection.intro.push(rawLine);
+        }
+        return;
+      }
+
+      const personMatch = line.match(/^(Person\s+\d+)(?:\s*[·—:-]\s*(.+))?$/i);
+      if (personMatch) {
+        currentPerson = {
+          title: [personMatch[1], personMatch[2]].filter(Boolean).join(" · "),
+          number: personMatch[1].match(/\d+/)?.[0] || "",
+          topics: [],
+          lines: []
+        };
+        currentSection.people.push(currentPerson);
+        currentPersonTopic = null;
+        return;
+      }
+
+      const subsectionMatch = line.match(/^(Vad profilen visar|What the profile shows|Bidrag i gruppen|Contribution to the team|Att vara uppmärksam på|What to be aware of|Så används personens preferenser bäst|How to make best use of this person's preferences)\s*:?(?:\s+(.*))?$/i);
+      if (currentPerson && subsectionMatch) {
+        currentPersonTopic = { title: subsectionMatch[1], lines: [] };
+        if (subsectionMatch[2]) currentPersonTopic.lines.push(subsectionMatch[2]);
+        currentPerson.topics.push(currentPersonTopic);
+        return;
+      }
+      if (currentPersonTopic) currentPersonTopic.lines.push(rawLine);
+      else if (currentPerson) currentPerson.lines.push(rawLine);
+      else currentSection.intro.push(rawLine);
+    });
+
+    const teamSection = sections.find(section => section.kind === "team");
+    const individualSection = sections.find(section => section.kind === "individuals");
+    if (!teamSection || !individualSection) return false;
+
+    function appendInline(parent, value) {
+      const text = String(value || "").replace(/\\([*._-])/g, "$1");
+      const pattern = /\*\*(.+?)\*\*|__(.+?)__/g;
+      let cursor = 0;
+      let match;
+      while ((match = pattern.exec(text))) {
+        if (match.index > cursor) parent.appendChild(document.createTextNode(text.slice(cursor, match.index)));
+        const strong = document.createElement("strong");
+        strong.textContent = match[1] || match[2];
+        parent.appendChild(strong);
+        cursor = pattern.lastIndex;
+      }
+      if (cursor < text.length) parent.appendChild(document.createTextNode(text.slice(cursor)));
+    }
+
+    function appendRichText(container, sourceLines) {
+      const lines = sourceLines.map(line => String(line || "").replace(/\\([*._-])/g, "$1").trim());
+      let paragraph = [];
+      let list = null;
+      let listKind = "";
+
+      function flushParagraph() {
+        if (!paragraph.length) return;
+        const p = document.createElement("p");
+        p.className = "team-insight-copy__paragraph";
+        appendInline(p, paragraph.join(" "));
+        container.appendChild(p);
+        paragraph = [];
+      }
+
+      function closeList() {
+        if (list) {
+          container.appendChild(list);
+          list = null;
+          listKind = "";
+        }
+      }
+
+      lines.forEach(function (line) {
+        if (!line) {
+          flushParagraph();
+          closeList();
+          return;
+        }
+        const unordered = line.match(/^(?:[-*•])\s+(.+)$/);
+        const ordered = line.match(/^\d+[.)]\s+(.+)$/);
+        if (unordered || ordered) {
+          flushParagraph();
+          const kind = ordered ? "ol" : "ul";
+          if (!list || listKind !== kind) {
+            closeList();
+            list = document.createElement(kind);
+            list.className = "team-insight-list";
+            listKind = kind;
+          }
+          const item = document.createElement("li");
+          appendInline(item, (unordered || ordered)[1]);
+          list.appendChild(item);
+          return;
+        }
+        closeList();
+        paragraph.push(line);
+      });
+      flushParagraph();
+      closeList();
+    }
+
+    function sectionHeading(section, fallbackSv, fallbackEn) {
+      const heading = document.createElement("h4");
+      const swedish = (document.documentElement.lang || "").toLowerCase().startsWith("sv");
+      heading.textContent = swedish ? fallbackSv : fallbackEn;
+      section.appendChild(heading);
     }
 
     content.replaceChildren();
-    let teamSection = null;
-    let individualSection = null;
-    blocks.forEach(function (block) {
-      if (/^(Teamet som helhet|The team as a whole)$/i.test(block.heading)) {
-        teamSection = document.createElement("section");
-        teamSection.className = "team-insight-content-section";
-        const heading = document.createElement("h4");
-        heading.textContent = block.heading;
-        teamSection.appendChild(heading);
-        content.appendChild(teamSection);
-        appendParagraphs(teamSection, block.lines.join("\n"));
-      } else if (/^(Individuella teambidrag|Individual contributions)$/i.test(block.heading)) {
-        individualSection = document.createElement("section");
-        individualSection.className = "team-insight-content-section team-insight-content-section--individuals";
-        const heading = document.createElement("h4");
-        heading.textContent = block.heading;
-        individualSection.appendChild(heading);
-        content.appendChild(individualSection);
-        appendParagraphs(individualSection, block.lines.join("\n"));
-      } else if (/^Person\s+\d+$/i.test(block.heading) && individualSection) {
-        const details = document.createElement("details");
-        details.className = "team-member-profile-item team-insight-person";
-        const summary = document.createElement("summary");
-        const person = document.createElement("div");
-        person.className = "team-member-profile-person";
-        const badge = document.createElement("span");
-        badge.className = "team-person-badge";
-        badge.setAttribute("aria-hidden", "true");
-        badge.textContent = block.heading.match(/\d+/)?.[0] || "";
-        const name = document.createElement("div");
-        name.className = "team-member-profile-name";
-        name.textContent = block.heading;
-        person.append(badge, name);
-        const action = document.createElement("div");
-        action.className = "team-member-profile-action";
-        const actionLabel = document.createElement("span");
-        actionLabel.className = "team-member-profile-action-label";
-        const swedish = (document.documentElement.lang || "").toLowerCase().startsWith("sv");
-        actionLabel.textContent = swedish ? "Visa bidrag" : "View contribution";
-        const chevron = document.createElement("span");
-        chevron.className = "team-guide-chevron";
-        chevron.setAttribute("aria-hidden", "true");
-        chevron.textContent = "⌄";
-        action.append(actionLabel, chevron);
-        summary.append(person, action);
-        details.appendChild(summary);
-        details.addEventListener("toggle", function () {
-          actionLabel.textContent = details.open
-            ? (swedish ? "Dölj bidrag" : "Hide contribution")
-            : (swedish ? "Visa bidrag" : "View contribution");
-        });
-        const personContent = document.createElement("div");
-        personContent.className = "team-insight-person__content";
-        appendParagraphs(personContent, block.lines.join("\n"));
-        details.appendChild(personContent);
-        individualSection.appendChild(details);
-      } else if (!block.heading) {
-        appendParagraphs(content, block.lines.join("\n"));
-      } else {
-        const paragraph = document.createElement("p");
-        paragraph.className = "team-insight-copy__paragraph";
-        paragraph.textContent = block.heading;
-        content.appendChild(paragraph);
-        appendParagraphs(content, block.lines.join("\n"));
-      }
+    const team = document.createElement("section");
+    team.className = "team-insight-content-section team-insight-content-section--team";
+    sectionHeading(team, "Teamet som helhet", "The team as a whole");
+
+    if (teamSection.intro.some(line => String(line).trim())) {
+      const intro = document.createElement("div");
+      intro.className = "team-insight-team-intro";
+      appendRichText(intro, teamSection.intro);
+      team.appendChild(intro);
+    }
+
+    const topicGrid = document.createElement("div");
+    topicGrid.className = "team-insight-topic-grid";
+    teamSection.topics.forEach(function (topic) {
+      const card = document.createElement("article");
+      card.className = "team-insight-topic-card";
+      const heading = document.createElement("h5");
+      const number = document.createElement("span");
+      number.className = "team-insight-topic-number";
+      number.textContent = topic.number;
+      const title = document.createElement("span");
+      title.textContent = topic.title;
+      heading.append(number, title);
+      card.appendChild(heading);
+      appendRichText(card, topic.lines);
+      topicGrid.appendChild(card);
     });
+    if (teamSection.topics.length) team.appendChild(topicGrid);
+    content.appendChild(team);
+
+    const individuals = document.createElement("section");
+    individuals.className = "team-insight-content-section team-insight-content-section--individuals";
+    sectionHeading(individuals, "Individuella teambidrag", "Individual contributions");
+    if (individualSection.intro.some(line => String(line).trim())) {
+      const intro = document.createElement("div");
+      intro.className = "team-insight-team-intro";
+      appendRichText(intro, individualSection.intro);
+      individuals.appendChild(intro);
+    }
+
+    const swedish = (document.documentElement.lang || "").toLowerCase().startsWith("sv");
+    individualSection.people.forEach(function (entry) {
+      const details = document.createElement("details");
+      details.className = "team-member-profile-item team-insight-person";
+      const summary = document.createElement("summary");
+      const person = document.createElement("div");
+      person.className = "team-member-profile-person";
+      const badge = document.createElement("span");
+      badge.className = "team-person-badge";
+      badge.setAttribute("aria-hidden", "true");
+      badge.textContent = entry.number;
+      const name = document.createElement("div");
+      name.className = "team-member-profile-name";
+      name.textContent = entry.title;
+      person.append(badge, name);
+
+      const action = document.createElement("div");
+      action.className = "team-member-profile-action";
+      const actionLabel = document.createElement("span");
+      actionLabel.className = "team-member-profile-action-label";
+      actionLabel.textContent = swedish ? "Visa bidrag" : "View contribution";
+      const chevron = document.createElement("span");
+      chevron.className = "team-guide-chevron";
+      chevron.setAttribute("aria-hidden", "true");
+      chevron.textContent = "⌄";
+      action.append(actionLabel, chevron);
+      summary.append(person, action);
+      details.appendChild(summary);
+      details.addEventListener("toggle", function () {
+        actionLabel.textContent = details.open
+          ? (swedish ? "Dölj bidrag" : "Hide contribution")
+          : (swedish ? "Visa bidrag" : "View contribution");
+      });
+
+      const personContent = document.createElement("div");
+      personContent.className = "team-insight-person__content";
+      if (entry.topics.length) {
+        entry.topics.forEach(function (topic) {
+          const topicCard = document.createElement("section");
+          topicCard.className = "team-insight-person-topic";
+          const heading = document.createElement("h5");
+          heading.textContent = cleanLine(topic.title);
+          topicCard.appendChild(heading);
+          appendRichText(topicCard, topic.lines);
+          personContent.appendChild(topicCard);
+        });
+      } else {
+        appendRichText(personContent, entry.lines);
+      }
+      details.appendChild(personContent);
+      individuals.appendChild(details);
+    });
+    content.appendChild(individuals);
     content.dataset.teamInsightStructured = "true";
     return true;
   }

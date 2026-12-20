@@ -159,8 +159,8 @@ vm.runInNewContext(code,{document,window,Blob,
   );
   assert.ok(css.includes('Overview PDF only: remove the nested screen-style card outlines'));
   assert.ok(css.includes('border:0 !important;'));
-  assert.ok(css.includes('[data-candidate-pdf-report="overview"] .candidate-result-overview__motivation-card,'));
-  assert.ok(css.includes('[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-card {'));
+  assert.ok(css.includes('.talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__motivation-card {'));
+  assert.ok(css.includes('.talena-candidate-pdf-stage[data-candidate-pdf-report="overview"] .candidate-result-overview__skill-card {'));
   assert.ok(!css.includes('border:1px solid #e5ded9 !important;'),
     "Do not frame Overview's main result sections");
   assert.ok(core.includes(".candidate-result-overview__motivation-card"));

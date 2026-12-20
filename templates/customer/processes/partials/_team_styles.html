@@ -15,11 +15,11 @@
         {% endif %}
 
         <p class="text-muted small mb-0">
-          {% blocktrans trimmed %}
-            The profile shows how the candidate may approach eight roles
-            commonly observed in teams. Results use Sova's five-point
-            team-style scale.
-          {% endblocktrans %}
+          {% if team_style_language|slice:":2" == "sv" %}
+            Skalan visar hur framträdande varje preferens är. Texterna under Styrkor och Möjliga begränsningar är generella beskrivningar och anpassas inte efter poängen. Ett lågt värde betyder en mindre framträdande preferens, inte att personen saknar förmåga.
+          {% else %}
+            The scale shows how prominent each preference is. The Strengths and Possible limitations text is general guidance and does not change with the score. A low score means a less prominent preference, not a lack of ability.
+          {% endif %}
         </p>
       </header>
 
@@ -78,11 +78,7 @@
                 {{ style.title }}
               </h4>
 
-              {% if style.relevance.key == "prominent" %}
-                <p class="team-style-profile-card__definition">
-                  {{ style.contribution }}
-                </p>
-              {% endif %}
+
             </div>
 
             <!-- SCALE -->
@@ -134,30 +130,7 @@
 
             </div>
 
-            {% if style.relevance.key == "prominent" %}
-              <section class="team-style-limitations" aria-label="{% trans 'Possible limitations' %}">
-                <div class="team-style-limitations__heading">
-                  <i data-feather="alert-circle" aria-hidden="true"></i>
-                  <h5>{% trans "Possible limitations" %}</h5>
-                </div>
-
-                {% if style.relevance.guidance_intro %}
-                  <p class="team-style-limitations__context">{{ style.relevance.guidance_intro }}</p>
-                {% endif %}
-
-                <p class="team-style-limitations__copy">{{ style.possible_overuse }}</p>
-              </section>
-            {% else %}
-              <div class="team-style-profile-note">
-                <p>
-                  {% if style.relevance.key == "situational" %}
-                    {% if team_style_language|slice:":2" == "sv" %}Den här teamstilen ligger ungefär i mitten. Därför visas ingen fördjupad beskrivning eller möjliga begränsningar.{% else %}This team style is around the middle of the profile, so no further description or possible limitations are shown.{% endif %}
-                  {% else %}
-                    {% if team_style_language|slice:":2" == "sv" %}Den här teamstilen är mindre framträdande i resultatet. Därför visas ingen fördjupad beskrivning eller möjliga begränsningar.{% else %}This team style is less prominent in the results, so no further description or possible limitations are shown.{% endif %}
-                  {% endif %}
-                </p>
-              </div>
-            {% endif %}
+            {% include "customer/processes/partials/_team_style_guidance.html" with style=style %}
 
           </article>
         {% endfor %}

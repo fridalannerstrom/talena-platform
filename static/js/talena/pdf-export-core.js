@@ -502,6 +502,39 @@
     return ranges;
   }
 
+  function getCommunicationStylesPageGuides(node, source, maxHeight) {
+    // Keep communication style cards and their section headings intact when
+    // they fit on a page. Long reports can still break between complete cards.
+    const container = node.getBoundingClientRect();
+    if (!container.width) return [];
+    const scale = source.width / container.width;
+    const ranges = [];
+
+    function protect(first, last = first, maxFraction = 0.95) {
+      if (!first || !last) return;
+      const startBox = first.getBoundingClientRect();
+      const endBox = last.getBoundingClientRect();
+      if (!startBox.height || !endBox.height) return;
+      const start = Math.max(0, Math.round((startBox.top - container.top) * scale));
+      const end = Math.min(source.height,
+        Math.round((endBox.bottom - container.top) * scale));
+      if (end > start && end - start <= maxHeight * maxFraction) {
+        ranges.push({ start, end });
+      }
+    }
+
+    const firstSelfCard = node.querySelector(".communication-styles-report__self-card");
+    const firstOtherCard = node.querySelector(".communication-styles-report__other-card");
+    protect(node.querySelector(".talena-candidate-pdf-heading"), firstSelfCard, 0.75);
+    protect(node.querySelector(".communication-styles-report__section-heading"), firstSelfCard, 0.75);
+    protect(node.querySelector(".communication-styles-report__others-heading"), firstOtherCard, 0.75);
+    node.querySelectorAll(
+      ".communication-styles-report__self-card, .communication-styles-report__other-card"
+    ).forEach(card => protect(card));
+
+    return ranges;
+  }
+
   function addCanvasPages(pdf, source, opts) {
     if (!source.width || !source.height) throw new Error("PDF page is empty.");
     const pageW = pdf.internal.pageSize.getWidth();
@@ -538,6 +571,8 @@
     const overallPicturePdf = opts.continuous &&
       opts.node?.closest?.('[data-candidate-pdf-report="after-overview"]');
     const individualTeamPdf = opts.continuous && opts.node?.matches?.(".team-profile-pdf-body");
+    const communicationStylesPdf = opts.continuous &&
+      opts.node?.closest?.('[data-candidate-pdf-report="communication-styles-report"]');
     const teamProfileRanges = [];
     if (individualTeamPdf) {
       const rect = opts.node.getBoundingClientRect();
@@ -560,8 +595,10 @@
       : (motivationQuestionsPdf || cognitiveQuestionsPdf || personalityQuestionsPdf ||
          combinedInterviewQuestionsPdf)
         ? getMotivationQuestionsPageGuides(opts.node, source)
-        : cognitiveResultsPdf
-          ? getCognitiveResultsPageGuides(opts.node, source)
+        : communicationStylesPdf
+          ? getCommunicationStylesPageGuides(opts.node, source, maxHeight)
+          : cognitiveResultsPdf
+            ? getCognitiveResultsPageGuides(opts.node, source)
           : personalityResultsPdf
             ? personalityDescriptionsPdf
               ? getPersonalityDescriptionPageGuides(opts.node, source, maxHeight)
