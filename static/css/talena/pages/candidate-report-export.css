@@ -1189,10 +1189,11 @@
 }
 .talena-candidate-pdf-stage[data-candidate-pdf-report="personality-results"] .personality-quick-view .personality-quick-section__header {
   border:0 !important;
+  border-left:4px solid var(--personality-area-accent, #ddd5cf) !important;
   border-radius:9px !important;
   padding:11px 14px !important;
   margin-bottom:5px !important;
-  background:#f7f5f3 !important;
+  background:var(--personality-area-tint, #f7f5f3) !important;
 }
 .talena-candidate-pdf-stage[data-candidate-pdf-report="personality-results"] .personality-quick-view .personality-quick-section__title {
   font-size:12px !important;
@@ -1220,13 +1221,13 @@
    No changes to the live candidate UI or detailed indicator scales. */
 .talena-candidate-pdf-stage[data-candidate-pdf-report="personality-results"]
   .personality-quick-view .personality-quick-scale__segment.talena-personality-pdf-path {
-  background:var(--talena-chart-accent-soft, #ff8a7d) !important;
+  background:var(--personality-area-fill, var(--talena-chart-accent-soft, #ff8a7d)) !important;
 }
 .talena-candidate-pdf-stage[data-candidate-pdf-report="personality-results"]
   .personality-quick-view .personality-quick-scale__segment.talena-personality-pdf-selected {
   position:relative;
   height:12px !important;
-  background:var(--talena-chart-accent, #f25549) !important;
+  background:var(--personality-area-accent, var(--talena-chart-accent, #f25549)) !important;
   box-shadow:0 0 0 2px #fff,0 0 0 3px var(--talena-chart-accent-outline, rgba(242,85,73,.38)) !important;
 }
 
@@ -1271,10 +1272,11 @@
 .talena-candidate-pdf-stage[data-candidate-pdf-report="personality-quick-results"]
   .personality-quick-section__header {
   border:0 !important;
+  border-left:4px solid var(--personality-area-accent, #ddd5cf) !important;
   border-radius:9px !important;
   padding:11px 14px !important;
   margin-bottom:5px !important;
-  background:#f7f5f3 !important;
+  background:var(--personality-area-tint, #f7f5f3) !important;
 }
 .talena-candidate-pdf-stage[data-candidate-pdf-report="personality-quick-results"]
   .personality-quick-section__title,
@@ -1297,13 +1299,13 @@
 }
 .talena-candidate-pdf-stage[data-candidate-pdf-report="personality-quick-results"]
   .personality-quick-scale__segment.talena-personality-pdf-path {
-  background:#ff8a7d !important;
+  background:var(--personality-area-fill, #ff8a7d) !important;
 }
 .talena-candidate-pdf-stage[data-candidate-pdf-report="personality-quick-results"]
   .personality-quick-scale__segment.talena-personality-pdf-selected {
   position:relative;
   height:12px !important;
-  background:#f25549 !important;
+  background:var(--personality-area-accent, #f25549) !important;
   box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(242,85,73,.38) !important;
 }
 
@@ -1409,7 +1411,7 @@
   box-sizing:border-box !important;
   outline:1px solid var(--talena-chart-accent-outline, rgba(242,85,73,.38)) !important;
   outline-offset:1px !important;
-  background:var(--talena-chart-accent, #f25549) !important;
+  background:var(--personality-area-accent, var(--talena-chart-accent, #f25549)) !important;
   box-shadow:none !important;
   filter:none !important;
   transform:none !important;
@@ -1495,7 +1497,7 @@
 .talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
   .personality-indicator-scale__side .personality-indicator-scale__segment--selected:nth-child(n) {
   position:relative !important;
-  background:var(--talena-chart-accent, #f25549) !important;
+  background:var(--personality-area-accent, var(--talena-chart-accent, #f25549)) !important;
   box-shadow:0 0 0 2px #fff,0 0 0 3px var(--talena-chart-accent-outline, rgba(242,85,73,.38)) !important;
 }
 .talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
