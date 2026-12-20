@@ -802,3 +802,59 @@ html[lang^="sv"] .process-page .personality-graph__axis span:nth-child(2)::befor
 .process-page .personality-overview-group--area-3 .personality-overview-item__segment--filled:not(.personality-overview-item__segment--selected) {
   background: var(--personality-area-fill) !important;
 }
+
+/* Overview polish: quiet neutral scale, area colour only on the selected marker. */
+.process-page .personality-overview-chart--segmented .personality-overview-item__segment:not(.personality-overview-item__segment--selected) {
+  background: #e8e7e5 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+.process-page .personality-overview-chart--segmented .personality-overview-item__segment--selected {
+  background: var(--personality-area-accent, #b85d53) !important;
+  background-image: none !important;
+}
+
+.process-page .personality-overview-chart__header {
+  margin-bottom: 1.15rem !important;
+}
+.process-page .personality-overview-chart__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  margin-bottom: .28rem;
+  color: #b85d53;
+  font-size: .64rem;
+  font-weight: 750;
+  letter-spacing: .13em;
+  line-height: 1.2;
+}
+.process-page .personality-overview-chart__eyebrow::before {
+  width: .42rem;
+  height: .42rem;
+  border-radius: 50%;
+  background: #b85d53;
+  content: "";
+}
+.process-page .personality-overview-chart__title {
+  margin: 0 !important;
+  color: #292827 !important;
+  font-size: 1.28rem !important;
+  font-weight: 760 !important;
+  letter-spacing: -.025em;
+  line-height: 1.2 !important;
+}
+.process-page .personality-overview-group__title {
+  display: flex;
+  align-items: center;
+  min-height: 1.65rem;
+  padding: .3rem .6rem !important;
+  border-radius: 0 .35rem .35rem 0;
+  color: var(--personality-area-accent) !important;
+  font-size: .62rem !important;
+  font-weight: 750 !important;
+  letter-spacing: .045em;
+  line-height: 1.2 !important;
+  text-align: center;
+  text-wrap: balance;
+}
