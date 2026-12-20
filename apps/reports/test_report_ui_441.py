@@ -143,8 +143,8 @@ class ReportUi441Tests(SimpleTestCase):
         self.assertIn(".personality-indicator-scale__center-line", shared_css)
         self.assertIn(".personality-indicator-scale__segment--filled", shared_css)
         self.assertIn("rgba(255, 111, 97, 0.25)", shared_css)
-        self.assertIn("background: #ff8a7d", shared_css)
-        self.assertIn("background: #f25549", shared_css)
+        self.assertIn("background: var(--personality-area-fill, #ff8a7d)", shared_css)
+        self.assertIn("background: var(--personality-area-accent, #f25549)", shared_css)
 
     def test_visual_segment_classes_follow_midpoint_for_all_scores(self):
         from html import unescape
@@ -463,12 +463,12 @@ class ReportUi441Tests(SimpleTestCase):
         html = self.source("templates/customer/processes/partials/_team_styles.html")
 
         self.assertIn(
-            "#reports-subpanel-team-report > .team-styles-section", css
+            ":is(.process-page #reports-subpanel-team-report, .process-page.team-member-report-content) > .team-styles-section", css
         )
         self.assertIn("border: 0 !important;", css)
         self.assertIn("box-shadow: none !important;", css)
         self.assertIn(
-            "#reports-subpanel-team-report .team-style-chart-card", css
+            ":is(.process-page #reports-subpanel-team-report, .process-page.team-member-report-content) .team-style-chart-card", css
         )
         self.assertIn("max-width: 780px;", css)
         self.assertIn("height: clamp(430px, 59vw, 650px);", css)
@@ -851,7 +851,7 @@ class ReportUi441Tests(SimpleTestCase):
                     "team-style-wheel-title team-style-wheel-desc",
                 )
                 self.assertEqual(
-                    len(svg.findall(f".//{svg_ns}path[@class='leadership-wheel__petal']")),
+                    len(svg.findall(f".//{svg_ns}path[@class='leadership-wheel__petal team-summary-wheel__score-sector']")),
                     8,
                 )
                 self.assertEqual(
@@ -861,7 +861,7 @@ class ReportUi441Tests(SimpleTestCase):
                 rendered_scores = [
                     int(node.text)
                     for node in svg.findall(
-                        f".//{svg_ns}text[@class='leadership-wheel__score']"
+                        f".//{svg_ns}text[@class='leadership-wheel__score leadership-wheel__score--team-summary']"
                     )
                 ]
                 self.assertEqual(rendered_scores, expected_display_order)
