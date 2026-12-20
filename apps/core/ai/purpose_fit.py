@@ -528,7 +528,7 @@ def build_purpose_fit_prompt(
         )
     if personality_sten_inventory:
         personality_assessment_text = (
-            f"{personality_assessment_text}\\n\\n"
+            f"{personality_assessment_text}\n\n"
             f"{personality_sten_inventory}"
         )
 
