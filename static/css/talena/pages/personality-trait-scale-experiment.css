@@ -810,6 +810,12 @@ html[lang^="sv"] .process-page .personality-graph__axis span:nth-child(2)::befor
   box-shadow: none !important;
   filter: none !important;
 }
+.process-page .personality-overview-chart--segmented .personality-overview-item__segment--filled:not(.personality-overview-item__segment--selected) {
+  background: var(--personality-area-fill, #e6b1aa) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
 .process-page .personality-overview-chart--segmented .personality-overview-item__segment--selected {
   background: var(--personality-area-accent, #b85d53) !important;
   background-image: none !important;
@@ -847,9 +853,11 @@ html[lang^="sv"] .process-page .personality-graph__axis span:nth-child(2)::befor
 .process-page .personality-overview-group__title {
   display: flex;
   align-items: center;
+  justify-content: center;
   min-height: 1.65rem;
   padding: .3rem .6rem !important;
-  border-radius: 0 .35rem .35rem 0;
+  border-left: 0 !important;
+  border-radius: .35rem;
   color: var(--personality-area-accent) !important;
   font-size: .62rem !important;
   font-weight: 750 !important;
