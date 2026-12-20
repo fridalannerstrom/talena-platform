@@ -1798,3 +1798,9 @@
   box-shadow:none !important;
   filter:none !important;
 }
+
+/* Keep the detailed PDF group headers flush with their section tops. */
+.talena-candidate-pdf-stage:is([data-candidate-pdf-report="personality-results"], [data-candidate-pdf-report="personality-detailed-results"])
+  #personality-detailed-view .personality-profile-section {
+  padding-top:0 !important;
+}
