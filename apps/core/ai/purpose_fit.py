@@ -35,6 +35,7 @@ from apps.processes.services.cognitive_insights import (
 )
 from .personality_ai_evidence import (
     build_owner_personality_ai_evidence_text,
+    build_owner_personality_sten_inventory_text,
 )
 
 # Talena AI Overview language batch 1
@@ -514,12 +515,21 @@ def build_purpose_fit_prompt(
         include_indicator_details=True,
         include_raw_scores=False,
     )
+    personality_sten_inventory = build_owner_personality_sten_inventory_text(
+        invitation,
+        language_code=language_code,
+    )
 
     if not personality_assessment_text:
         personality_assessment_text = (
             "Inga godkända personlighetstolkningar finns tillgängliga."
             if language_code == "sv"
             else "No approved personality interpretation texts are available."
+        )
+    if personality_sten_inventory:
+        personality_assessment_text = (
+            f"{personality_assessment_text}\\n\\n"
+            f"{personality_sten_inventory}"
         )
 
     return f"""
@@ -590,6 +600,18 @@ or supportive patterns.
 
 {areas_to_explore_instructions}
 
+
+PERSONALITY SCORE EVIDENCE RULES
+
+Use the complete, name-bound STEN score inventory above when writing the overall
+personality interpretation and all three personality area summaries. Consider
+the full set of 54 indicators across all 18 parent traits; do not focus only on
+the first few traits. Read each score exactly as supplied: 1 is the low end and
+10 is the high end of that named scale. Never reverse a score or transfer it to
+another trait. MISSING means no usable score was supplied; do not infer, replace
+or borrow a value. Scores describe a position on a trait scale, not whether a
+person is good or bad. Use score evidence alongside the matching candidate
+summary and indicator text, and do not invent results that are absent.
 
 PERSONALITY AREA SUMMARY GUIDANCE
 
