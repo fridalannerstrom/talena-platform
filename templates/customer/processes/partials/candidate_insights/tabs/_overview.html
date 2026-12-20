@@ -60,7 +60,7 @@
 
                   <div class="personality-overview-chart__groups">
                     {% for section in personality_profile.sections %}
-                      <article class="personality-overview-group">
+                      <article class="personality-overview-group personality-overview-group--area-{{ forloop.counter }}">
                         <h5 class="personality-overview-group__title">{{ section|personality_profile_group_label }}</h5>
                         <div class="personality-overview-group__plot">
                           {% for trait in section.traits %}
