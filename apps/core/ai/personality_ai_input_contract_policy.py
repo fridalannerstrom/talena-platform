@@ -3,7 +3,10 @@ from __future__ import annotations
 from functools import wraps
 
 from .language import normalize_ai_language
-from .personality_ai_evidence import build_owner_personality_ai_evidence
+from .personality_ai_evidence import (
+    build_owner_personality_ai_evidence,
+    sort_personality_ai_evidence_by_distinctiveness,
+)
 from .shared_context import build_shared_ai_context
 
 
@@ -69,6 +72,7 @@ def _render_personality_result_summaries(
     owner,
     *,
     language_code: str,
+    sort_by_distinctiveness: bool = False,
 ) -> str:
     """
     Render the shared personality evidence used by personality AI features.
@@ -83,6 +87,8 @@ def _render_personality_result_summaries(
         owner,
         language_code=language_code,
     )
+    if sort_by_distinctiveness:
+        evidence = sort_personality_ai_evidence_by_distinctiveness(evidence)
 
     if not evidence:
         return ""
@@ -125,11 +131,14 @@ def _shared_personality_input(
     owner,
     *,
     language_code: str,
+    include_context: bool = True,
+    sort_by_distinctiveness: bool = False,
 ) -> str:
     language_code = _language(language_code)
     summaries = _render_personality_result_summaries(
         owner,
         language_code=language_code,
+        sort_by_distinctiveness=sort_by_distinctiveness,
     )
     shared = build_shared_ai_context(owner)
     context = str(shared.get("context_text") or "").strip()
@@ -141,6 +150,15 @@ def _shared_personality_input(
             else "Ingen kandidatspecifik Resultatsammanfattning är tillgänglig."
         )
 
+    process_context = ""
+    if include_context:
+        process_context = (
+            f"\n\nPROCESS PURPOSE\n"
+            f"{shared.get('purpose_label') or 'General insights'}\n\n"
+            f"PROCESS CONTEXT\n"
+            f"{context or 'No additional process context supplied.'}"
+        )
+
     return f"""
 TALENA SHARED PERSONALITY AI INPUT
 
@@ -150,12 +168,7 @@ Do not re-derive the person's personality from raw STEN values, generic scale
 poles or outside definitions.
 
 {summaries}
-
-PROCESS PURPOSE
-{shared.get("purpose_label") or "General insights"}
-
-PROCESS CONTEXT
-{context or "No additional process context supplied."}
+{process_context}
 
 SHARED EVIDENCE RULES
 
@@ -307,11 +320,10 @@ situational result as a demonstrated ability to balance or switch between
 behaviours, and do not soften a supported development risk into a strength.
 
 If the overall administrator guidance specifies three paragraphs, return
-exactly three paragraphs in one interpretation_delta event, separated by the
-literal JSON escapes \\n\\n: first the representative behaviour pattern and
-meaningful interactions, then concrete potential strengths, then concrete
-potential development areas and risks. Use no headings. Preserve the paragraph
-breaks in the JSON text value.
+exactly three interpretation_delta events, one paragraph per event: first the
+representative behaviour pattern and meaningful interactions, then concrete
+potential strengths, then concrete potential development areas and risks. Use
+no headings and do not put line breaks inside a JSON event.
 
 The final interpretation must follow the administrator's requested structure
 and be specific enough that it could not describe a materially different
@@ -414,13 +426,21 @@ def _install_personality_interpretation_contract(module) -> None:
             "\n\nADMINISTRATOR AI GUIDANCE\n",
         )
 
+        profile_first_marker = "\n\nPROFILE-FIRST REVIEW\n\n"
+        use_profile_first_layout = profile_first_marker in prompt
         shared_input = _shared_personality_input(
             owner,
             language_code=language_code,
+            include_context=not use_profile_first_layout,
+            sort_by_distinctiveness=True,
         )
         prompt = _insert_before_marker(
             prompt,
-            "\nADMINISTRATOR AI GUIDANCE\n",
+            (
+                profile_first_marker
+                if use_profile_first_layout
+                else "\nADMINISTRATOR AI GUIDANCE\n"
+            ),
             shared_input,
         )
 
