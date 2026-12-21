@@ -335,7 +335,7 @@ class PurposeFitAssessmentPromptTests(SimpleTestCase):
             ],
         )
 
-    def test_prompt_uses_interpretations_without_raw_assessment_scores(self):
+    def test_prompt_pairs_personality_scores_with_interpretations_and_balances_areas(self):
         from apps.core.ai.purpose_fit import build_purpose_fit_prompt
 
         first = self._owner(
@@ -381,12 +381,23 @@ class PurposeFitAssessmentPromptTests(SimpleTestCase):
                 "apps.core.ai.purpose_fit.build_owner_personality_ai_evidence_text",
                 return_value="PERSONALITY_INDICATOR_INTERPRETATION_SENTINEL",
             ) as personality_builder,
+            patch(
+                "apps.core.ai.purpose_fit.build_owner_personality_sten_inventory_text",
+                return_value="PERSONALITY STEN INVENTORY SENTINEL",
+            ),
         ):
             first_prompt = build_purpose_fit_prompt(first, language_code="en")
             second_prompt = build_purpose_fit_prompt(second, language_code="en")
 
         self.assertIn("ADMIN_SENTINEL_358", first_prompt)
         self.assertIn("PERSONALITY_INDICATOR_INTERPRETATION_SENTINEL", first_prompt)
+        self.assertIn("PERSONALITY STEN INVENTORY SENTINEL", first_prompt)
+        self.assertLess(
+            first_prompt.index("PERSONALITY STEN INVENTORY SENTINEL"),
+            first_prompt.index("PERSONALITY_INDICATOR_INTERPRETATION_SENTINEL"),
+        )
+        self.assertIn("Give the three personality areas equal attention.", first_prompt)
+        self.assertIn("at least one supported pattern from each area", first_prompt)
         self.assertIn("TOP THREE MOTIVATION INTERPRETATION TEXTS", first_prompt)
         self.assertIn("COGNITIVE INTERPRETATION TEXTS", first_prompt)
         self.assertIn("INTERVIEW NOTES", first_prompt)
@@ -395,7 +406,6 @@ class PurposeFitAssessmentPromptTests(SimpleTestCase):
         self.assertIn("Learning:", second_prompt)
         self.assertIn("considerably easier", second_prompt)
         self.assertNotIn("AVAILABLE ASSESSMENT EVIDENCE", first_prompt)
-        self.assertNotIn("STEN", first_prompt)
         self.assertNotIn("STIVE", first_prompt)
         self.assertNotIn("percentile 5", first_prompt)
         self.assertNotIn("percentile 95", second_prompt)
@@ -404,7 +414,7 @@ class PurposeFitAssessmentPromptTests(SimpleTestCase):
             first,
             language_code="en",
             include_indicator_details=True,
-            include_raw_scores=False,
+            include_raw_scores=True,
         )
 
 
