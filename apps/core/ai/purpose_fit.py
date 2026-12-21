@@ -513,7 +513,7 @@ def build_purpose_fit_prompt(
         invitation,
         language_code=language_code,
         include_indicator_details=True,
-        include_raw_scores=False,
+        include_raw_scores=True,
     )
     personality_sten_inventory = build_owner_personality_sten_inventory_text(
         invitation,
@@ -528,8 +528,8 @@ def build_purpose_fit_prompt(
         )
     if personality_sten_inventory:
         personality_assessment_text = (
-            f"{personality_assessment_text}\n\n"
-            f"{personality_sten_inventory}"
+            f"{personality_sten_inventory}\n\n"
+            f"{personality_assessment_text}"
         )
 
     return f"""
@@ -554,7 +554,7 @@ COGNITIVE INTERPRETATION TEXTS
 INTERVIEW NOTES
 No interview notes or examples are provided for this overview.
 
-APPROVED PERSONALITY AND INDICATOR INTERPRETATION TEXTS
+COMPLETE PERSONALITY STEN INVENTORY AND MATCHED INTERPRETATIONS
 {personality_assessment_text}
 
 
@@ -603,15 +603,24 @@ or supportive patterns.
 
 PERSONALITY SCORE EVIDENCE RULES
 
-Use the complete, name-bound STEN score inventory above when writing the overall
-personality interpretation and all three personality area summaries. Consider
-the full set of 54 indicators across all 18 parent traits; do not focus only on
-the first few traits. Read each score exactly as supplied: 1 is the low end and
-10 is the high end of that named scale. Never reverse a score or transfer it to
-another trait. MISSING means no usable score was supplied; do not infer, replace
-or borrow a value. Scores describe a position on a trait scale, not whether a
-person is good or bad. Use score evidence alongside the matching candidate
-summary and indicator text, and do not invent results that are absent.
+Read the complete, name-bound STEN inventory before selecting evidence. The
+inventory and matched interpretations cover all 18 parent traits and their 54
+indicators. Input order is not a ranking: do not default to the first traits or
+to cooperation and empathy. Give the three personality areas equal attention.
+When personality results are available, the overall interpretation must include
+at least one supported pattern from each area; each area summary must draw on
+more than one parent trait when the evidence supports it.
+
+Each parent-trait and indicator score is placed beside its exact name and
+interpretation. Read it exactly as supplied: 1 is the low end and 10 is the
+high end of that named scale. Never reverse a score or transfer it to another
+trait. Treat 1–2 as very low, 3 as low, 4–7 as mid-range, 8 as high, and 9–10
+as very high. State a lower or higher preference clearly when the score and
+matching interpretation support it; do not replace a consistent direction with
+vague situational language. When indicators conflict, describe the tension.
+MISSING means no usable score was supplied; do not infer, replace or borrow a
+value. Scores describe a position on a trait scale, not whether a person is
+good or bad. Never claim a trait from its name alone. Do not invent results.
 
 PERSONALITY AREA SUMMARY GUIDANCE
 
