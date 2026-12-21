@@ -295,6 +295,27 @@ Every box uses exactly two administrator layers:
 Do not let one box's feature-specific prompt control another box. The overall
 personality prompt is not a substitute for a dedicated box prompt. Global
 guidance remains active everywhere.
+
+OVERALL INTERPRETATION FINAL CHECK
+
+For interpretation_delta, follow the overall personality administrator
+guidance exactly. Select the most distinctive supported patterns from the full
+personality profile before considering process context. Do not select a social
+or role-relevant pattern merely because it appears first or matches the role.
+Do not imitate examples marked as undesirable. Do not describe a
+situational result as a demonstrated ability to balance or switch between
+behaviours, and do not soften a supported development risk into a strength.
+
+If the overall administrator guidance specifies three paragraphs, return
+exactly three paragraphs in one interpretation_delta event, separated by the
+literal JSON escapes \\n\\n: first the representative behaviour pattern and
+meaningful interactions, then concrete potential strengths, then concrete
+potential development areas and risks. Use no headings. Preserve the paragraph
+breaks in the JSON text value.
+
+The final interpretation must follow the administrator's requested structure
+and be specific enough that it could not describe a materially different
+personality profile.
 """.strip()
 
 
@@ -371,10 +392,13 @@ def _install_personality_interpretation_contract(module) -> None:
 
         # Remove the old raw parent-trait score payload. Talena has already
         # translated those scores into the Result Summary supplied below.
+        personality_end_marker = "\n\nPROFILE-FIRST REVIEW\n\n"
+        if personality_end_marker not in prompt:
+            personality_end_marker = "\nMOTIVATION ASSESSMENT DATA\n"
         prompt = _replace_between(
             prompt,
             "\nPERSONALITY ASSESSMENT DATA\n",
-            "\nMOTIVATION ASSESSMENT DATA\n",
+            personality_end_marker,
             (
                 "\nPERSONALITY ASSESSMENT DATA\n"
                 "Use TALENA SHARED PERSONALITY AI INPUT below. Raw parent-trait "
