@@ -629,7 +629,16 @@ def build_leadership_report_content(
             content["introduction"]["body"], language
         ),
         "chart_svg": _build_leadership_chart_svg(
-            content, scores_by_key, language, sova_quadrant_layout=True
+            content,
+            scores_by_key,
+            language,
+            svg_extra_class="team-summary-wheel-svg",
+            sova_quadrant_layout=True,
+            chart_radius=289,
+            prominent_quadrant_separators=True,
+            team_style_quadrant_labels=True,
+            team_style_pie_slices=True,
+            team_summary_chart=True,
         ),
         "has_results": bool(all_competencies),
         "scores_count": len(all_competencies),
