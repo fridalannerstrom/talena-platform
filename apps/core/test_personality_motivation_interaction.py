@@ -96,6 +96,28 @@ class PersonalityMotivationInteractionTests(SimpleTestCase):
             "Personality and motivation may reinforce each other.",
         )
 
+    def test_interpretation_delta_events_become_separate_paragraphs(self):
+        draft = create_empty_personality_interpretation(
+            owner=SimpleNamespace(),
+            language_code="sv",
+        )
+        apply_personality_interpretation_event(
+            draft,
+            {"type": "interpretation_delta", "text": "Beteendemönster."},
+        )
+        apply_personality_interpretation_event(
+            draft,
+            {"type": "interpretation_delta", "text": "Potentiella styrkor."},
+        )
+        apply_personality_interpretation_event(
+            draft,
+            {"type": "interpretation_delta", "text": "Utvecklingsområden."},
+        )
+        self.assertEqual(
+            draft["interpretation"],
+            "Beteendemönster.\n\nPotentiella styrkor.\n\nUtvecklingsområden.",
+        )
+
     def test_distinctive_profile_evidence_is_reviewed_before_midrange_evidence(self):
         midrange = {
             "sten": 5,
@@ -258,7 +280,7 @@ class PersonalityMotivationInteractionTests(SimpleTestCase):
         )
         self.assertIn("PROFILE-FIRST REVIEW", prompt)
         self.assertIn("OVERALL INTERPRETATION FINAL CHECK", prompt)
-        self.assertIn("exactly three paragraphs", prompt)
+        self.assertIn("exactly three interpretation_delta events", prompt)
 
     @patch(
         "apps.core.ai.prompt_templates.get_global_ai_guidance",
