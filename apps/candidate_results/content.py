@@ -220,7 +220,9 @@ def _personality_results(invitation) -> dict[str, int]:
             if sten is None:
                 sten = normalize_sten(competency.get("sten"))
             if sten is not None:
-                results[key] = sten
+                # SOVA can repeat competency names across report outputs in
+                # one flat activity. Preserve the first (base indicator) row.
+                results.setdefault(key, sten)
     return results
 
 

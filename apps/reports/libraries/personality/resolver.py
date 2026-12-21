@@ -54,6 +54,11 @@ def build_competency_lookup(competencies):
         if normalized in lookup:
             duplicates.setdefault(normalized, [lookup[normalized]])
             duplicates[normalized].append(item)
+            # SOVA's flat personality activity includes outputs from several
+            # reports. Keep the first occurrence, which is the base trait or
+            # indicator result; later same-name rows may belong to another
+            # report and must not replace it.
+            continue
 
         lookup[normalized] = item
 

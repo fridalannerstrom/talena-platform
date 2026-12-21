@@ -477,32 +477,23 @@
       const setBackground = (node, color) => {
         if (color) node.style.setProperty("background", color, "important");
       };
-      clone.querySelectorAll(".personality-graph__segment").forEach((segment, index) => {
-        const score = Number(segment.getAttribute("data-score")) || index + 1;
+      clone.querySelectorAll(".personality-graph__segment").forEach(segment => {
         if (segment.classList.contains("personality-graph__segment--selected")) {
           setBackground(segment, "var(--personality-area-accent, var(--talena-chart-accent))");
         } else if (segment.classList.contains("personality-graph__segment--filled")) {
           setBackground(segment, "var(--personality-area-fill, var(--talena-chart-accent-fill))");
-        } else if (score === 1 || score === 10) {
-          setBackground(segment, "var(--talena-chart-accent-tint-30)");
-        } else if (score === 2 || score === 9) {
-          setBackground(segment, "var(--talena-chart-accent-tint-22)");
-        } else if (score === 3 || score === 8) {
-          setBackground(segment, "var(--talena-chart-accent-tint-14)");
+        } else {
+          setBackground(segment, "#e8e7e5");
         }
       });
       clone.querySelectorAll(".personality-indicator-scale__side").forEach(side => {
-        [...side.querySelectorAll(".personality-indicator-scale__segment")].forEach((segment, index) => {
+        [...side.querySelectorAll(".personality-indicator-scale__segment")].forEach(segment => {
           if (segment.classList.contains("personality-indicator-scale__segment--selected")) {
             setBackground(segment, "var(--personality-area-accent, var(--talena-chart-accent))");
           } else if (segment.classList.contains("personality-indicator-scale__segment--filled")) {
             setBackground(segment, "var(--personality-area-fill, var(--talena-chart-accent-fill))");
-          } else if (index === 0 || index === 4) {
-            setBackground(segment, "var(--talena-chart-accent-tint-30)");
-          } else if (index === 1 || index === 3) {
-            setBackground(segment, "var(--talena-chart-accent-tint-22)");
-          } else if (index === 2) {
-            setBackground(segment, "#eeeae7");
+          } else {
+            setBackground(segment, "#e8e7e5");
           }
         });
       });
