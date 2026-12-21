@@ -170,6 +170,15 @@ def _wrap_svg_label(value: str, limit: int = 16) -> list[str]:
     return lines
 
 
+_LEADERSHIP_CHART_LABEL_LINES = {
+    "skapar samarbetsformer": ["Skapar", "samarbetsformer"],
+    "bejakar mångfald": ["Bejakar", "mångfald"],
+    "föregår med gott exempel": ["Föregår med", "gott exempel"],
+    "klargör förväntningar": ["Klargör", "förväntningar"],
+    "främjar drivkraft": ["Främjar", "drivkraft"],
+}
+
+
 def _build_leadership_chart_svg(
     content: dict,
     scores_by_key: dict,
@@ -462,7 +471,12 @@ def _build_leadership_chart_svg(
             "middle" if team_summary_chart
             else ("middle" if abs(cosine) < 0.26 else ("start" if cosine > 0 else "end"))
         )
-        if (
+        leadership_lines = _LEADERSHIP_CHART_LABEL_LINES.get(
+            competency["title"].casefold()
+        )
+        if team_summary_chart and leadership_lines:
+            lines = leadership_lines
+        elif (
             team_summary_chart
             and competency["title"].casefold() == "sammanhållare"
         ):
