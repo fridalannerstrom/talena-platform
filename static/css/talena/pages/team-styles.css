@@ -848,6 +848,9 @@
    so their color does not imply a score. */
 .derailment-report__scale{min-width:0;width:100%;margin:0 auto}
 .process-page #reports-subpanel-derailment-report .personality-indicator-scale__segment:not(.personality-indicator-scale__segment--filled):not(.personality-indicator-scale__segment--selected){background:#e8e7e5!important;background-image:none!important;box-shadow:none!important;filter:none!important}
+/* Temporarily hide source-disclosure actions throughout candidate and team reports. */
+:is([data-overview-sources-control],[data-overall-picture-sources],[data-team-insight-sources],[data-question-action="sources"],[data-manager-report-sources]){display:none!important}
+.team-insight-menu:has(.team-insight-menu-items > [data-team-insight-sources]:only-child){display:none!important}
 .derailment-report__intro{display:flex;gap:14px;padding:19px 21px;margin:0 0 22px}
 .derailment-report__intro-icon{display:flex;align-items:center;justify-content:center;flex:0 0 36px;height:36px;border-radius:12px;background:#f8f2ef;color:#c35d54}
 .derailment-report__intro h3{margin:0 0 6px;font-size:.95rem}

@@ -3158,7 +3158,7 @@
       // Native PDF action is hidden by the scoped CSS, except while rendering.
       managerReportGenerateButton.classList.add("talena-manager-menu-native-generate");
     }
-    addManagerAction(t("Visa underlag","View sources"), '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>', async () => {
+    const managerSourcesButton = addManagerAction(t("Visa underlag","View sources"), '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>', async () => {
       const dialog = document.createElement("dialog");
       dialog.className = "talena-overview-source-dialog";
       dialog.style.cssText = "width:min(540px,calc(100vw - 32px));max-height:85dvh;overflow:auto;padding:24px;border:1px solid #e6dfda;border-radius:18px;background:#fff;color:#25211f;";
@@ -3207,6 +3207,7 @@
         body.append(make("p",t("Visar registrerade typer av underlag för AI-genererade texter, inte manuella ändringar eller statiska resultat. Länkarna öppnar aktuellt underlag som kan ha ändrats sedan genereringen.","Shows recorded input categories for AI-generated text, not manual edits or static results. Links open current material, which may have changed since generation."),"small text-muted"));
       } catch (_) {body.textContent=t("Underlaget kunde inte hämtas.","Could not load sources.");}
     });
+    managerSourcesButton.dataset.managerReportSources = "";
     managerOptions.addEventListener("keydown",event=>{if(event.key==="Escape"&&managerOptions.open){event.stopPropagation();managerOptions.open=false;managerTrigger.focus();}});
 
 
