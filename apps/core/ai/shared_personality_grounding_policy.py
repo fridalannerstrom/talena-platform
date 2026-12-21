@@ -72,11 +72,13 @@ def augment_owner_prompt_with_personality_grounding(
     language_code: str,
     marker: str,
     include_indicator_details: bool = False,
+    sort_by_distinctiveness: bool = False,
 ) -> str:
     grounding = build_owner_personality_ai_evidence_text(
         owner,
         language_code=_language(language_code),
         include_indicator_details=include_indicator_details,
+        sort_by_distinctiveness=sort_by_distinctiveness,
     )
     return _insert_before_marker(prompt, grounding, marker)
 
@@ -189,8 +191,9 @@ def _install_personality_interpretation_grounding(personality_interpretation) ->
             prompt,
             owner,
             language_code=language_code,
-            marker="\n\nADMINISTRATOR AI GUIDANCE",
+            marker="\n\nPROFILE-FIRST REVIEW\n\n",
             include_indicator_details=True,
+            sort_by_distinctiveness=True,
         )
 
     grounded_prompt._talena_shared_personality_grounding = True
