@@ -459,10 +459,7 @@ def render_personality_ai_evidence(
     rows = list(evidence or [])
 
     if sort_by_distinctiveness:
-        rows.sort(
-            key=_personality_evidence_distinctiveness,
-            reverse=True,
-        )
+        rows = sort_personality_ai_evidence_by_distinctiveness(rows)
 
     if not rows:
         return ""
@@ -589,6 +586,17 @@ def _personality_evidence_distinctiveness(
         parent_weight + sum(indicator_weights),
         max([parent_weight, *indicator_weights], default=0),
         parent_weight,
+    )
+
+
+def sort_personality_ai_evidence_by_distinctiveness(
+    evidence: Iterable[dict[str, Any]] | None,
+) -> list[dict[str, Any]]:
+    """Return all evidence, ordered by prominence in approved STEN bands."""
+    return sorted(
+        list(evidence or []),
+        key=_personality_evidence_distinctiveness,
+        reverse=True,
     )
 
 
