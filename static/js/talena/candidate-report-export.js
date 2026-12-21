@@ -453,6 +453,17 @@
     clone.removeAttribute("hidden");
     clone.classList.remove("d-none");
     clone.style.display = "block";
+    const setBackground = (node, color) => {
+      if (color) node.style.setProperty("background", color, "important");
+    };
+    const setSelectedMarkerRing = node => {
+      // html2canvas can miss CSS outlines on the selected score marker.
+      // Draw the white separation and area-colour ring with box-shadow in
+      // the PDF clone so the selected marker keeps its border when exported.
+      node.style.setProperty("border-radius", "999px", "important");
+      node.style.setProperty("box-shadow", "0 0 0 2px #fff, 0 0 0 3px var(--personality-area-accent, #b85d53)", "important");
+      node.style.setProperty("outline", "none", "important");
+    };
 
     if (reportId === "combined-interview-questions") {
       // Export every area, not only the active on-screen interview tab.
@@ -474,12 +485,10 @@
       // Resolve brand colors directly on the cloned graphs before data-score
       // attributes are stripped. Inline important colors also beat the legacy
       // coral rules in the screen stylesheets.
-      const setBackground = (node, color) => {
-        if (color) node.style.setProperty("background", color, "important");
-      };
       clone.querySelectorAll(".personality-graph__segment").forEach(segment => {
         if (segment.classList.contains("personality-graph__segment--selected")) {
           setBackground(segment, "var(--personality-area-accent, var(--talena-chart-accent))");
+          setSelectedMarkerRing(segment);
         } else if (segment.classList.contains("personality-graph__segment--filled")) {
           setBackground(segment, "var(--personality-area-fill, var(--talena-chart-accent-fill))");
         } else {
@@ -490,6 +499,7 @@
         [...side.querySelectorAll(".personality-indicator-scale__segment")].forEach(segment => {
           if (segment.classList.contains("personality-indicator-scale__segment--selected")) {
             setBackground(segment, "var(--personality-area-accent, var(--talena-chart-accent))");
+            setSelectedMarkerRing(segment);
           } else if (segment.classList.contains("personality-indicator-scale__segment--filled")) {
             setBackground(segment, "var(--personality-area-fill, var(--talena-chart-accent-fill))");
           } else {
@@ -524,7 +534,10 @@
             ? score >= selected && score <= 5
             : score >= 6 && score <= selected;
           if (betweenMiddleAndScore) segment.classList.add("talena-personality-pdf-path");
-          if (segment === selectedSegment) segment.classList.add("talena-personality-pdf-selected");
+          if (segment === selectedSegment) {
+            segment.classList.add("talena-personality-pdf-selected");
+            setSelectedMarkerRing(segment);
+          }
         });
       });
     }
