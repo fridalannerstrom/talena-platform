@@ -664,12 +664,12 @@ describe a situational result as a demonstrated ability to balance or switch
 between behaviours. Do not soften a supported development risk into a strength.
 
 If the overall administrator guidance specifies three paragraphs, return
-exactly three paragraphs in one interpretation_delta event, separated by
-\\n\\n: first the representative behaviour pattern and meaningful interactions,
-then concrete potential strengths, then concrete potential development areas
-and risks. Use no headings. Give strengths and development areas comparable
-space when supported, without forcing a balance that the profile does not
-support. Preserve these paragraph breaks in the JSON text value.
+exactly three interpretation_delta events, one paragraph per event: first the
+representative behaviour pattern and meaningful interactions, then concrete
+potential strengths, then concrete potential development areas and risks. Use
+no headings. Give strengths and development areas comparable space when
+supported, without forcing a balance that the profile does not support. Do not
+put line breaks inside a JSON event.
 
 The final interpretation must follow the administrator's requested structure
 and be specific enough that it could not describe a materially different
@@ -724,11 +724,13 @@ text, but the fields type, title and label must remain present.
 
 Return the overall personality interpretation using one or more
 interpretation_delta events. If the overall administrator guidance requests
-multiple paragraphs, preserve those paragraph breaks in the text value:
+three paragraphs, return exactly three events, one paragraph per event:
 
 {{"type":"interpretation_delta","text":"{examples["first"]}"}}
 
 {{"type":"interpretation_delta","text":"{examples["next"]}"}}
+
+{{"type":"interpretation_delta","text":"Third part of the interpretation."}}
 
 
 3. PROFILE DYNAMICS
@@ -834,10 +836,11 @@ def apply_personality_interpretation_event(
         ).strip()
 
     elif event_type == "interpretation_delta":
-        interpretation["interpretation"] += str(
-            event.get("text")
-            or ""
-        )
+        text = str(event.get("text") or "").strip()
+        if text:
+            if interpretation.get("interpretation"):
+                interpretation["interpretation"] += "\n\n"
+            interpretation["interpretation"] += text
 
     elif event_type == "profile_dynamics":
         interpretation["profile_dynamics"] = str(
