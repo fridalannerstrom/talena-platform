@@ -603,24 +603,30 @@ or supportive patterns.
 
 PERSONALITY SCORE EVIDENCE RULES
 
-Read the complete, name-bound STEN inventory before selecting evidence. The
-inventory and matched interpretations cover all 18 parent traits and their 54
-indicators. Input order is not a ranking: do not default to the first traits or
-to cooperation and empathy. Give the three personality areas equal attention.
-When personality results are available, the overall interpretation must include
-at least one supported pattern from each area; each area summary must draw on
-more than one parent trait when the evidence supports it.
+The administrator guidance above is authoritative for the substantive
+interpretation, including which patterns to select, how to weigh them, how to
+connect them, their relevance to process context, tone and output structure.
+Review the complete, name-bound STEN inventory and matched interpretations
+before selecting evidence. They cover all 18 parent traits and 54 indicators.
+Input order is not a ranking: do not default to the first traits or to
+cooperation and empathy. Select the most distinctive supported patterns and
+combinations according to the administrator guidance. Do not force equal
+coverage of the three areas or include a pattern from every area when that
+would not follow the administrator's selection criteria.
 
 Each parent-trait and indicator score is placed beside its exact name and
-interpretation. Read it exactly as supplied: 1 is the low end and 10 is the
-high end of that named scale. Never reverse a score or transfer it to another
-trait. Treat 1–2 as very low, 3 as low, 4–7 as mid-range, 8 as high, and 9–10
-as very high. State a lower or higher preference clearly when the score and
-matching interpretation support it; do not replace a consistent direction with
-vague situational language. When indicators conflict, describe the tension.
-MISSING means no usable score was supplied; do not infer, replace or borrow a
-value. Scores describe a position on a trait scale, not whether a person is
-good or bad. Never claim a trait from its name alone. Do not invent results.
+interpretation. Read the score in the direction supplied: 1 is the low end and
+10 is the high end of that named scale. Never reverse a score or transfer it to
+another trait. Use score levels to judge how prominent a preference is, but do
+not invent numeric cutoffs or call a result extreme without support in the
+interpretation or explicit scale guidance. Preserve the interpretation's
+direction and meaning. Do not turn a situational result into a claim that the
+person can balance, switch between or adapt behaviors effectively. When
+indicators conflict, describe their supported interaction without forcing a
+connection. MISSING means no usable score was supplied; do not infer, replace
+or borrow a value. Scores describe a position on a trait scale, not whether a
+person is good or bad. Never claim a trait from its name alone. Do not invent
+results.
 
 PERSONALITY AREA SUMMARY GUIDANCE
 
