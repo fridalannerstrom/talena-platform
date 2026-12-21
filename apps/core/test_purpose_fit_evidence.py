@@ -396,8 +396,11 @@ class PurposeFitAssessmentPromptTests(SimpleTestCase):
             first_prompt.index("PERSONALITY STEN INVENTORY SENTINEL"),
             first_prompt.index("PERSONALITY_INDICATOR_INTERPRETATION_SENTINEL"),
         )
-        self.assertIn("Give the three personality areas equal attention.", first_prompt)
-        self.assertIn("at least one supported pattern from each area", first_prompt)
+        self.assertIn("Review the complete, name-bound STEN inventory", first_prompt)
+        self.assertIn("Select the most distinctive supported patterns", first_prompt)
+        self.assertIn("administrator guidance above is authoritative", first_prompt)
+        self.assertNotIn("Give the three personality areas equal attention", first_prompt)
+        self.assertNotIn("at least one supported pattern from each area", first_prompt)
         self.assertIn("TOP THREE MOTIVATION INTERPRETATION TEXTS", first_prompt)
         self.assertIn("COGNITIVE INTERPRETATION TEXTS", first_prompt)
         self.assertIn("INTERVIEW NOTES", first_prompt)
