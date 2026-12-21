@@ -451,11 +451,18 @@ def render_personality_ai_evidence(
     language_code: str = "en",
     include_indicator_details: bool = False,
     include_raw_scores: bool = True,
+    sort_by_distinctiveness: bool = False,
 ) -> str:
     """Render the same candidate-specific meaning used by Result Summary."""
 
     language_code = normalize_ai_language(language_code)
     rows = list(evidence or [])
+
+    if sort_by_distinctiveness:
+        rows.sort(
+            key=_personality_evidence_distinctiveness,
+            reverse=True,
+        )
 
     if not rows:
         return ""
@@ -561,6 +568,30 @@ def render_personality_ai_evidence(
     )
 
 
+def _personality_evidence_distinctiveness(
+    row: dict[str, Any],
+) -> tuple[int, int, int]:
+    """Rank traits for review using the approved STEN interpretation bands."""
+    band_weight = {
+        "1_2": 2,
+        "3": 1,
+        "4_7": 0,
+        "8": 1,
+        "9_10": 2,
+    }
+    parent_weight = band_weight.get(get_score_band(row.get("sten")), 0)
+    indicator_weights = [
+        band_weight.get(get_score_band(item.get("sten")), 0)
+        for item in row.get("indicators", [])
+    ]
+    indicator_weights = [weight for weight in indicator_weights if weight]
+    return (
+        parent_weight + sum(indicator_weights),
+        max([parent_weight, *indicator_weights], default=0),
+        parent_weight,
+    )
+
+
 def build_personality_ai_evidence_text(
     items: Iterable[dict[str, Any]] | None,
     *,
@@ -568,6 +599,7 @@ def build_personality_ai_evidence_text(
     include_traits: Iterable[str] | None = None,
     include_indicator_details: bool = False,
     include_raw_scores: bool = True,
+    sort_by_distinctiveness: bool = False,
 ) -> str:
     return render_personality_ai_evidence(
         build_personality_ai_evidence(
@@ -578,6 +610,7 @@ def build_personality_ai_evidence_text(
         language_code=language_code,
         include_indicator_details=include_indicator_details,
         include_raw_scores=include_raw_scores,
+        sort_by_distinctiveness=sort_by_distinctiveness,
     )
 
 
@@ -588,6 +621,7 @@ def build_owner_personality_ai_evidence_text(
     include_traits: Iterable[str] | None = None,
     include_indicator_details: bool = False,
     include_raw_scores: bool = True,
+    sort_by_distinctiveness: bool = False,
 ) -> str:
     return render_personality_ai_evidence(
         build_owner_personality_ai_evidence(
@@ -598,4 +632,5 @@ def build_owner_personality_ai_evidence_text(
         language_code=language_code,
         include_indicator_details=include_indicator_details,
         include_raw_scores=include_raw_scores,
+        sort_by_distinctiveness=sort_by_distinctiveness,
     )
