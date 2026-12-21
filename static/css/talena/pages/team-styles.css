@@ -1252,15 +1252,10 @@
 }
 
 
-/* Team summary wheel: make each score read clearly against its sector while
-   keeping the existing soft Talena palette and 1–5 ring scale. */
-.team-summary-wheel-svg .leadership-wheel__score-badge {
-  fill: #fff;
-}
+/* Team summary scores appear only in the hover/focus tooltip below. */
+.team-summary-wheel-svg .leadership-wheel__score-badge,
 .team-summary-wheel-svg .leadership-wheel__score--team-summary {
-  fill: #342e2d;
-  font-size: 11px;
-  font-weight: 750;
+  display: none;
 }
 .team-summary-wheel-svg .leadership-wheel__scale-ring {
   stroke: #8f827b;
