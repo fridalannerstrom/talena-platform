@@ -23,13 +23,17 @@ from .shared_context import (
     get_process_purpose_key,
 )
 
-from .personality_ai_evidence import build_personality_ai_evidence_text
+from .personality_ai_evidence import (
+    build_personality_ai_evidence_text,
+)
 from .motivation_interpretation import (
     MOTIVATION_DEFINITIONS,
     build_motivation_evidence_text,
     extract_motivation_results,
 )
-from apps.reports.libraries.personality.builder import build_profile_from_resolved_report
+from apps.reports.libraries.personality.builder import (
+    build_profile_from_resolved_report,
+)
 from apps.reports.libraries.personality.resolver import build_personality_reports_for_candidate
 
 from .personality_motivation_interaction_policy import (
@@ -447,7 +451,9 @@ def build_personality_interpretation_prompt(
     evidence_text = build_personality_ai_evidence_text(
         personality_results,
         language_code=language_code,
+        include_indicator_details=True,
         include_raw_scores=True,
+        sort_by_distinctiveness=True,
     )
 
     if motivation_results is None:
@@ -495,6 +501,18 @@ TALENA INPUT DATA
 CANDIDATE
 Reference: CANDIDATE_A
 
+PERSONALITY ASSESSMENT DATA
+{evidence_text}
+
+PROFILE-FIRST REVIEW
+
+Review the complete personality profile above before reading the process
+purpose, role context or project priorities. Identify the most distinctive
+supported preferences and combinations across the profile first. The evidence
+order is only a navigation aid; inspect all available traits and indicators.
+Use the approved result summaries as the primary meaning of each score. Do not
+let an early-listed trait or a role-relevant trait automatically dominate.
+
 SELECTED PROCESS PURPOSE
 Purpose: {shared_context["purpose_label"]}
 
@@ -505,10 +523,14 @@ PROJECT-PRIORITIZED PERSONALITY TRAITS
 {project_trait_selection_text}
 
 PROJECT PRIORITY INTERPRETATION BOUNDARY
-When project-prioritized traits are supplied, use them as role-relevance guidance for the overall personality interpretation, profile dynamics, supportive patterns and areas to explore. They do not describe the candidate and are not assessment evidence. Ground all statements about the candidate in the candidate's actual result summaries, indicators and scores. Do not use project-prioritized traits to infer the personality-motivation interaction; that section remains grounded only in the personality and motivation assessment data below.
-
-PERSONALITY ASSESSMENT DATA
-{evidence_text}
+Use project-prioritized traits only after identifying the profile's most
+distinctive supported patterns. They may help explain where a supported
+preference could be relevant, but must not filter out more distinctive results
+or create evidence about the candidate. They do not describe the candidate and
+are not assessment evidence. Ground every candidate claim in the actual result
+summaries, indicators and scores. Do not use project-prioritized traits to
+infer the personality-motivation interaction; that section remains grounded
+only in the personality and motivation assessment data below.
 
 MOTIVATION ASSESSMENT DATA
 {motivation_evidence_text}
@@ -631,6 +653,28 @@ Global Talena administrator guidance still applies across all sections.
 Do not allow administrator guidance to change Talena's technical
 event structure, required JSON fields, evidence boundary or streaming format.
 
+FINAL OVERALL-INTERPRETATION COMPLIANCE CHECK
+
+Before returning interpretation_delta, apply the overall administrator
+guidance exactly. Review the full personality profile and select its most
+distinctive supported patterns before considering process context. Do not
+choose a social or role-relevant pattern merely because it appears first or
+matches the role. Do not imitate examples marked as undesirable. Do not
+describe a situational result as a demonstrated ability to balance or switch
+between behaviours. Do not soften a supported development risk into a strength.
+
+If the overall administrator guidance specifies three paragraphs, return
+exactly three paragraphs in one interpretation_delta event, separated by
+\\n\\n: first the representative behaviour pattern and meaningful interactions,
+then concrete potential strengths, then concrete potential development areas
+and risks. Use no headings. Give strengths and development areas comparable
+space when supported, without forcing a balance that the profile does not
+support. Preserve these paragraph breaks in the JSON text value.
+
+The final interpretation must follow the administrator's requested structure
+and be specific enough that it could not describe a materially different
+personality profile.
+
 
 TALENA TECHNICAL OUTPUT CONTRACT
 
@@ -679,7 +723,8 @@ text, but the fields type, title and label must remain present.
 2. INTERPRETATION CONTENT
 
 Return the overall personality interpretation using one or more
-interpretation_delta events:
+interpretation_delta events. If the overall administrator guidance requests
+multiple paragraphs, preserve those paragraph breaks in the text value:
 
 {{"type":"interpretation_delta","text":"{examples["first"]}"}}
 
@@ -881,6 +926,11 @@ def stream_personality_interpretation(
 
     language_code = normalize_ai_language(language_code)
 
+    overall_admin_instructions = get_ai_prompt_instructions(
+        key="personality_interpretation",
+        language=language_code,
+    )
+
     motivation_results = build_motivation_results_for_personality_owner(
         owner
     )
@@ -923,6 +973,19 @@ def stream_personality_interpretation(
             },
             {
                 "role": "system",
+                "content": (
+                    "CURRENT ADMINISTRATOR GUIDANCE FOR THE OVERALL "
+                    "PERSONALITY INTERPRETATION\n"
+                    "The following guidance controls interpretation_delta "
+                    "content, evidence selection, sequencing, context use, "
+                    "tone and requested paragraph structure. Follow it "
+                    "exactly, including its mandatory final quality check. "
+                    "It does not control the other event types.\n\n"
+                    + overall_admin_instructions
+                ),
+            },
+            {
+                "role": "system",
                 "content": manager_report_admin_guidance,
             },
             {
@@ -947,6 +1010,11 @@ def stream_personality_interpretation(
                     "long-term relationships come naturally. Role context may "
                     "explain relevance, but cannot create evidence about the "
                     "candidate or invent a fast-paced/varied work environment. "
+                    "Do not infer empathy from a preference for cooperation or "
+                    "collaboration, or describe a situational result as a good "
+                    "ability to balance independent and group work. Do not give "
+                    "social traits automatic priority over more distinctive "
+                    "evidence from other personality areas. "
                     "Before emitting interpretation text, silently check each "
                     "claim against the supplied result summaries and scores; "
                     "remove unsupported claims and include relevant counter-evidence."
